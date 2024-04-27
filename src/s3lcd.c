@@ -31,17 +31,9 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdint.h>
 
-#include "esp_err.h"
-#include "esp_log.h"
-
-#include "esp_lcd_panel_commands.h"
-#include "esp_lcd_panel_io.h"
-#include "esp_lcd_panel_vendor.h"
-#include "esp_lcd_panel_ops.h"
-#include "soc/soc_caps.h"
-#include "driver/gpio.h"
-#include "driver/dedic_gpio.h"
+#include <SDL2/SDL.h>
 
 #include "py/obj.h"
 #include "py/objstr.h"
@@ -50,17 +42,8 @@
 #include "py/builtin.h"
 #include "py/mphal.h"
 
-// Fix for MicroPython > 1.21 https://github.com/ricksorensen
-#if MICROPY_VERSION_MAJOR >= 1 && MICROPY_VERSION_MINOR > 21
-#include "extmod/modmachine.h"
-#else
-#include "extmod/machine_spi.h"
-#endif
-
 #include "mpfile.h"
 #include "s3lcd.h"
-#include "s3lcd_i80_bus.h"
-#include "s3lcd_spi_bus.h"
 
 #include "jpg/tjpgd565.h"
 
@@ -80,6 +63,14 @@
 
 #define ABS(N) (((N) < 0) ? (-(N)) : (N))
 #define mp_hal_delay_ms(delay) (mp_hal_delay_us(delay * 1000))
+
+// MP_PI is not always defined in MicroPython
+#ifndef MP_PI
+#define MP_PI MICROPY_FLOAT_CONST(3.14159265358979323846)
+#endif
+#define RADIANS (MP_PI / MICROPY_FLOAT_CONST(180.0))
+#define DEGREES (MICROPY_FLOAT_CONST(180.0) / MP_PI)
+
 
 //
 // Default s3lcd display orientation tables
@@ -165,24 +156,11 @@ s3lcd_rotation_t *ROTATIONS[] = {
     NULL
 };
 
-//
-// flag to indicate an esp_lcd_panel_draw_bitmap operation is in progress
-//
-
-STATIC volatile bool lcd_panel_active = false;
-
 STATIC void s3lcd_print(const mp_print_t *print, mp_obj_t self_in, mp_print_kind_t kind) {
     (void)kind;
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(self_in);
-    mp_printf(print, "<s3lcd width=%u, height=%u rotation=%u color_space=%u>", self->width, self->height, self->rotation, self->color_space);
+    mp_printf(print, "<s3lcd width=%u, height=%u>", self->width, self->height);
 }
-
-// STATIC int brightness(uint16_t color) {
-//     uint8_t r = (color & 0xf800) >> 10;
-//     uint8_t g = (color & 0x07e0) >> 4;
-//     uint8_t b = (color & 0x001f) << 1;
-//     return (int)sqrtf(r * .241 + g * .691 + b * .068);
-// }
 
 STATIC uint16_t color565(uint8_t r, uint8_t g, uint8_t b) {
     return (uint16_t) ((r & 0xF8) << 8) | ((g & 0xFC) << 3) | ((b & 0xF8) >> 3);
@@ -353,25 +331,14 @@ STATIC void fast_vline(s3lcd_obj_t *self, int16_t x, int16_t y, int16_t h, uint1
 
 STATIC mp_obj_t s3lcd_reset(mp_obj_t self_in) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(self_in);
-    esp_lcd_panel_reset(self->panel_handle);
+    if (self) {
+        ;
+    }
+    // esp_lcd_panel_reset(self->panel_handle);
     return mp_const_none;
 }
 STATIC MP_DEFINE_CONST_FUN_OBJ_1(s3lcd_reset_obj, s3lcd_reset);
 
-///
-/// .inversion_mode(value)
-/// Set inversion mode
-/// required parameters:
-/// -- value: True to enable inversion mode, False to disable.
-///
-
-STATIC mp_obj_t s3lcd_inversion_mode(mp_obj_t self_in, mp_obj_t value) {
-    s3lcd_obj_t *self = MP_OBJ_TO_PTR(self_in);
-    self->inversion_mode = mp_obj_is_true(value);
-    esp_lcd_panel_invert_color(self->panel_handle, self->inversion_mode);
-    return mp_const_none;
-}
-STATIC MP_DEFINE_CONST_FUN_OBJ_2(s3lcd_inversion_mode_obj, s3lcd_inversion_mode);
 
 ///
 /// .fill_rect(x, y, w, h{, color, alpha})
@@ -658,7 +625,7 @@ STATIC mp_obj_t s3lcd_draw(size_t n_args, const mp_obj_t *args) {
     int16_t pos_x = x;
     int16_t pos_y = y;
     bool penup = true;
-    char c;
+    uint8_t c;
     int16_t ii;
 
     while ((c = *s++)) {
@@ -750,7 +717,7 @@ STATIC mp_obj_t s3lcd_draw_len(size_t n_args, const mp_obj_t *args) {
     int8_t *font = font_bufinfo.buf;
 
     int16_t print_width = 0;
-    char c;
+    uint8_t c;
     int16_t ii;
 
     while ((c = *s++)) {
@@ -984,7 +951,7 @@ STATIC mp_obj_t s3lcd_bitmap_from_tuple(size_t n_args, const mp_obj_t *args) {
     mp_int_t height = mp_obj_get_int(bitmap_tuple[2]);
     OPTIONAL_ARG(4, mp_int_t, mp_obj_get_int, alpha, 255)
 
-    if (bufinfo.len < width * height * 2) {
+    if (bufinfo.len < (size_t) (width * height * 2)) {
         mp_raise_ValueError(MP_ERROR_TEXT("bitmap size too small for width and height"));
     }
     uint16_t *s = (uint16_t *)bufinfo.buf;
@@ -1183,13 +1150,13 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_text_obj, 5, 8, s3lcd_text);
 
 STATIC void set_rotation(s3lcd_obj_t *self) {
 
-    s3lcd_rotation_t *rotation = &self->rotations[self->rotation % self->rotations_len];
-    esp_lcd_panel_swap_xy(self->panel_handle, rotation->swap_xy);
-    esp_lcd_panel_mirror(self->panel_handle, rotation->mirror_x, rotation->mirror_y);
-    esp_lcd_panel_set_gap(self->panel_handle, rotation->x_gap, rotation->y_gap);
+    //s3lcd_rotation_t *rotation = &self->rotations[self->rotation % self->rotations_len];
+    // esp_lcd_panel_swap_xy(self->panel_handle, rotation->swap_xy);
+    // esp_lcd_panel_mirror(self->panel_handle, rotation->mirror_x, rotation->mirror_y);
+    // esp_lcd_panel_set_gap(self->panel_handle, rotation->x_gap, rotation->y_gap);
 
-    self->width = rotation->width;
-    self->height = rotation->height;
+    // self->width = rotation->width;
+    // self->height = rotation->height;
 }
 
 ///
@@ -1231,48 +1198,6 @@ STATIC mp_obj_t s3lcd_height(mp_obj_t self_in) {
 }
 STATIC MP_DEFINE_CONST_FUN_OBJ_1(s3lcd_height_obj, s3lcd_height);
 
-///
-/// .vscrdef(tfa, vsa, bfa)
-/// Set the vertical scrolling definition.
-/// required parameters:
-/// -- tfa: Top Fixed Area line
-/// -- vsa: Vertical Scrolling Area line
-/// -- bfa: Bottom Fixed Area line
-///
-
-STATIC mp_obj_t s3lcd_vscrdef(size_t n_args, const mp_obj_t *args) {
-    s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
-    mp_int_t tfa = mp_obj_get_int(args[1]);
-    mp_int_t vsa = mp_obj_get_int(args[2]);
-    mp_int_t bfa = mp_obj_get_int(args[3]);
-
-    uint8_t buf[6] = {(tfa) >> 8, (tfa) & 0xFF, (vsa) >> 8, (vsa) & 0xFF, (bfa) >> 8, (bfa) & 0xFF};
-    esp_lcd_panel_io_tx_param(self->io_handle, LCD_CMD_VSCRDEF, buf, 6);
-    return mp_const_none;
-}
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_vscrdef_obj, 4, 4, s3lcd_vscrdef);
-
-///
-/// .vscsad(vssa)
-/// Set the vertical scrolling start address.
-/// required parameters:
-/// -- vssa: Vertical Scrolling Start Address
-///
-
-STATIC mp_obj_t s3lcd_vscsad(mp_obj_t self_in, mp_obj_t vssa_in) {
-    s3lcd_obj_t *self = MP_OBJ_TO_PTR(self_in);
-    mp_int_t vssa = mp_obj_get_int(vssa_in);
-
-    uint8_t buf[2] = {(vssa) >> 8, (vssa) & 0xFF};
-    esp_lcd_panel_io_tx_param(self->io_handle, ST7796_VSCSAD, buf, 2);
-    return mp_const_none;
-}
-STATIC MP_DEFINE_CONST_FUN_OBJ_2(s3lcd_vscsad_obj, s3lcd_vscsad);
-
-STATIC bool lcd_panel_done(esp_lcd_panel_io_handle_t panel_io, esp_lcd_panel_io_event_data_t *edata, void *user_ctx) {
-    lcd_panel_active = false;
-    return false;
-}
 
 ///
 /// .scroll(xstep, ystep{, fill=0})
@@ -1340,40 +1265,6 @@ STATIC mp_obj_t s3lcd_scroll(size_t n_args, const mp_obj_t *args) {
 
 STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_scroll_obj, 3, 4, s3lcd_scroll);
 
-//
-// run custom_init
-//
-
-STATIC void custom_init(s3lcd_obj_t *self) {
-    size_t init_len;
-    mp_obj_t *init_list;
-
-    mp_obj_get_array(self->custom_init, &init_len, &init_list);
-    for (int idx = 0; idx < init_len; idx++) {
-        size_t init_cmd_len;
-        mp_obj_t *init_cmd;
-        mp_obj_get_array(init_list[idx], &init_cmd_len, &init_cmd);
-        mp_buffer_info_t init_cmd_data_info;
-        if (mp_get_buffer(init_cmd[0], &init_cmd_data_info, MP_BUFFER_READ)) {
-            uint8_t *init_cmd_data = (uint8_t *)init_cmd_data_info.buf;
-            if (init_cmd_data_info.len > 1) {
-                esp_lcd_panel_io_tx_param(self->io_handle, init_cmd_data[0], &init_cmd_data[1], init_cmd_data_info.len - 1);
-            } else {
-                esp_lcd_panel_io_tx_param(self->io_handle, init_cmd_data[0], NULL, 0);
-            }
-            mp_hal_delay_ms(10);
-            // check for delay
-            if (init_cmd_len > 1) {
-                mp_int_t delay = mp_obj_get_int(init_cmd[1]);
-                if (delay > 0) {
-                    mp_hal_delay_ms(delay);
-                }
-            }
-        }
-    }
-}
-
-
 ///
 /// .init()
 /// Initialize the display, This method must be called before any other methods.
@@ -1382,117 +1273,8 @@ STATIC void custom_init(s3lcd_obj_t *self) {
 STATIC mp_obj_t s3lcd_init(mp_obj_t self_in) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(self_in);
 
-    if (mp_obj_is_type(self->bus, &s3lcd_i80_bus_type)) {
-        ESP_LOGI(TAG, "Initialize Intel 8080 bus");
-        s3lcd_i80_bus_obj_t *config = MP_OBJ_TO_PTR(self->bus);
-        self->swap_color_bytes = false;
-        self->bus_handle.i80 = NULL;
-        esp_lcd_i80_bus_config_t bus_config = {
-            .dc_gpio_num = config->dc_gpio_num,
-            .wr_gpio_num = config->wr_gpio_num,
-            .clk_src = LCD_CLK_SRC_PLL160M, // same as default in IDF5 and 0 in the enum of IDF4.4
-            .data_gpio_nums = {
-                config->data_gpio_nums[0],
-                config->data_gpio_nums[1],
-                config->data_gpio_nums[2],
-                config->data_gpio_nums[3],
-                config->data_gpio_nums[4],
-                config->data_gpio_nums[5],
-                config->data_gpio_nums[6],
-                config->data_gpio_nums[7],
-            },
-            .bus_width = config->bus_width,
-            .max_transfer_bytes = self->dma_buffer_size,
-        };
-
-        ESP_ERROR_CHECK(esp_lcd_new_i80_bus(&bus_config, &self->bus_handle.i80));
-        esp_lcd_panel_io_handle_t io_handle = NULL;
-        esp_lcd_panel_io_i80_config_t io_config = {
-            .cs_gpio_num = config->cs_gpio_num,
-            .pclk_hz = config->pclk_hz,
-            .trans_queue_depth = 10,
-            .on_color_trans_done = lcd_panel_done,
-            .user_ctx = self,
-            .dc_levels = {
-                .dc_idle_level = config->dc_levels.dc_idle_level,
-                .dc_cmd_level = config->dc_levels.dc_cmd_level,
-                .dc_dummy_level = config->dc_levels.dc_dummy_level,
-                .dc_data_level = config->dc_levels.dc_data_level,
-            },
-            .lcd_cmd_bits = config->lcd_cmd_bits,
-            .lcd_param_bits = config->lcd_param_bits,
-            .flags = {
-                .cs_active_high = config->flags.cs_active_high,
-                .reverse_color_bits = config->flags.reverse_color_bits,
-                .swap_color_bytes = config->flags.swap_color_bytes,
-                .pclk_active_neg = config->flags.pclk_active_neg,
-                .pclk_idle_low = config->flags.pclk_idle_low,
-            }
-        };
-
-        ESP_ERROR_CHECK(esp_lcd_new_panel_io_i80(self->bus_handle.i80, &io_config, &io_handle));
-        self->io_handle = io_handle;
-    } else if (mp_obj_is_type(self->bus, &s3lcd_spi_bus_type)) {
-         s3lcd_spi_bus_obj_t *config = MP_OBJ_TO_PTR(self->bus);
-        self->swap_color_bytes = config->flags.swap_color_bytes;
-        spi_bus_config_t buscfg = {
-            .sclk_io_num = config->sclk_io_num,
-            .mosi_io_num = config->mosi_io_num,
-            .miso_io_num = -1,
-            .quadwp_io_num = -1,
-            .quadhd_io_num = -1,
-            .max_transfer_sz = self->dma_buffer_size
-        };
-        ESP_ERROR_CHECK(spi_bus_initialize(config->spi_host, &buscfg, SPI_DMA_CH_AUTO));
-        esp_lcd_panel_io_handle_t io_handle = NULL;
-        esp_lcd_panel_io_spi_config_t io_config = {
-            .dc_gpio_num = config->dc_gpio_num,
-            .cs_gpio_num = config->cs_gpio_num,
-            .pclk_hz = config->pclk_hz,
-            .spi_mode = 0,
-            .trans_queue_depth = 10,
-            .lcd_cmd_bits = config->lcd_cmd_bits,
-            .lcd_param_bits = config->lcd_param_bits,
-            .on_color_trans_done = lcd_panel_done,
-            .user_ctx = self,
-#if ESP_IDF_VERSION < ESP_IDF_VERSION_VAL(5, 0, 0)
-            .flags.dc_as_cmd_phase = config->flags.dc_as_cmd_phase,
-#endif
-            .flags.dc_low_on_data = config->flags.dc_low_on_data,
-            .flags.octal_mode =config->flags.octal_mode,
-            .flags.lsb_first = config->flags.lsb_first
-        };
-
-        ESP_ERROR_CHECK(esp_lcd_new_panel_io_spi((esp_lcd_spi_bus_handle_t)config->spi_host, &io_config, &io_handle));
-        self->io_handle = io_handle;
-    }
-
-    esp_lcd_panel_handle_t panel_handle = NULL;
-    esp_lcd_panel_dev_config_t panel_config = {
-        .reset_gpio_num = self->rst,
-        .color_space = self->color_space,
-        .bits_per_pixel = 16,
-    };
-
-    ESP_ERROR_CHECK(esp_lcd_new_panel_st7789(self->io_handle, &panel_config, &panel_handle));
-    self->panel_handle = panel_handle;
-
-    esp_lcd_panel_reset(panel_handle);
-    if (self->custom_init == MP_OBJ_NULL) {
-        esp_lcd_panel_init(panel_handle);
-#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 0, 0)
-        esp_lcd_panel_disp_on_off(panel_handle,true); //switch lcd on, not longer a part of init
-#endif
-    } else {
-        custom_init(self);
-    }
-    esp_lcd_panel_invert_color(panel_handle, self->inversion_mode);
-    set_rotation(self);
-
-    self->frame_buffer = m_malloc(self->frame_buffer_size);
+    self->frame_buffer = malloc(self->frame_buffer_size);
     memset(self->frame_buffer, 0, self->frame_buffer_size);
-
-    // esp_lcd_panel_io_tx_param(self->io_handle, 0x13, NULL, 0);
 
     return mp_const_none;
 }
@@ -1863,7 +1645,7 @@ STATIC mp_obj_t s3lcd_jpg(size_t n_args, const mp_obj_t *args) {
     JRESULT res;                                    // Result code of TJpgDec API
     JDEC jdec;                                      // Decompression object
     IODEV devid;                                    // User defined device identifier
-    self->work = (void *)m_malloc(3100);            // Pointer to the work area
+    self->work = (void *)malloc(3100);            // Pointer to the work area
     static unsigned int (*input_func)(JDEC *, uint8_t *, unsigned int) = NULL;
 
     if (mp_obj_is_type(args[1], &mp_type_bytes)) {
@@ -1905,7 +1687,8 @@ STATIC mp_obj_t s3lcd_jpg(size_t n_args, const mp_obj_t *args) {
             self->fp = MP_OBJ_NULL;
         }
     }
-    m_free(self->work);     // Discard work area
+    free(self->work);     // Discard work area
+    self->work = NULL;
     return mp_const_none;
 }
 STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_jpg_obj, 4, 5, s3lcd_jpg);
@@ -1966,7 +1749,7 @@ STATIC mp_obj_t s3lcd_jpg_decode(size_t n_args, const mp_obj_t *args) {
         OPTIONAL_ARG(4, mp_int_t, mp_obj_get_int, width, -1)
         OPTIONAL_ARG(5, mp_int_t, mp_obj_get_int, height, -1)
 
-        self->work = (void *)m_malloc(3100);        // Pointer to the work area
+        self->work = (void *)malloc(3100);        // Pointer to the work area
         JRESULT res;                                // Result code of TJpgDec API
         JDEC jdec;                                  // Decompression object
         IODEV devid;                                // User defined device identifier
@@ -2016,7 +1799,7 @@ STATIC mp_obj_t s3lcd_jpg_decode(size_t n_args, const mp_obj_t *args) {
                 devid.bottom = y + height - 1;
 
                 bufsize = 2 * width * height;
-                self->work_buffer = m_malloc(bufsize);
+                self->work_buffer = malloc(bufsize);
                 if (self->work_buffer) {
                     memset(self->work_buffer, 0, bufsize);
                 } else {
@@ -2039,7 +1822,8 @@ STATIC mp_obj_t s3lcd_jpg_decode(size_t n_args, const mp_obj_t *args) {
                 self->fp = MP_OBJ_NULL;
             }
 
-            m_free(self->work);                         // Discard work area
+            free(self->work);                         // Discard work area
+            self->work = NULL;
 
             mp_obj_t result[3] = {
                 mp_obj_new_bytearray(bufsize, (mp_obj_t *)self->work_buffer),
@@ -2047,8 +1831,8 @@ STATIC mp_obj_t s3lcd_jpg_decode(size_t n_args, const mp_obj_t *args) {
                 mp_obj_new_int(height)
             };
 
-            return mp_obj_new_tuple(3, result);
             self->work_buffer = NULL;
+            return mp_obj_new_tuple(3, result);
         }
     } else {
         mp_raise_TypeError(MP_ERROR_TEXT("jpg_decode requires either 1 or 5 arguments"));
@@ -2100,7 +1884,7 @@ STATIC mp_obj_t s3lcd_png(size_t n_args, const mp_obj_t *args) {
     int len, remain = 0;
 
     PNG_USER_DATA user_data = {
-        self, y, x
+        self, y, x, WHITE
     };
 
     // allocate new pngle_t and store in self to protect memory from gc
@@ -2194,13 +1978,13 @@ STATIC mp_obj_t s3lcd_png_write(size_t n_args, const mp_obj_t *args) {
         if (x >= 0 && x + width <= self->width &&
             y >= 0 && y + height <= self->height) {
 
-            PNGIMAGE *pPNG = (PNGIMAGE *) m_malloc(sizeof(PNGIMAGE));
+            PNGIMAGE *pPNG = (PNGIMAGE *) malloc(sizeof(PNGIMAGE));
             if (pPNG == NULL) {
                 mp_raise_msg(&mp_type_RuntimeError, MP_ERROR_TEXT("memory allocation failed"));
             }
             self->work = pPNG;
 
-            self->work_buffer = (uint16_t *) m_malloc(work_buffer_size);
+            self->work_buffer = (uint16_t *) malloc(work_buffer_size);
             if (self->work_buffer == NULL) {
                 mp_raise_msg(&mp_type_RuntimeError, MP_ERROR_TEXT("memory allocation failed"));
             }
@@ -2219,9 +2003,9 @@ STATIC mp_obj_t s3lcd_png_write(size_t n_args, const mp_obj_t *args) {
                 }
                 data_size = PNG_close(pPNG);
             }
-            m_free(pPNG);
+            free(pPNG);
             self->work = NULL;
-            m_free(self->work_buffer);
+            free(self->work_buffer);
             self->work_buffer = NULL;
         }
     } else {
@@ -2231,6 +2015,26 @@ STATIC mp_obj_t s3lcd_png_write(size_t n_args, const mp_obj_t *args) {
     return mp_obj_new_int(data_size);
 }
 STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_png_write_obj, 2, 6, s3lcd_png_write);
+
+
+//
+// Draw the polygon at the given x, y location rotated around cx, cy, angle degrees in the given color
+//
+
+STATIC void draw_polygon_outline(s3lcd_obj_t *self, uint16_t x, uint16_t y, Polygon *polygon, uint16_t color) {
+
+    for (int idx = 1; idx < polygon->length; idx++) {
+        line(
+            self,
+            x + (int)(polygon->points[idx - 1].x + MICROPY_FLOAT_CONST(0.5)),
+            y + (int)(polygon->points[idx - 1].y + MICROPY_FLOAT_CONST(0.5)),
+            x + (int)(polygon->points[idx].x + MICROPY_FLOAT_CONST(0.5)),
+            y + (int)(polygon->points[idx].y + MICROPY_FLOAT_CONST(0.5)),
+            color,
+            255);
+    }
+}
+
 
 ///
 /// .polygon_center(polygon)
@@ -2249,7 +2053,7 @@ STATIC mp_obj_t s3lcd_polygon_center(size_t n_args, const mp_obj_t *args) {
     int vsy = 0;
 
     if (poly_len > 0) {
-        for (int idx = 0; idx < poly_len; idx++) {
+        for (size_t idx = 0; idx < poly_len; idx++) {
             size_t point_from_poly_len;
             mp_obj_t *point_from_poly;
             mp_obj_get_array(polygon[idx], &point_from_poly_len, &point_from_poly);
@@ -2438,11 +2242,11 @@ STATIC mp_obj_t s3lcd_polygon(size_t n_args, const mp_obj_t *args) {
         OPTIONAL_ARG(7, mp_int_t, mp_obj_get_int, cx, 0)
         OPTIONAL_ARG(8, mp_int_t, mp_obj_get_int, cy, 0)
 
-        self->work = m_malloc(poly_len * sizeof(Point));
+        self->work = malloc(poly_len * sizeof(Point));
         if (self->work) {
             Point *point = (Point *)self->work;
 
-            for (int idx = 0; idx < poly_len; idx++) {
+            for (size_t idx = 0; idx < poly_len; idx++) {
                 size_t point_from_poly_len;
                 mp_obj_t *point_from_poly;
                 mp_obj_get_array(polygon[idx], &point_from_poly_len, &point_from_poly);
@@ -2468,7 +2272,7 @@ STATIC mp_obj_t s3lcd_polygon(size_t n_args, const mp_obj_t *args) {
                 RotatePolygon(&polygon, center, angle);
             }
 
-            for (int idx = 1; idx < poly_len; idx++) {
+            for (size_t idx = 1; idx < poly_len; idx++) {
                 line(
                     self,
                     (int)point[idx - 1].x + x,
@@ -2479,7 +2283,7 @@ STATIC mp_obj_t s3lcd_polygon(size_t n_args, const mp_obj_t *args) {
                     alpha);
             }
 
-            m_free(self->work);
+            free(self->work);
             self->work = NULL;
         } else {
             mp_raise_msg(&mp_type_RuntimeError, MP_ERROR_TEXT("Polygon data error"));
@@ -2538,11 +2342,11 @@ STATIC mp_obj_t s3lcd_fill_polygon(size_t n_args, const mp_obj_t *args) {
         OPTIONAL_ARG(7, mp_int_t, mp_obj_get_int, cx, 0)
         OPTIONAL_ARG(8, mp_int_t, mp_obj_get_int, cy, 0)
 
-        self->work = m_malloc(poly_len * sizeof(Point));
+        self->work = malloc(poly_len * sizeof(Point));
         if (self->work) {
             Point *point = (Point *)self->work;
 
-            for (int idx = 0; idx < poly_len; idx++) {
+            for (size_t idx = 0; idx < poly_len; idx++) {
                 size_t point_from_poly_len;
                 mp_obj_t *point_from_poly;
                 mp_obj_get_array(polygon[idx], &point_from_poly_len, &point_from_poly);
@@ -2564,7 +2368,7 @@ STATIC mp_obj_t s3lcd_fill_polygon(size_t n_args, const mp_obj_t *args) {
             Point location = {x, y};
             PolygonFill(self, &polygon, location, color, alpha);
 
-            m_free(self->work);
+            free(self->work);
             self->work = NULL;
         } else {
             mp_raise_msg(&mp_type_RuntimeError, MP_ERROR_TEXT("Polygon data error"));
@@ -2577,62 +2381,499 @@ STATIC mp_obj_t s3lcd_fill_polygon(size_t n_args, const mp_obj_t *args) {
 }
 STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_fill_polygon_obj, 4, 9, s3lcd_fill_polygon);
 
+void draw_arc(s3lcd_obj_t *self, uint16_t x, uint16_t y, int16_t start_angle_degrees, int16_t end_angle_degrees, uint16_t segments, uint16_t radius_x, uint16_t radius_y, uint16_t arc_width, uint16_t color) {
 
-//
-// copy rows from the framebuffer to the dma buffer and send it to the display beginning at row.
-//
-//  self: s3lcd object
-//  src: pointer to the framebuffer
-//  row: row to start at
-//  rows: number of rows to send
-//  len: pixel data length to send
+    if (start_angle_degrees == end_angle_degrees || arc_width == 0 || radius_x == 0 || radius_y == 0 || segments == 0) {
+        return;
+    }
 
-unsigned char reverse(unsigned char b) {
-   b = (b & 0xF0) >> 4 | (b & 0x0F) << 4;
-   b = (b & 0xCC) >> 2 | (b & 0x33) << 2;
-   b = (b & 0xAA) >> 1 | (b & 0x55) << 1;
-   return b;
+    if (start_angle_degrees > end_angle_degrees) {
+        int16_t temp = start_angle_degrees;
+
+        start_angle_degrees = end_angle_degrees;
+        end_angle_degrees = temp;
+    }
+
+    // Convert degrees to radians
+    mp_float_t start_angle_radians = start_angle_degrees * RADIANS;
+    mp_float_t end_angle_radians = end_angle_degrees * RADIANS;
+
+    // Calculate start and end points
+    int16_t x_start = x + (int)(radius_x * MICROPY_FLOAT_C_FUN(cos)(start_angle_radians) + MICROPY_FLOAT_CONST(0.5));
+    int16_t y_start = y + (int)(radius_y * MICROPY_FLOAT_C_FUN(sin)(start_angle_radians) + MICROPY_FLOAT_CONST(0.5));
+    int16_t x_end = x + (int)(radius_x * MICROPY_FLOAT_C_FUN(cos)(end_angle_radians) + MICROPY_FLOAT_CONST(0.5));
+    int16_t y_end = y + (int)(radius_y * MICROPY_FLOAT_C_FUN(sin)(end_angle_radians) + MICROPY_FLOAT_CONST(0.5));
+
+    // Calculate angle step
+    mp_float_t angle_step = (end_angle_radians - start_angle_radians) / segments;
+
+    // Bresenham's algorithm for drawing arcs
+    for (mp_float_t angle = start_angle_radians; angle <= end_angle_radians; angle += angle_step) {
+        int16_t x_current = x + (int)(radius_x * MICROPY_FLOAT_C_FUN(cos)(angle) + MICROPY_FLOAT_CONST(0.5));
+        int16_t y_current = y + (int)(radius_y * MICROPY_FLOAT_C_FUN(sin)(angle) + MICROPY_FLOAT_CONST(0.5));
+
+        // Draw a line segment from the previous point to the current point
+        line(self, x_start, y_start, x_current, y_current, color, 255);
+
+        // Update start point for the next iteration
+        x_start = x_current;
+        y_start = y_current;
+    }
+
+    // Draw a line segment from the previous point to the end point
+    line(self, x_start, y_start, x_end, y_end, color, 255);
 }
 
-void s3lcd_dma_display(s3lcd_obj_t *self, uint16_t *src, uint16_t row, uint16_t rows, size_t len) {
-    uint16_t *dma_buffer = self->dma_buffer;
-    if (self->swap_color_bytes) {
-        for (size_t i = 0; i < len; i++) {
-            *dma_buffer++ = _swap_bytes(src[i]);
+/// #### .draw_arc(`x`, `y`, `start_angle`, `end_angle`, `segments`, `rx`, `ry`, `w`, `color`)
+/// Draw an arc.
+///
+///     * **Required Parameters:**
+///         * ``x``: column to start at
+///         * ``y``: row to start at
+///         * ``start_angle``: start angle of the arc in degrees
+///         * ``end_angle``: end angle of the arc in degrees
+///         * ``segments``: number of segments to draw
+///         * ``rx``: x radius of the arc
+///         * ``ry``: y radius of the arc
+///         * ``w``: width of the arc
+///         * ``color``: color of the arc
+
+STATIC mp_obj_t s3lcd_arc(size_t n_args, const mp_obj_t *args) {
+    s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
+    mp_int_t x = mp_obj_get_int(args[1]);
+    mp_int_t y = mp_obj_get_int(args[2]);
+    mp_int_t start_angle = mp_obj_get_int(args[3]);
+    mp_int_t end_angle = mp_obj_get_int(args[4]);
+    mp_int_t segments = mp_obj_get_int(args[5]);
+    mp_int_t rx = mp_obj_get_int(args[6]);
+    mp_int_t ry = mp_obj_get_int(args[7]);
+    mp_int_t w = mp_obj_get_int(args[8]);
+    mp_int_t color = mp_obj_get_int(args[9]);
+
+    draw_arc(self, x, y, start_angle, end_angle, segments, rx, ry, w, color);
+    return mp_const_none;
+}
+
+STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_arc_obj, 10, 10, s3lcd_arc);
+
+
+void draw_filled_arc(s3lcd_obj_t *self, uint16_t x, uint16_t y, int16_t start_angle_degrees, int16_t end_angle_degrees, uint16_t segments, uint16_t radius_x, uint16_t radius_y, uint16_t color) {
+
+    if (start_angle_degrees == end_angle_degrees || radius_x == 0 || radius_y == 0 || segments == 0) {
+        return;
+    }
+
+    if (start_angle_degrees > end_angle_degrees) {
+        int16_t temp = start_angle_degrees;
+
+        start_angle_degrees = end_angle_degrees;
+        end_angle_degrees = temp;
+    }
+
+    bool full_circle = (end_angle_degrees - start_angle_degrees) == 360;
+    mp_float_t start_angle_radians = start_angle_degrees * RADIANS;
+    mp_float_t end_angle_radians = end_angle_degrees * RADIANS;
+    int points = 0;
+    Point *arc_points = malloc(sizeof(Point) * (segments + 4));
+
+    if (arc_points == NULL) {
+        mp_raise_msg(&mp_type_OSError, MP_ERROR_TEXT("out of memory"));
+    }
+
+    if (!full_circle) {
+        arc_points[points++] = (Point) {x, y};
+    }
+
+    mp_float_t angle_step = (end_angle_radians - start_angle_radians) / segments;
+    uint16_t x_last = UINT16_MAX;
+    uint16_t y_last = UINT16_MAX;
+
+    for (mp_float_t angle = start_angle_radians; angle <= end_angle_radians; angle += angle_step) {
+        uint16_t x_current = x + (int)(radius_x * MICROPY_FLOAT_C_FUN(cos)(angle) + MICROPY_FLOAT_CONST(0.5));
+        uint16_t y_current = y + (int)(radius_y * MICROPY_FLOAT_C_FUN(sin)(angle) + MICROPY_FLOAT_CONST(0.5));
+
+        if (x_current == x_last && y_current == y_last) {
+            continue;
         }
-    } else{
-        memcpy(self->dma_buffer, src, len * 2);
+
+        arc_points[points++] = (Point) { x_current, y_current};
+        x_last = x_current;
+        y_last = y_current;
     }
 
-    lcd_panel_active = true;
-    esp_lcd_panel_draw_bitmap(self->panel_handle, 0, row, self->width, row + rows, self->dma_buffer);
-    while (lcd_panel_active) {
+    uint16_t x_end = x + (int)(radius_x * MICROPY_FLOAT_C_FUN(cos)(end_angle_radians) + MICROPY_FLOAT_CONST(0.5));
+    uint16_t y_end = y + (int)(radius_y * MICROPY_FLOAT_C_FUN(sin)(end_angle_radians) + MICROPY_FLOAT_CONST(0.5));
+
+    arc_points[points++] = (Point) {x_end, y_end};
+
+    if (!full_circle) {
+        arc_points[points++] = (Point) {x, y};
+    } else {
+        arc_points[points++] = arc_points[0];
     }
+
+    if (points > 2) {
+        Polygon polygon = {points, arc_points};
+
+        PolygonFill(self, &polygon, (Point) {0, 0}, color, 255);
+        draw_polygon_outline(self, 0, 0,  &polygon, color);
+    }
+
+    free(arc_points);
 }
 
+/// #### .fill_arc(`x`, `y`, `start_angle`, `end_angle`, `segments`, `rx`, `ry`, `color`)
+/// Draw a filled arc.
 ///
-/// .show()
-/// Show the framebuffer.
+///     * **Required Parameters:**
+///         * ``x``: column to start at
+///         * ``y``: row to start at
+///         * ``start_angle``: start angle of the arc in degrees
+///         * ``end_angle``: end angle of the arc in degrees
+///         * ``segments``: number of segments to draw
+///         * ``rx``: x radius of the arc
+///         * ``ry``: y radius of the arc
+///         * ``color``: color of the arc
+
+STATIC mp_obj_t s3lcd_fill_arc(size_t n_args, const mp_obj_t *args) {
+    s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
+    mp_int_t x = mp_obj_get_int(args[1]);
+    mp_int_t y = mp_obj_get_int(args[2]);
+    mp_int_t start_angle = mp_obj_get_int(args[3]);
+    mp_int_t end_angle = mp_obj_get_int(args[4]);
+    mp_int_t segments = mp_obj_get_int(args[5]);
+    mp_int_t rx = mp_obj_get_int(args[6]);
+    mp_int_t ry = mp_obj_get_int(args[7]);
+    mp_int_t color = mp_obj_get_int(args[8]);
+
+    draw_filled_arc(self, x, y, start_angle, end_angle, segments, rx, ry, color);
+
+    return mp_const_none;
+}
+
+STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_fill_arc_obj, 9, 9, s3lcd_fill_arc);
+
+
+
+/// ### show
 ///
+/// ```python
+/// SDL2.show()
+/// ```
+/// #### Description
+///
+/// Show the buffer on the SDL2 window.
+///
+/// #### Raises
+///
+/// - ValueError if the buffer is the wrong size.
+/// - RuntimeError for any SDL2 errors.
 
 STATIC mp_obj_t s3lcd_show(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
-    size_t pixels = self->dma_rows * self->width;
-    uint16_t *fb = self->frame_buffer;
-    for (int y = 0; y < self->height - self->dma_rows + 1; y += self->dma_rows) {
-        s3lcd_dma_display(self, fb, y, self->dma_rows, pixels);
-        fb += pixels;
+
+    // Check that there is a buffer.
+    if (self->frame_buffer == NULL) {
+        mp_raise_msg(&mp_type_ValueError, MP_ERROR_TEXT("no frame_buffer"));
     }
 
-    if (self->height % self->dma_rows != 0) {
-        size_t remaining = self->height % self->dma_rows;
-        s3lcd_dma_display(self, fb, (self->height - remaining), remaining, remaining * self->width);
+    SDL_Rect fillRect;
+
+	int i = 0;
+	for (int y = 0; y < self->height; y++) {
+		for (int x = 0; x < self->width; x++) {
+			uint16_t color = self->frame_buffer[i++];
+			unsigned int r = (color >> 11) * 255 / 31;
+			unsigned int g = ((color >> 5) & 0x3F) * 255 / 63;
+			unsigned int b = (color & 0x1F) * 255 / 31;
+
+            if (SDL_SetRenderDrawColor(self->renderer, r, g, b, 255) != 0) {
+                mp_raise_msg_varg(&mp_type_RuntimeError, MP_ERROR_TEXT("SDL_SetRenderDrawColor error: %s\n"), SDL_GetError());
+            }
+
+            if (self->x_scale == 1 && self->y_scale == 1) {
+                if (SDL_RenderDrawPoint(self->renderer, x, y) != 0) {
+                    mp_raise_msg_varg(&mp_type_RuntimeError, MP_ERROR_TEXT("SDL_RenderDrawPoint error: %s\n"), SDL_GetError());
+                }
+                continue;
+            }
+
+            fillRect.x = x * self->x_scale;
+            fillRect.y = y * self->y_scale;
+            fillRect.w = self->x_scale;
+            fillRect.h = self->y_scale;
+            if (SDL_RenderFillRect(self->renderer, &fillRect) != 0) {
+                mp_raise_msg_varg(&mp_type_RuntimeError, MP_ERROR_TEXT("SDL_RenderFillRect error: %s\n"), SDL_GetError());
+            }
+		}
+	}
+
+	SDL_RenderPresent(self->renderer);
+	return mp_const_none;
+}
+STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_show_obj, 1, 1, s3lcd_show);
+
+/// ### event
+///
+/// ```python
+/// SDL2.event()
+/// ```
+///
+/// #### Description
+///
+/// Checks for events and returns a tuple describing the event if there is one,
+/// otherwise returns None.
+///
+/// #### Returns:
+///
+/// - None or a tuple describing the event
+///
+/// #### Event Types:
+
+STATIC mp_obj_t s3lcd_poll_event(size_t n_args, const mp_obj_t *args) {
+    s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
+  	SDL_Event event;
+    const char *keyname = "";
+
+	if (SDL_PollEvent(&event)) {
+
+		switch(event.type) {
+			case SDL_KEYDOWN:
+                //    if (event.key.keysym.sym == SDLK_ESCAPE) {
+                //        mp_raise_msg(&mp_type_SystemExit, MP_ERROR_TEXT("SystemExit"));
+                //    }
+                if (event.key.keysym.sym == SDLK_ESCAPE) {
+                    static int shot = 0;
+                    SDL_Surface *sshot = SDL_CreateRGBSurface(0, self->width, self->height, 32, 0, 0, 0, 0);
+                    if (sshot) {
+                        SDL_RenderReadPixels(self->renderer, NULL, SDL_PIXELFORMAT_ARGB8888, sshot->pixels, sshot->pitch);
+                        char *filename = malloc(32);
+                        if (filename) {
+                            snprintf(filename, 32, "screenshot%03d.bmp", shot++);
+                            SDL_SaveBMP(sshot, filename);
+                            free(filename);
+                        }
+                        SDL_FreeSurface(sshot);
+                    }
+                    break;
+                }
+                /* fall through */
+
+			case SDL_KEYUP:
+
+                ///   - SDL_KEYDOWN or SDL_KEYUP
+                ///
+                ///     (event_type, keyname, mod)
+                ///
+                ///     Index       | Item       | Description
+                ///     ------------|------------|------------
+                ///     sdl.EVENT   | event_type | SDL_KEYDOWN or SDL_KEYUP
+                ///     sdl.KEYNAME | keyname    | name of the key pressed or released if any
+                ///     sdl.MOD     | mod        | status of modifier keys (shift, ctrl, alt, etc.)
+
+				keyname = SDL_GetKeyName(event.key.keysym.sym);
+				mp_obj_t result[3] = {
+					mp_obj_new_int(event.type),
+					mp_obj_new_str(keyname, strlen(keyname)),
+					mp_obj_new_int(event.key.keysym.mod)
+				};
+				return mp_obj_new_tuple(3, result);
+
+			case SDL_MOUSEMOTION:
+
+                ///   - SDL_MOUSEMOTION
+                ///
+                ///     (event_type, x, y, xrel, yrel, state)
+                ///
+                ///      Index       | Item       | Description
+                ///     -------------|------------|------------
+                ///      sdl.EVENT   | event_type | SDL_MOUSEMOTION
+                ///      sdl.X       | x          | coordinates of the mouse
+                ///      sdl.Y       | y          | coordinates of the mouse
+                ///      sdl.XREL    | xrel       | relative motion in the X direction
+                ///      sdl.YREL    | yrel       | relative motion in the Y direction
+                ///      sdl.STATE   | state      | state of the mouse buttons
+				{
+					mp_obj_t mouse_motion[6] = {
+						mp_obj_new_int(event.type),
+						mp_obj_new_int(event.motion.x / self->x_scale),
+						mp_obj_new_int(event.motion.y / self->y_scale),
+						mp_obj_new_int(event.motion.xrel / self->x_scale),
+						mp_obj_new_int(event.motion.yrel / self->y_scale),
+						mp_obj_new_int(event.motion.state)
+					};
+					return mp_obj_new_tuple(6, mouse_motion);
+				}
+
+			case SDL_MOUSEBUTTONDOWN:
+			case SDL_MOUSEBUTTONUP:
+
+                ///   - SDL_MOUSEBUTTONDOWN or SDL_MOUSEBUTTONUP
+                ///
+                ///     (event_type, x, y, button)
+                ///
+                ///     | Index       | Item       | Description
+                ///     |-------------|------------|------------
+                ///     | sdl.EVENT   | event_type | SDL_MOUSEBUTTONDOWN or SDL_MOUSEBUTTONUP
+                ///     | sdl.X       | x          | coordinates of the mouse
+                ///     | sdl.Y       | y          | coordinates of the mouse
+                ///     | sdl.BUTTON  | button     | button pressed or released
+				{
+					mp_obj_t mouse_button[4] = {
+						mp_obj_new_int(event.type),
+						mp_obj_new_int(event.button.x / self->x_scale),
+						mp_obj_new_int(event.button.y / self->y_scale),
+						mp_obj_new_int(event.button.button)
+					};
+					return mp_obj_new_tuple(4, mouse_button);
+				}
+
+			case SDL_MOUSEWHEEL:
+
+                ///   - SDL_MOUSEWHEEL
+                ///
+                ///     (event_type, x, y, direction, preciseX, preciseY, mouseX, mouseY)
+                ///
+                ///     | Index         | Item       | Description
+                ///     |---------------|------------|------------
+                ///     | sdl.EVENT     | event_type | SDL_MOUSEWHEEL
+                ///     | sdl.X         | x          | amount scrolled horizontally
+                ///     | sdl.Y         | y          | amount scrolled vertically
+                ///     | sdl.DIRECTION | direction  | direction of the scroll
+
+				{
+					mp_obj_t mouse_wheel[8] = {
+						mp_obj_new_int(event.type),
+						mp_obj_new_int(event.wheel.x / self->x_scale),
+						mp_obj_new_int(event.wheel.y / self->x_scale),
+						mp_obj_new_int(event.wheel.direction),
+					};
+					return mp_obj_new_tuple(8, mouse_wheel);
+				}
+		}
+
+        ///   - SDL_QUIT
+        ///
+        ///     | Index         | Item       | Description
+        ///     |---------------|------------|------------
+        ///     | sdl.EVENT     | event_type | SDL_QUIT
+        ///
+        ///   - all others return a tuple containing the integer (event_type) id of the event
+        ///
+        ///     | Index         | Item       | Description
+        ///     |---------------|------------|------------
+        ///     | sdl.EVENT     | event_type | integer event_type id
+
+		mp_obj_t event_type[1] = {
+			mp_obj_new_int(event.type)
+		};
+
+		return mp_obj_new_tuple(1, event_type);
+	}
+	else {
+		return mp_const_none;
+	}
+}
+STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_poll_event_obj, 1, 1, s3lcd_poll_event);
+
+
+/// ### save()
+///
+/// ```python
+/// SDL2.save(filename)
+/// ```
+/// #### Description
+///
+/// Save the famebuf to a BMP file.
+///
+/// #### Parameters
+/// - filename: string
+///
+/// #### Example
+///
+
+STATIC mp_obj_t s3lcd_save(size_t n_args, const mp_obj_t *args) {
+    s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
+
+    // Check that there is a buffer.
+    if (self->frame_buffer == NULL) {
+        mp_raise_msg(&mp_type_ValueError, MP_ERROR_TEXT("no frame_buffer"));
+    }
+
+    SDL_Surface* surface = SDL_GetWindowSurface(self->win);
+    if (surface == NULL) {
+        mp_raise_msg(&mp_type_RuntimeError, MP_ERROR_TEXT("SDL_GetWindowSurface error"));
+    }
+
+    SDL_RenderReadPixels(self->renderer, NULL, SDL_PIXELFORMAT_ARGB8888, surface->pixels, surface->pitch);
+    SDL_SaveBMP(surface, mp_obj_str_get_str(args[1]));
+    SDL_FreeSurface(surface);
+
+    return mp_const_none;
+}
+
+STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_save_obj, 2, 2, s3lcd_save);
+
+
+/// ### vscrdef(tfa, height, bfa)
+///
+/// ```python
+/// SDL2.vscrdef(tfa, height, bfa)
+/// ```
+/// #### Description
+///
+/// Set the vertical scrolling parameters.
+///
+/// #### Parameters
+/// - tfa is the top fixed area in pixels. The top fixed area is the upper portion of the display frame buffer that will not be scrolled.
+/// - height is the total height in pixels of the area scrolled.
+/// - bfa is the bottom fixed area in pixels. The bottom fixed area is the lower portion of the display frame buffer that will not be scrolled.
+///
+/// #### Example
+///
+
+STATIC mp_obj_t s3lcd_vscrdef(size_t n_args, const mp_obj_t *args) {
+    s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
+
+    // Check that there is a buffer.
+    if (self->frame_buffer == NULL) {
+        mp_raise_msg(&mp_type_ValueError, MP_ERROR_TEXT("no frame_buffer"));
     }
 
     return mp_const_none;
 }
 
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_show_obj, 1, 1, s3lcd_show);
+STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_vscrdef_obj, 4, 4, s3lcd_vscrdef);
+
+
+/// ### vscsad(vssa)
+///
+/// ```python
+/// SDL2.vscsad(vssa)
+/// ```
+/// #### Description
+///
+/// Set the vertical scroll address.
+///
+/// #### Parameters
+/// - vssa is the vertical scroll start address in pixels. The vertical scroll start address is
+///   the line in the frame buffer that will be the first line shown after the TFA.
+///
+/// #### Example
+///
+
+STATIC mp_obj_t s3lcd_vscsad(size_t n_args, const mp_obj_t *args) {
+    s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
+
+    // Check that there is a buffer.
+    if (self->frame_buffer == NULL) {
+        mp_raise_msg(&mp_type_ValueError, MP_ERROR_TEXT("no frame_buffer"));
+    }
+
+    return mp_const_none;
+}
+
+STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_vscsad_obj, 2, 2, s3lcd_vscsad);
 
 ///
 /// .deinit()
@@ -2642,32 +2883,12 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_show_obj, 1, 1, s3lcd_show);
 STATIC mp_obj_t s3lcd_deinit(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
 
-    esp_lcd_panel_del(self->panel_handle);
-    self->panel_handle = NULL;
-
-    esp_lcd_panel_io_del(self->io_handle);
-    self->io_handle = NULL;
-
-    if (mp_obj_is_type(self->bus, &s3lcd_i80_bus_type)) {
-        esp_lcd_del_i80_bus(self->bus_handle.i80);
-        self->bus_handle.i80 = NULL;
-    } else if (mp_obj_is_type(self->bus, &s3lcd_spi_bus_type)) {
-        s3lcd_spi_bus_obj_t *config = MP_OBJ_TO_PTR(self->bus);
-        spi_bus_free(config->spi_host);
-        self->bus_handle.spi = NULL;
-    }
-
-    m_free(self->work);
+    free(self->work);
     self->work = NULL;
 
-    m_free(self->frame_buffer);
+    free(self->frame_buffer);
     self->frame_buffer = NULL;
     self->frame_buffer_size = 0;
-
-    free(self->dma_buffer);
-    self->dma_buffer = NULL;
-    self->dma_buffer_size = 0;
-    self->dma_rows = 0;
 
     return mp_const_none;
 }
@@ -2677,7 +2898,6 @@ STATIC const mp_rom_map_elem_t s3lcd_locals_dict_table[] = {
     {MP_ROM_QSTR(MP_QSTR_write), MP_ROM_PTR(&s3lcd_write_obj)},
     {MP_ROM_QSTR(MP_QSTR_write_len), MP_ROM_PTR(&s3lcd_write_len_obj)},
     {MP_ROM_QSTR(MP_QSTR_reset), MP_ROM_PTR(&s3lcd_reset_obj)},
-    {MP_ROM_QSTR(MP_QSTR_inversion_mode), MP_ROM_PTR(&s3lcd_inversion_mode_obj)},
     {MP_ROM_QSTR(MP_QSTR_map_bitarray_to_rgb565), MP_ROM_PTR(&s3lcd_map_bitarray_to_rgb565_obj)},
     {MP_ROM_QSTR(MP_QSTR_init), MP_ROM_PTR(&s3lcd_init_obj)},
     {MP_ROM_QSTR(MP_QSTR_pixel), MP_ROM_PTR(&s3lcd_pixel_obj)},
@@ -2693,13 +2913,13 @@ STATIC const mp_rom_map_elem_t s3lcd_locals_dict_table[] = {
     {MP_ROM_QSTR(MP_QSTR_vline), MP_ROM_PTR(&s3lcd_vline_obj)},
     {MP_ROM_QSTR(MP_QSTR_fill_circle), MP_ROM_PTR(&s3lcd_fill_circle_obj)},
     {MP_ROM_QSTR(MP_QSTR_circle), MP_ROM_PTR(&s3lcd_circle_obj)},
+    {MP_ROM_QSTR(MP_QSTR_arc), MP_ROM_PTR(&s3lcd_arc_obj)},
+    {MP_ROM_QSTR(MP_QSTR_fill_arc), MP_ROM_PTR(&s3lcd_fill_arc_obj)},
     {MP_ROM_QSTR(MP_QSTR_rect), MP_ROM_PTR(&s3lcd_rect_obj)},
     {MP_ROM_QSTR(MP_QSTR_text), MP_ROM_PTR(&s3lcd_text_obj)},
     {MP_ROM_QSTR(MP_QSTR_rotation), MP_ROM_PTR(&s3lcd_rotation_obj)},
     {MP_ROM_QSTR(MP_QSTR_width), MP_ROM_PTR(&s3lcd_width_obj)},
     {MP_ROM_QSTR(MP_QSTR_height), MP_ROM_PTR(&s3lcd_height_obj)},
-    {MP_ROM_QSTR(MP_QSTR_vscrdef), MP_ROM_PTR(&s3lcd_vscrdef_obj)},
-    {MP_ROM_QSTR(MP_QSTR_vscsad), MP_ROM_PTR(&s3lcd_vscsad_obj)},
     {MP_ROM_QSTR(MP_QSTR_scroll), MP_ROM_PTR(&s3lcd_scroll_obj)},
     {MP_ROM_QSTR(MP_QSTR_jpg), MP_ROM_PTR(&s3lcd_jpg_obj)},
     {MP_ROM_QSTR(MP_QSTR_jpg_decode), MP_ROM_PTR(&s3lcd_jpg_decode_obj)},
@@ -2709,6 +2929,10 @@ STATIC const mp_rom_map_elem_t s3lcd_locals_dict_table[] = {
     {MP_ROM_QSTR(MP_QSTR_polygon), MP_ROM_PTR(&s3lcd_polygon_obj)},
     {MP_ROM_QSTR(MP_QSTR_fill_polygon), MP_ROM_PTR(&s3lcd_fill_polygon_obj)},
     {MP_ROM_QSTR(MP_QSTR_show), MP_ROM_PTR(&s3lcd_show_obj)},
+    {MP_ROM_QSTR(MP_QSTR_poll_event), MP_ROM_PTR(&s3lcd_poll_event_obj)},
+    {MP_ROM_QSTR(MP_QSTR_save), MP_ROM_PTR(&s3lcd_save_obj)},
+    {MP_ROM_QSTR(MP_QSTR_vscrdef), MP_ROM_PTR(&s3lcd_vscrdef_obj)},
+    {MP_ROM_QSTR(MP_QSTR_vscsad), MP_ROM_PTR(&s3lcd_vscsad_obj)},
     {MP_ROM_QSTR(MP_QSTR_deinit), MP_ROM_PTR(&s3lcd_deinit_obj)},
 };
 STATIC MP_DEFINE_CONST_DICT(s3lcd_locals_dict, s3lcd_locals_dict_table);
@@ -2742,7 +2966,7 @@ const mp_obj_type_t s3lcd_type = {
 //
 
 s3lcd_rotation_t *set_rotations(uint16_t width, uint16_t height) {;
-    for (int i=0; i < MP_ARRAY_SIZE(ROTATIONS); i++) {
+    for (uint8_t i=0; i < MP_ARRAY_SIZE(ROTATIONS); i++) {
         s3lcd_rotation_t *rotation;
         if ((rotation = ROTATIONS[i]) != NULL) {
             if (rotation->width == width && rotation->height == height) {
@@ -2754,16 +2978,18 @@ s3lcd_rotation_t *set_rotations(uint16_t width, uint16_t height) {;
 }
 
 ///
-/// .__init__(bus, width, height, reset, rotations, rotation, inversion, options)
+/// .__init__(bus, width, height, reset, rotations, rotation, options)
 /// required parameters:
-/// -- bus: bus
 /// -- width: width of the display
 /// -- height: height of the display
 /// optional keyword parameters:
-/// -- reset: reset pin
-/// -- rotations: number of rotations
-/// -- rotation: rotation
-/// -- inversion: inversion
+/// -- x: x coordinate of the display
+/// -- y: y coordinate of the display
+/// -- x_scale: x scale factor
+/// -- y_scale: y scale factor
+/// -- title: window title
+/// -- window_flags: SDL window flags
+/// -- render_flags: SDL render flags
 /// -- options: options
 ///
 
@@ -2772,32 +2998,31 @@ mp_obj_t s3lcd_make_new(const mp_obj_type_t *type,
     size_t n_kw,
     const mp_obj_t *all_args) {
     enum {
-        ARG_bus,
         ARG_width,
         ARG_height,
-        ARG_reset,
-        ARG_rotations,
-        ARG_rotation,
-        ARG_custom_init,
-        ARG_color_space,
-        ARG_inversion_mode,
-        ARG_dma_rows,
+        ARG_x,
+        ARG_y,
+        ARG_x_scale,
+        ARG_y_scale,
+        ARG_title,
+        ARG_window_flags,
+        ARG_render_flags,
         ARG_options,
     };
 
     STATIC const mp_arg_t allowed_args[] = {
-        {MP_QSTR_bus, MP_ARG_OBJ | MP_ARG_REQUIRED, {.u_obj = MP_OBJ_NULL}},
         {MP_QSTR_width, MP_ARG_INT | MP_ARG_REQUIRED, {.u_int = TFT_WIDTH}},
         {MP_QSTR_height, MP_ARG_INT | MP_ARG_REQUIRED, {.u_int = TFT_HEIGHT}},
-        {MP_QSTR_reset, MP_ARG_INT | MP_ARG_KW_ONLY, {.u_int = -1}},
-        {MP_QSTR_rotations, MP_ARG_OBJ | MP_ARG_KW_ONLY, {.u_obj = MP_OBJ_NULL}},
-        {MP_QSTR_rotation, MP_ARG_INT | MP_ARG_KW_ONLY, {.u_int = 0}},
-        {MP_QSTR_custom_init, MP_ARG_KW_ONLY | MP_ARG_OBJ, {.u_obj = MP_OBJ_NULL}},
-        {MP_QSTR_color_space, MP_ARG_INT | MP_ARG_KW_ONLY, {.u_int = ESP_LCD_COLOR_SPACE_RGB}},
-        {MP_QSTR_inversion_mode, MP_ARG_BOOL | MP_ARG_KW_ONLY, {.u_bool = true}},
-        {MP_QSTR_dma_rows, MP_ARG_INT | MP_ARG_KW_ONLY, {.u_int = 16}},
+        {MP_QSTR_x, MP_ARG_INT | MP_ARG_KW_ONLY, {.u_int = SDL_WINDOWPOS_UNDEFINED}},
+        {MP_QSTR_y, MP_ARG_INT | MP_ARG_KW_ONLY, {.u_int = SDL_WINDOWPOS_UNDEFINED}},
+        {MP_QSTR_x_scale, MP_ARG_INT | MP_ARG_KW_ONLY, {.u_int = 1}},
+        {MP_QSTR_y_scale, MP_ARG_INT | MP_ARG_KW_ONLY, {.u_int = 1}},
+        {MP_QSTR_title, MP_ARG_OBJ | MP_ARG_KW_ONLY, {.u_obj = MP_ROM_QSTR(MP_QSTR_MicroPython)}},
+        {MP_QSTR_window_flags, MP_ARG_INT | MP_ARG_KW_ONLY, {.u_int = SDL_WINDOW_SHOWN}},
+        {MP_QSTR_render_flags, MP_ARG_INT | MP_ARG_KW_ONLY, {.u_int = SDL_RENDERER_ACCELERATED}},
         {MP_QSTR_options, MP_ARG_INT | MP_ARG_KW_ONLY, {.u_int = 0}},
     };
+
 
     mp_arg_val_t args[MP_ARRAY_SIZE(allowed_args)];
     mp_arg_parse_all_kw_array(n_args, n_kw, all_args, MP_ARRAY_SIZE(allowed_args), allowed_args, args);
@@ -2805,56 +3030,42 @@ mp_obj_t s3lcd_make_new(const mp_obj_type_t *type,
     // create new object
     s3lcd_obj_t *self = m_new_obj(s3lcd_obj_t);
     self->base.type = &s3lcd_type;
-    self->bus = args[ARG_bus].u_obj;
-
-    // set s3lcd parameters
-    self->rst = args[ARG_reset].u_int;
     self->width = args[ARG_width].u_int;
     self->height = args[ARG_height].u_int;
-
-    uint16_t longest_axis = ((self->width > self->height) ? self->width : self->height);
-    self->dma_rows = args[ARG_dma_rows].u_int;
-    self->dma_buffer_size = self->dma_rows * longest_axis * 2;
-    self->dma_buffer = heap_caps_malloc(self->dma_buffer_size, MALLOC_CAP_DMA);
-    memset(self->dma_buffer, 0, self->dma_buffer_size);
-    if (self->dma_buffer == NULL) {
-        mp_raise_msg(&mp_type_OSError, MP_ERROR_TEXT("Failed to allocate DMA buffer"));
-    }
-
-    self->rotations = set_rotations(self->width, self->height);
-    self->rotations_len = 4;
-
-    if (args[ARG_rotations].u_obj != MP_OBJ_NULL) {
-        size_t len;
-        mp_obj_t *rotations_array = MP_OBJ_NULL;
-        mp_obj_get_array(args[ARG_rotations].u_obj, &len, &rotations_array);
-        self->rotations_len = len;
-        self->rotations = m_new(s3lcd_rotation_t, self->rotations_len);
-        for (int i = 0; i < self->rotations_len; i++) {
-            mp_obj_t *rotation_tuple = NULL;
-            size_t rotation_tuple_len = 0;
-
-            mp_obj_tuple_get(rotations_array[i], &rotation_tuple_len, &rotation_tuple);
-            if (rotation_tuple_len != 7) {
-                mp_raise_ValueError(MP_ERROR_TEXT("rotations tuple must have 7 elements"));
-            }
-            self->rotations[i].width = mp_obj_get_int(rotation_tuple[0]);
-            self->rotations[i].height = mp_obj_get_int(rotation_tuple[1]);
-            self->rotations[i].x_gap = mp_obj_get_int(rotation_tuple[2]);
-            self->rotations[i].y_gap = mp_obj_get_int(rotation_tuple[3]);
-            self->rotations[i].swap_xy = mp_obj_is_true(rotation_tuple[4]);
-            self->rotations[i].mirror_x = mp_obj_is_true(rotation_tuple[5]);
-            self->rotations[i].mirror_y = mp_obj_is_true(rotation_tuple[6]);
-        }
-    }
-
-    self->rotation = args[ARG_rotation].u_int % self->rotations_len;
-    self->custom_init = args[ARG_custom_init].u_obj;
-    self->color_space = args[ARG_color_space].u_int;
-    self->inversion_mode = args[ARG_inversion_mode].u_bool;
+    self->x = args[ARG_x].u_int;
+    self->y = args[ARG_y].u_int;
+    self->x_scale = args[ARG_x_scale].u_int;
+    self->y_scale = args[ARG_y_scale].u_int;
+    self->title = "MicroPython";
+    self->window_flags = args[ARG_window_flags].u_int;
+    self->render_flags = args[ARG_render_flags].u_int;
     self->options = args[ARG_options].u_int & 0xff;
+
     self->frame_buffer_size = self->width * self->height * 2;
-    self->frame_buffer = NULL;
+    self->frame_buffer = malloc(self->frame_buffer_size);
+    memset(self->frame_buffer, 0, self->frame_buffer_size);
+
+    if (SDL_Init(SDL_INIT_EVERYTHING) != 0) {
+		mp_raise_msg_varg(&mp_type_RuntimeError, MP_ERROR_TEXT("SDL_Init error: %s\n"), SDL_GetError());
+	}
+
+	self->win = SDL_CreateWindow(
+                    self->title,
+                    self->x,
+                    self->y,
+                    self->width * self->x_scale,
+                    self->height * self->y_scale,
+                    self->window_flags);
+
+	if (self->win == NULL) {
+		mp_raise_msg_varg(&mp_type_RuntimeError, MP_ERROR_TEXT("SDL_CreateWindow error: %s\n"), SDL_GetError());
+	}
+
+	self->renderer = SDL_CreateRenderer(self->win, -1, self->render_flags);
+	if (self->renderer == NULL) {
+		mp_raise_msg_varg(&mp_type_RuntimeError, MP_ERROR_TEXT("SDL_CreateRenderer error: %s\n"), SDL_GetError());
+	}
+
     return MP_OBJ_FROM_PTR(self);
 }
 
@@ -2862,12 +3073,76 @@ STATIC const mp_map_elem_t s3lcd_module_globals_table[] = {
     {MP_ROM_QSTR(MP_QSTR___name__), MP_OBJ_NEW_QSTR(MP_QSTR_s3lcd)},
     {MP_ROM_QSTR(MP_QSTR_color565), (mp_obj_t)&s3lcd_color565_obj},
     {MP_ROM_QSTR(MP_QSTR_map_bitarray_to_rgb565), (mp_obj_t)&s3lcd_map_bitarray_to_rgb565_obj},
-    {MP_ROM_QSTR(MP_QSTR_ESPLCD), (mp_obj_t)&s3lcd_type},
-    {MP_ROM_QSTR(MP_QSTR_I80_BUS), (mp_obj_t)&s3lcd_i80_bus_type},
-    {MP_ROM_QSTR(MP_QSTR_SPI_BUS), (mp_obj_t)&s3lcd_spi_bus_type},
+    {MP_ROM_QSTR(MP_QSTR_Display), (mp_obj_t)&s3lcd_type},
 
-    {MP_ROM_QSTR(MP_QSTR_RGB), MP_ROM_INT(ESP_LCD_COLOR_SPACE_RGB)},
-    {MP_ROM_QSTR(MP_QSTR_BGR), MP_ROM_INT(ESP_LCD_COLOR_SPACE_BGR)},
+    {MP_ROM_QSTR(MP_QSTR_SDL_WINDOWPOS_UNDEFINED), MP_ROM_INT(SDL_WINDOWPOS_UNDEFINED)},
+	{MP_ROM_QSTR(MP_QSTR_SDL_WINDOWPOS_CENTERED), MP_ROM_INT(SDL_WINDOWPOS_CENTERED)},
+    {MP_ROM_QSTR(MP_QSTR_SDL_WINDOW_SHOWN), MP_ROM_INT(SDL_WINDOW_SHOWN)},
+    {MP_ROM_QSTR(MP_QSTR_SDL_WINDOW_BORDERLESS), MP_ROM_INT(SDL_WINDOW_BORDERLESS)},
+
+    {MP_ROM_QSTR(MP_QSTR_SDL_RENDERER_ACCELERATED), MP_ROM_INT(SDL_RENDERER_ACCELERATED)},
+    {MP_ROM_QSTR(MP_QSTR_SDL_RENDERER_PRESENTVSYNC), MP_ROM_INT(SDL_RENDERER_PRESENTVSYNC)},
+
+	// SDL_MOUSEMOTION: (TYPE, X, Y, XREL, YREL, STATE)
+    {MP_ROM_QSTR(MP_QSTR_SDL_MOUSEMOTION), MP_ROM_INT(SDL_MOUSEMOTION)},
+	{MP_ROM_QSTR(MP_QSTR_X), MP_ROM_INT(1)},
+	{MP_ROM_QSTR(MP_QSTR_Y), MP_ROM_INT(2)},
+	{MP_ROM_QSTR(MP_QSTR_XREL), MP_ROM_INT(3)},
+	{MP_ROM_QSTR(MP_QSTR_YREL), MP_ROM_INT(4)},
+	{MP_ROM_QSTR(MP_QSTR_STATE), MP_ROM_INT(5)},
+
+	// SDL_MOUSEBUTTONDOWN, SDL_MOUSEBUTTONUP: (TYPE, X, Y, BUTTON)
+    {MP_ROM_QSTR(MP_QSTR_SDL_MOUSEBUTTONDOWN), MP_ROM_INT(SDL_MOUSEBUTTONDOWN)},
+    {MP_ROM_QSTR(MP_QSTR_SDL_MOUSEBUTTONUP), MP_ROM_INT(SDL_MOUSEBUTTONUP)},
+	{MP_ROM_QSTR(MP_QSTR_BUTTON), MP_ROM_INT(3)},
+	{MP_ROM_QSTR(MP_QSTR_SDL_BUTTON_LEFT), MP_ROM_INT(SDL_BUTTON_LEFT)},
+	{MP_ROM_QSTR(MP_QSTR_SDL_BUTTON_MIDDLE), MP_ROM_INT(SDL_BUTTON_MIDDLE)},
+	{MP_ROM_QSTR(MP_QSTR_SDL_BUTTON_RIGHT), MP_ROM_INT(SDL_BUTTON_RIGHT)},
+
+	// SDL_MOUSEWHEEL: (TYPE, X, Y, DIRECTION, PRECISEX, PRECISEY, MOUSEX, MOUSEY)
+	{MP_ROM_QSTR(MP_QSTR_SDL_MOUSEWHEEL), MP_ROM_INT(SDL_MOUSEWHEEL)},
+	{MP_ROM_QSTR(MP_QSTR_SDL_MOUSEWHEEL_NORMAL), MP_ROM_INT(SDL_MOUSEWHEEL_NORMAL)},
+	{MP_ROM_QSTR(MP_QSTR_SDL_MOUSEWHEEL_FLIPPED), MP_ROM_INT(SDL_MOUSEWHEEL_FLIPPED)},
+	{MP_ROM_QSTR(MP_QSTR_DIRECTION), MP_ROM_INT(3)},
+	{MP_ROM_QSTR(MP_QSTR_PRECISEX), MP_ROM_INT(4)},
+	{MP_ROM_QSTR(MP_QSTR_PRECISEY), MP_ROM_INT(5)},
+	{MP_ROM_QSTR(MP_QSTR_MOUSEX), MP_ROM_INT(6)},
+	{MP_ROM_QSTR(MP_QSTR_MOUSEY), MP_ROM_INT(7)},
+
+	// SDL_KEYDOWN, SDL_KEYUP: (TYPE, KEYNAME, MOD)
+    {MP_ROM_QSTR(MP_QSTR_SDL_KEYDOWN), MP_ROM_INT(SDL_KEYDOWN)},
+    {MP_ROM_QSTR(MP_QSTR_SDL_KEYUP), MP_ROM_INT(SDL_KEYUP)},
+	{MP_ROM_QSTR(MP_QSTR_TYPE), MP_ROM_INT(0)},
+	{MP_ROM_QSTR(MP_QSTR_KEYNAME), MP_ROM_INT(1)},
+	{MP_ROM_QSTR(MP_QSTR_MOD), MP_ROM_INT(2)},
+	{MP_ROM_QSTR(MP_QSTR_KMOD_NONE), MP_ROM_INT(KMOD_NONE)},
+	{MP_ROM_QSTR(MP_QSTR_KMOD_LSHIFT), MP_ROM_INT(KMOD_LSHIFT)},
+	{MP_ROM_QSTR(MP_QSTR_KMOD_RSHIFT), MP_ROM_INT(KMOD_RSHIFT)},
+	{MP_ROM_QSTR(MP_QSTR_KMOD_LCTRL), MP_ROM_INT(KMOD_LCTRL)},
+	{MP_ROM_QSTR(MP_QSTR_KMOD_RCTRL), MP_ROM_INT(KMOD_RCTRL)},
+	{MP_ROM_QSTR(MP_QSTR_KMOD_LALT), MP_ROM_INT(KMOD_LALT)},
+	{MP_ROM_QSTR(MP_QSTR_KMOD_RALT), MP_ROM_INT(KMOD_RALT)},
+	{MP_ROM_QSTR(MP_QSTR_KMOD_LGUI), MP_ROM_INT(KMOD_LGUI)},
+	{MP_ROM_QSTR(MP_QSTR_KMOD_RGUI), MP_ROM_INT(KMOD_RGUI)},
+	{MP_ROM_QSTR(MP_QSTR_KMOD_NUM), MP_ROM_INT(KMOD_NUM)},
+	{MP_ROM_QSTR(MP_QSTR_KMOD_CAPS), MP_ROM_INT(KMOD_CAPS)},
+	{MP_ROM_QSTR(MP_QSTR_KMOD_MODE), MP_ROM_INT(KMOD_MODE)},
+	{MP_ROM_QSTR(MP_QSTR_KMOD_CTRL), MP_ROM_INT(KMOD_CTRL)},
+	{MP_ROM_QSTR(MP_QSTR_KMOD_LCTRL), MP_ROM_INT(KMOD_LCTRL)},
+	{MP_ROM_QSTR(MP_QSTR_KMOD_RCTRL), MP_ROM_INT(KMOD_RCTRL)},
+	{MP_ROM_QSTR(MP_QSTR_KMOD_SHIFT), MP_ROM_INT(KMOD_SHIFT)},
+	{MP_ROM_QSTR(MP_QSTR_KMOD_LSHIFT), MP_ROM_INT(KMOD_LSHIFT)},
+	{MP_ROM_QSTR(MP_QSTR_KMOD_RSHIFT), MP_ROM_INT(KMOD_RSHIFT)},
+	{MP_ROM_QSTR(MP_QSTR_KMOD_ALT), MP_ROM_INT(KMOD_ALT)},
+	{MP_ROM_QSTR(MP_QSTR_KMOD_LALT), MP_ROM_INT(KMOD_LALT)},
+	{MP_ROM_QSTR(MP_QSTR_KMOD_RALT), MP_ROM_INT(KMOD_RALT)},
+	{MP_ROM_QSTR(MP_QSTR_KMOD_GUI), MP_ROM_INT(KMOD_GUI)},
+
+	// SDL_QUIT: (TYPE)
+	{MP_ROM_QSTR(MP_QSTR_SDL_QUIT), MP_ROM_INT(SDL_QUIT)},
+
+    {MP_ROM_QSTR(MP_QSTR_RGB), MP_ROM_INT(0)},
+    {MP_ROM_QSTR(MP_QSTR_BGR), MP_ROM_INT(1)},
 
     {MP_ROM_QSTR(MP_QSTR_BLACK), MP_ROM_INT(BLACK)},
     {MP_ROM_QSTR(MP_QSTR_BLUE), MP_ROM_INT(BLUE)},

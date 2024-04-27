@@ -2,8 +2,13 @@
 #ifndef __S3LCD_H__
 #define __S3LCD_H__
 
-#include "esp_lcd_panel_io.h"
+#include <SDL2/SDL.h>
 #include "mpfile.h"
+
+// color565 color bitmasks
+#define COLOR565_R (0xf800)
+#define COLOR565_G (0x07e0)
+#define COLOR565_B (0x001f)
 
 //
 // Default Values for T-Display-S3 170x320 ST7796
@@ -65,8 +70,6 @@ typedef struct _Polygon {
 } Polygon;
 
 typedef union _bus_handle_t {
-    esp_lcd_i80_bus_handle_t i80;
-    esp_lcd_spi_bus_handle_t spi;
 } bus_handle_t;
 
 
@@ -82,13 +85,21 @@ typedef struct _s3lcd_rotation_t {
 
 typedef struct _s3lcd_obj_t {
     mp_obj_base_t base;
-    mp_obj_t bus;
-    bus_handle_t bus_handle;
-    esp_lcd_panel_io_handle_t io_handle;
-    esp_lcd_panel_handle_t panel_handle;
 
-    uint8_t color_space;
-    bool inversion_mode;
+    uint16_t width;
+    uint16_t height;
+    uint16_t x;
+    uint16_t y;
+    uint8_t x_scale;
+    uint8_t y_scale;
+    char *title;
+    int window_flags;
+    int render_flags;
+    uint8_t options;
+
+    SDL_Window *win;
+	SDL_Renderer *renderer;
+
     mp_file_t *fp;                          // file object
     size_t frame_buffer_size;               // frame buffer size in bytes
     uint16_t *frame_buffer;                 // frame buffer
@@ -101,15 +112,13 @@ typedef struct _s3lcd_obj_t {
     uint8_t *palette;                       // png palette
     uint8_t *trans_palette;                 // png trans_palette
     uint8_t *gamma_table;                   // png gamma_table
-    uint16_t width;                         // logical width (after rotation)
-    uint16_t height;                        // logical height (after rotation)
     uint8_t rotation;                       // current rotation
     s3lcd_rotation_t *rotations;            // list of rotation tuples
     mp_obj_t custom_init;                   // custom init sequence
     uint8_t rotations_len;                  // number of rotations
-    uint8_t options;                        // options bit array: wrap (optional)
-	gpio_num_t rst;
+
     bool swap_color_bytes;                  // swap color bytes (SPI only, I80 is builtin)
+
 } s3lcd_obj_t;
 
 mp_obj_t s3lcd_make_new(const mp_obj_type_t *type, size_t n_args, size_t n_kw, const mp_obj_t *args);

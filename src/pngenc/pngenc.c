@@ -340,7 +340,7 @@ int PNG_addLine(PNGIMAGE *pImage, uint8_t *pSrc, int y)
         err = deflate(&pImage->c_stream, Z_FINISH); // flush any remaining output
         while(err == Z_OK || err == Z_BUF_ERROR) { // more data than will fit
             if (pImage->pOutput) { // memory
-                if ((pImage->iHeaderSize + pImage->iCompressedSize + pImage->c_stream.total_out) > pImage->iBufferSize) {
+                if ((pImage->iHeaderSize + pImage->iCompressedSize + pImage->c_stream.total_out) > (uLong) pImage->iBufferSize) {
                     // output buffer not large enough
                     pImage->iError = PNG_MEM_ERROR;
                     return PNG_MEM_ERROR;
@@ -366,7 +366,7 @@ int PNG_addLine(PNGIMAGE *pImage, uint8_t *pSrc, int y)
     // slow things to a crawl.
     if (pImage->c_stream.total_out >= PNG_FILE_HIGHWATER || y == pImage->iHeight-1) {
         if (pImage->pOutput) { // memory
-            if ((pImage->iHeaderSize + pImage->iCompressedSize + pImage->c_stream.total_out) > pImage->iBufferSize) {
+            if ((pImage->iHeaderSize + pImage->iCompressedSize + pImage->c_stream.total_out) > (uLong) pImage->iBufferSize) {
                 // output buffer not large enough
                 pImage->iError = PNG_MEM_ERROR;
                 return PNG_MEM_ERROR;
@@ -476,7 +476,7 @@ int PNG_addRGB565Line(PNGIMAGE *pImage, uint16_t *pRGB565, void *pTempLine, int 
     // slow things to a crawl.
     if (pImage->c_stream.total_out >= PNG_FILE_HIGHWATER) {
         if (pImage->pOutput) { // memory
-            if ((pImage->iHeaderSize + pImage->iCompressedSize + pImage->c_stream.total_out) > pImage->iBufferSize) {
+            if ((pImage->iHeaderSize + pImage->iCompressedSize + pImage->c_stream.total_out) > (uLong) pImage->iBufferSize) {
                 // output buffer not large enough
                 pImage->iError = PNG_MEM_ERROR;
                 return PNG_MEM_ERROR;
@@ -495,7 +495,7 @@ int PNG_addRGB565Line(PNGIMAGE *pImage, uint16_t *pRGB565, void *pTempLine, int 
         // if any remaining data in output buffer, write it
         if (pImage->c_stream.total_out > 0) {
             if (pImage->pOutput) { // memory
-                if ((pImage->iHeaderSize + pImage->iCompressedSize + pImage->c_stream.total_out) > pImage->iBufferSize) {
+                if ((pImage->iHeaderSize + pImage->iCompressedSize + pImage->c_stream.total_out) > (uLong) pImage->iBufferSize) {
                     // output buffer not large enough
                     pImage->iError = PNG_MEM_ERROR;
                     return PNG_MEM_ERROR;

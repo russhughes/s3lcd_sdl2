@@ -57,8 +57,8 @@
 #endif
 
 #define PNGLE_ERROR(s) (pngle->error = (s), pngle->state = PNGLE_STATE_ERROR, -1)
-#define PNGLE_CALLOC(a, b, name) (debug_printf("[pngle] Allocating %zu bytes for %s\n", (size_t)(a) * (size_t)(b), (name)), m_malloc((size_t)(a * b)))
-#define PNGLE_FREE(a) (m_free(a))
+#define PNGLE_CALLOC(a, b, name) (debug_printf("[pngle] Allocating %zu bytes for %s\n", (size_t)(a) * (size_t)(b), (name)), malloc((size_t)(a * b)))
+#define PNGLE_FREE(a) (free(a))
 #define PNGLE_UNUSED(x) (void)(x)
 
 typedef enum {
