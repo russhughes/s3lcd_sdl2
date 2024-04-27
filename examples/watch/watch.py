@@ -77,7 +77,7 @@ def main():
             last = utime.time()
 
             # get the current hour, minute and second
-            _, _, _, hour, minute, second, _, _ = utime.localtime()
+            hour, minute, second = utime.localtime()[3:6]
 
             # constrain hours to 12 hour time
             hour %= 12
@@ -111,6 +111,8 @@ def main():
 
             # update the display
             tft.show()
+            while tft.poll_event():
+                pass
 
             # wait until the current second changes
             while last == utime.time():

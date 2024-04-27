@@ -102,7 +102,8 @@ def main():
             counter += 1
 
     finally:
-        tft.deinit()
+        # tft.deinit()
+        pass
 
 
 main()

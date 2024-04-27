@@ -103,12 +103,12 @@ def text_color():
 
 def scale_x(pos):
     """scale position to screen x coordinate"""
-    return int(pos.x * SCALE_X)
+    return int(pos.x * SCALE_X) + HOFS_X
 
 
 def scale_y(pos):
     """scale position to screen y coordinate"""
-    return int(HEIGHT - pos.y * SCALE_Y)
+    return int(HEIGHT - pos.y * SCALE_Y) + HOFS_Y
 
 
 def pos_to_tuple(pos):
@@ -669,19 +669,29 @@ def handle_ball_border_collision(ball, border):
 def center_on(text, y, color=s3lcd.WHITE, fnt=font):
     """center text on y"""
     x = (WIDTH >> 1) - ((fnt.WIDTH * len(text)) >> 1)
-    tft.text(fnt, text, x, int(HEIGHT - y * SCALE_Y), color, BACKGROUND)
 
+    tft.text(
+        fnt, text, x + HOFS_X, int(HEIGHT - y * SCALE_Y) + HOFS_Y, color, BACKGROUND
+    )
 
 def print_at(text, x, y, color=s3lcd.WHITE, fnt=font):
     """print text at x,y"""
-    tft.text(fnt, text, int(x * SCALE_X), int(HEIGHT - y * SCALE_Y), color, BACKGROUND)
+    tft.text(
+        fnt,
+        text,
+        int(x * SCALE_X) + HOFS_X,
+        int(HEIGHT - y * SCALE_Y) + HOFS_Y,
+        color,
+        BACKGROUND,
+    )
 
 
 def print_right(text, y, color=s3lcd.WHITE, fnt=font):
     """print text right aligned at y"""
     x = WIDTH - (fnt.WIDTH * len(text))
-    tft.text(fnt, text, x, int(HEIGHT - y * SCALE_Y), color, BACKGROUND)
-
+    tft.text(
+        fnt, text, x + HOFS_X, int(HEIGHT - y * SCALE_Y) + HOFS_Y, color, BACKGROUND
+    )
 
 def update_score():
     """update the score"""
@@ -778,6 +788,9 @@ def start_game():
 
 # ------------ set up the buttons ------------
 
+OFS_WIDTH = 92
+OFS_HEIGHT = 48
+
 buttons = tft_buttons.Buttons()
 
 if buttons.name == "t-dongle-s3":
@@ -810,9 +823,12 @@ tft = tft_config.config(tft_config.TALL)
 tft.init()
 tft.fill(BACKGROUND)
 
-HEIGHT = tft.height()
-WIDTH = tft.width()
+HEIGHT = tft.height() - OFS_HEIGHT
+WIDTH = tft.width() - OFS_WIDTH
 MAX_HEIGHT = 1.88
+
+HOFS_X = OFS_WIDTH >> 1
+HOFS_Y = OFS_HEIGHT >> 1
 
 SCALE_X = WIDTH
 SCALE_Y = HEIGHT / MAX_HEIGHT
