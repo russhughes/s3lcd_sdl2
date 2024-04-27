@@ -1,5 +1,6 @@
 """
 fonts.py
+========
 
     Cycles through all characters of four bitmap fonts on the display
 

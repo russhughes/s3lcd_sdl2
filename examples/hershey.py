@@ -1,5 +1,6 @@
 """
 hershey.py
+==========
 
     Demo program that draws greetings on display cycling thru hershey fonts and colors.
 

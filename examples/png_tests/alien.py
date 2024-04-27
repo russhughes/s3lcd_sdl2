@@ -1,5 +1,6 @@
 """
 alien.py
+========
 
     Randomly draw alien.png to test alpha-channel masking
 

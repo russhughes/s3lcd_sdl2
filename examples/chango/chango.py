@@ -1,5 +1,9 @@
 """
-chango.py proportional font test for font2bitmap converter.
+chango.py
+=========
+
+    Proportional font test for font2bitmap converter.
+
 """
 
 import time

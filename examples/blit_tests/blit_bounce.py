@@ -1,5 +1,6 @@
 """
 blit_bounce.py
+==============
 
     Bounce a blitable buffer around the display to test visibility clipping.
 

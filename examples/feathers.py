@@ -1,6 +1,9 @@
 """
 feathers.py
+===========
+
     Smoothly scroll rainbow-colored mirrored random curves across the display.
+
 """
 
 import random

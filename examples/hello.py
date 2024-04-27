@@ -1,7 +1,9 @@
 """
 hello.py
+========
 
     Writes "Hello!" in random colors at random locations on the display.
+
 """
 
 import random

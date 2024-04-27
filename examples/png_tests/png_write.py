@@ -1,5 +1,6 @@
 """
 png_write.py
+============
 
     Writes "Hello!" in the center of the display and saves the framebuffer to a png file.
 

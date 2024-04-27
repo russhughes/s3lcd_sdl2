@@ -1,0 +1,12 @@
+.. _png_bounce:
+
+png_bounce.py
+=============
+
+    Bounce a png around the display to test visibility clipping.
+
+.. literalinclude:: ../../examples/png_tests/png_bounce.py
+   :language: python
+   :linenos:
+   :lines: 1-
+

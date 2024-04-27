@@ -1,5 +1,8 @@
 """
-tiny_toasters.py - Flying Tiny Toasters for smaller displays (like the ST7735)
+tiny_toasters.py
+================
+
+    Flying Tiny Toasters for smaller displays (like the ST7735)
 
     Uses spritesheet from CircuitPython_Flying_Toasters pendant project
     https://learn.adafruit.com/circuitpython-sprite-animation-pendant-mario-clouds-flying-toasters

@@ -1,5 +1,9 @@
 """
-roids.py - Asteroids style game demo using polygons.
+roids.py
+========
+
+    Asteroids style game demo using polygons.
+
 """
 
 import math

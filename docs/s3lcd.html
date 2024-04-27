@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S3LCD Class Methods &mdash; s3lcd 0.1.0 documentation</title>
+      <link rel="stylesheet" href="_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="_static/css/theme.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="_static/jquery.js?v=5d32c60e"></script>
+        <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="_static/documentation_options.js?v=01f34227"></script>
+        <script src="_static/doctools.js?v=888ff710"></script>
+        <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Example Programs" href="examples.html" />
+    <link rel="prev" title="Building the firmware" href="building.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search"  style="background: #2980B9" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            s3lcd
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="index.html">S3LCD MicroPython driver</a></li>
+<li class="toctree-l1"><a class="reference internal" href="building.html">Building the firmware</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="building.html#clone-the-repositories">Clone the Repositories</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">S3LCD Class Methods</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#s3lcd"><code class="docutils literal notranslate"><span class="pre">s3lcd()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#init"><code class="docutils literal notranslate"><span class="pre">init()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#reset"><code class="docutils literal notranslate"><span class="pre">reset()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#fill_rect"><code class="docutils literal notranslate"><span class="pre">fill_rect()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#clear"><code class="docutils literal notranslate"><span class="pre">clear()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#fill"><code class="docutils literal notranslate"><span class="pre">fill()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#pixel"><code class="docutils literal notranslate"><span class="pre">pixel()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#line"><code class="docutils literal notranslate"><span class="pre">line()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#blit_buffer"><code class="docutils literal notranslate"><span class="pre">blit_buffer()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#draw"><code class="docutils literal notranslate"><span class="pre">draw()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#draw_len"><code class="docutils literal notranslate"><span class="pre">draw_len()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#write_len"><code class="docutils literal notranslate"><span class="pre">write_len()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#bitmap"><code class="docutils literal notranslate"><span class="pre">bitmap()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#bitmap2"><code class="docutils literal notranslate"><span class="pre">bitmap2()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#text"><code class="docutils literal notranslate"><span class="pre">text()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#rotation"><code class="docutils literal notranslate"><span class="pre">rotation()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#width"><code class="docutils literal notranslate"><span class="pre">width()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#height"><code class="docutils literal notranslate"><span class="pre">height()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#scroll"><code class="docutils literal notranslate"><span class="pre">scroll()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#hline"><code class="docutils literal notranslate"><span class="pre">hline()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#vline"><code class="docutils literal notranslate"><span class="pre">vline()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#circle"><code class="docutils literal notranslate"><span class="pre">circle()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#fill_circle"><code class="docutils literal notranslate"><span class="pre">fill_circle()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#rect"><code class="docutils literal notranslate"><span class="pre">rect()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#color565"><code class="docutils literal notranslate"><span class="pre">color565()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#map_bitarray_to_rgb565"><code class="docutils literal notranslate"><span class="pre">map_bitarray_to_rgb565()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#jpg"><code class="docutils literal notranslate"><span class="pre">jpg()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#jpg_decode"><code class="docutils literal notranslate"><span class="pre">jpg_decode()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#png"><code class="docutils literal notranslate"><span class="pre">png()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#png_write"><code class="docutils literal notranslate"><span class="pre">png_write()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#polygon_center"><code class="docutils literal notranslate"><span class="pre">polygon_center()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#polygon"><code class="docutils literal notranslate"><span class="pre">polygon()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#fill_polygon"><code class="docutils literal notranslate"><span class="pre">fill_polygon()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#draw_arc"><code class="docutils literal notranslate"><span class="pre">draw_arc()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#fill_arc"><code class="docutils literal notranslate"><span class="pre">fill_arc()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#show"><code class="docutils literal notranslate"><span class="pre">show()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#event"><code class="docutils literal notranslate"><span class="pre">event()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#save"><code class="docutils literal notranslate"><span class="pre">save()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#vscrdef"><code class="docutils literal notranslate"><span class="pre">vscrdef()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#vscsad"><code class="docutils literal notranslate"><span class="pre">vscsad()</span></code></a></li>
+<li class="toctree-l2"><a class="reference internal" href="#deinit"><code class="docutils literal notranslate"><span class="pre">deinit()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Example Programs</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="examples.html#configuration-modules">Configuration modules</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="configs/window_320x240_config.html">window_320x240</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="configs/window_320x240_config.html#tft-configs-window-320x240-tft-config-py">tft_configs/window_320x240/tft_config.py</a></li>
+<li class="toctree-l4"><a class="reference internal" href="configs/window_320x240_config.html#tft-configs-window-320x240-tft-buttons-py">tft_configs/window_320x240/tft_buttons.py</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="examples.html#examples">Examples</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="examples/alien.html">alien.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples/arcs.html">arcs.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples/bitarray.html">bitarray.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples/bitmap_fonts.html">fonts.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples/blit_bounce.html">blit_bounce.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples/chango.html">chango.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples/color_test.html">color_test.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples/feathers.html">feathers.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples/font_decode.html">font_decode.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples/hello.html">hello.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples/hershey.html">hershey.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples/jpg_bounce.html">bounce_jpg.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples/jpg_logo.html">logo.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples/jpg_tests.html">jpg_tests.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples/mono_fonts.html">mono_fonts.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples/noto_fonts.html">noto_fonts.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples/pinball.html">pinball.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples/png_bounce.html">png_bounce.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples/png_write.html">png_write.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples/proverbs.html">proverbs.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples/roids.html">roids.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples/scroll.html">scroll.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples/tiny_hello.html">tiny_hello.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples/tiny_toasters.html">tiny_toasters.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples/toasters.html">toasters.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples/watch.html">watch.py</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="fonts.html">Fonts</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="fonts.html#bitmap-fonts">Bitmap Fonts</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="fonts.html#bitmap-font-conversion">Bitmap Font Conversion</a></li>
+<li class="toctree-l3"><a class="reference internal" href="fonts.html#bitmap-font-samples">Bitmap Font Samples</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="fonts.html#x8-rom-fonts">8x8 Rom Fonts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="fonts.html#x16-rom-fonts">8x16 Rom Fonts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="fonts.html#id2">16x16 Rom Fonts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="fonts.html#x32-rom-fonts">16x32 Rom Fonts</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="fonts.html#true-type-fonts">True Type fonts</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="fonts.html#true-type-font-conversion">True-Type Font Conversion</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="utils.html">Utilities</a><ul class="simple">
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="genindex.html">Index</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #2980B9" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">s3lcd</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content style-external-links">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">S3LCD Class Methods</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/s3lcd.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="s3lcd-class-methods">
+<h1>S3LCD Class Methods<a class="headerlink" href="#s3lcd-class-methods" title="Link to this heading"></a></h1>
+<dl class="py method">
+<dt class="sig sig-object py" id="s3lcd">
+<span class="sig-name descname"><span class="pre">s3lcd</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rotations</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rotation</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd" title="Link to this definition"></a></dt>
+<dd><ul class="simple">
+<li><dl class="simple">
+<dt><strong>Required Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">width</span></code>: width of the display</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">height</span></code>: height of the display</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>optional keyword parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">x</span></code>: x coordinate of the display</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: y coordinate of the display</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">x_scale</span></code>: x scale factor</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y_scale</span></code>: y scale factor</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">title</span></code>: window title</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">window_flags</span></code>: SDL window flags</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">render_flags</span></code>: SDL render flags</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">options</span></code>: options</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="init">
+<span class="sig-name descname"><span class="pre">init</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#init" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Initialize the display, This method must be called before any other methods.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="reset">
+<span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#reset" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Reset the display.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="fill_rect">
+<span class="sig-name descname"><span class="pre">fill_rect</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">`x`</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">`y`</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">`w`</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">`h`</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">`color`.</span> <span class="pre">`alpha`</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fill_rect" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Draw a filled rectangle.</p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt><strong>Required Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">x</span></code>: x position of the top left corner</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: y position of the top left corner</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">w</span></code>: width</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">h</span></code>: height</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>Optional Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>: color of the rectangle</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code>: alpha value of the rectangle</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="clear">
+<span class="sig-name descname"><span class="pre">clear</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">`color_byte`</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#clear" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Fast framebuffer clear to given color. The the high and low bytes of the color will be set to given byte.</p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt><strong>optional parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">color_byte</span></code>: color to fill, defaults to 0x00 BLACK</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="fill">
+<span class="sig-name descname"><span class="pre">fill</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">`color`</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fill" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Fill the screen with the given color.</p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt><strong>Optional Parameters:</strong>///         * <code class="docutils literal notranslate"><span class="pre">color</span></code>: color to fill the display</dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code>: defaults to 255</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="pixel">
+<span class="sig-name descname"><span class="pre">pixel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pixel" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Draw a pixel at the given coordinates.</p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt><strong>Required parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">x</span></code>: x coordinate of the pixel</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: y coordinate of the pixel</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>Optional Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code> defaults to WHITE</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code> defaults to 255</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="line">
+<span class="sig-name descname"><span class="pre">line</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#line" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Draw a line from (x0, y0) to (x1, y1).</p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt><strong>Required Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">x0</span></code>: x coordinate of the start of the line</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y0</span></code>: y coordinate of the start of the line</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">x1</span></code>: x coordinate of the end of the line</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y1</span></code>: y coordinate of the end of the line</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>Optional Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>: defaults to WHITE</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code>: defaults to 255</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="blit_buffer">
+<span class="sig-name descname"><span class="pre">blit_buffer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">buffer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#blit_buffer" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Draw a buffer to the screen.</p>
+<blockquote>
+<div><ul>
+<li><p><strong>Required Parameters:</strong></p>
+<blockquote>
+<div><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">buffer</span></code>: a buffer object containing the image data</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">x</span></code>: x coordinate of the top left corner of the image</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: y coordinate of the top left corner of the image</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">width</span></code>: width of the image</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">height</span></code>: height of the image</p></li>
+</ul>
+</div></blockquote>
+</li>
+<li><dl class="simple">
+<dt><strong>Optional Parameters:</strong></dt><dd><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code>: defaults to 255</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="draw">
+<span class="sig-name descname"><span class="pre">draw</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">font</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">string|int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">{color</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha}</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#draw" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Draw a string or a single character.</p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt><strong>Required Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">font</span></code>: a font module</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">string</span></code>: a string or a single character</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">x</span></code>: x coordinate of the top left corner of the string</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: y coordinate of the top left corner of the string</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>Optional Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>: defaults to WHITE</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">scale</span></code>: defaults to 1</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code>: defaults to 255</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="draw_len">
+<span class="sig-name descname"><span class="pre">draw_len</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">font</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">string|int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#draw_len" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Returns the width of the string in pixels if drawn with the given font and scale (default 1).</p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt><strong>Required Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">font</span></code>: a font module</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">string</span></code>: a string or a single character</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>Optional Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">scale</span></code>: scale of the string (default 1)</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="write_len">
+<span class="sig-name descname"><span class="pre">write_len</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">font</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">string</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#write_len" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>return the width in pixels of the string or character if written with a font.</p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt><strong>Required Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">font</span></code>: a font module</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">string</span></code>: a string or a single character</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<p>.write(font, s, x, y, fg, bg, alpha)
+write a string or character to the display.</p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt><strong>Required Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">font</span></code>: a font module</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">s</span></code>: a string or a single character</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">x</span></code>: the x position of the string or character</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: the y position of the string or character</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>Optional Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">fg</span></code>: the foreground color of the string or character</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bg</span></code>: the background color of the string or character</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code>: the alpha value of the string or character</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="bitmap">
+<span class="sig-name descname"><span class="pre">bitmap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bitmap</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitmap" title="Link to this definition"></a></dt>
+<dd><ul class="simple">
+<li><dl class="simple">
+<dt><strong>Required Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">bitmap</span></code>: a tuple of (width, height, data)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">x</span></code>: x position</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: y position</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>Optional Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code>: alpha value (0-255)</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="bitmap2">
+<span class="sig-name descname"><span class="pre">bitmap2</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bitmap</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">index</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#bitmap2" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>bitmap: a bitmap module created by imgtobitmap.py utility</p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt><strong>Required Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">x</span></code>: x position</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: y position</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>Optional Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">index</span></code>: index of the character in the map</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code>: alpha value (0-255)</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="text">
+<span class="sig-name descname"><span class="pre">text</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">font</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">text</span> <span class="pre">{</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">background</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha}</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#text" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Draw text on the screen using converted font module</p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt><strong>Required Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">font</span></code>: a font module created by font2bitmap.py utility</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">x</span></code>: x position</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: y position</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">text</span></code>: text to display</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>Optional Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>: text color</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">background</span></code>: background color</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code>: alpha value (0-255)</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="rotation">
+<span class="sig-name descname"><span class="pre">rotation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rotation</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#rotation" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Set the display rotation.</p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt><strong>Required Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">rotation</span></code>: 0=Portrait, 1=Landscape, 2=Reverse Portrait (180), 3=Reverse Landscape (180)</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="width">
+<span class="sig-name descname"><span class="pre">width</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#width" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Returns the width of the display in pixels.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="height">
+<span class="sig-name descname"><span class="pre">height</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#height" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Returns the height of the display in pixels.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="scroll">
+<span class="sig-name descname"><span class="pre">scroll</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xstep</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ystep{</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fill=0}</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#scroll" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Scroll the framebuffer in the given direction.</p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt><strong>Required Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">xstep</span></code>: Number of pixels to scroll in the x direction. Negative values scroll left, positive values scroll right.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ystep</span></code>: Number of pixels to scroll in the y direction. Negative values scroll up, positive values scroll down.</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>Optional Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">fill</span></code>: Fill color for the new pixels.</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<p>Based on the MicroPython framedbuffer scroll function.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="hline">
+<span class="sig-name descname"><span class="pre">hline</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">w</span> <span class="pre">{</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha}</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#hline" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Draw a horizontal line.</p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt><strong>Required Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">x</span></code>: x coordinate</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: y coordinate</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">w</span></code>: width</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>Optional Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>: color</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code>: alpha</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="vline">
+<span class="sig-name descname"><span class="pre">vline</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">w</span> <span class="pre">{</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha}</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#vline" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Draw a vertical line.</p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt><strong>Required Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">x</span></code>: x coordinate</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: y coordinate</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">w</span></code>: width</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>Optional Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>: color</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code>: alpha</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="circle">
+<span class="sig-name descname"><span class="pre">circle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">xm,</span> <span class="pre">ym,</span> <span class="pre">r</span> <span class="pre">{,color,</span> <span class="pre">alpha}]</span></em><span class="sig-paren">)</span><a class="headerlink" href="#circle" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Draw a circle.</p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt><strong>Required Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">xm</span></code>: x coordinate</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ym</span></code>: y coordinate</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">r</span></code>: radius</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>Optional Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>: color</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code>: alpha</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="fill_circle">
+<span class="sig-name descname"><span class="pre">fill_circle</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ym</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r</span> <span class="pre">{</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha}</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fill_circle" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Draw a filled circle.</p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt><strong>Required Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">xm</span></code>: x coordinate</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ym</span></code>: y coordinate</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">r</span></code>: radius</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>Optional Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>: color</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code>: alpha</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="rect">
+<span class="sig-name descname"><span class="pre">rect</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">w</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h</span> <span class="pre">{</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha}</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#rect" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Draw a rectangle.</p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt><strong>Required Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">x</span></code>: x coordinate</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: y coordinate</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">w</span></code>: width</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">h</span></code>: height</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>Optional Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>: color</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code>: alpha</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="color565">
+<span class="sig-name descname"><span class="pre">color565</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">r</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">g</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#color565" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Convert RGB888 to RGB565.</p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt><strong>Required Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">r</span></code>: red</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">g</span></code>: green</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">b</span></code>: blue</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="map_bitarray_to_rgb565">
+<span class="sig-name descname"><span class="pre">map_bitarray_to_rgb565</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bitarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">buffer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span> <span class="pre">{</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bg_color}</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#map_bitarray_to_rgb565" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Map a bitarray to a buffer of RGB565 pixels.</p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt><strong>Required Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">bitarray</span></code>: bitarray</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">buffer</span></code>: buffer</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">width</span></code>: width</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>Optional Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>: color</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bg_color</span></code>: background color</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="jpg">
+<span class="sig-name descname"><span class="pre">jpg</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#jpg" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Draw jpg from a file at x, y</p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt><strong>Required Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">filename</span></code>: filename</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">x</span></code>: x</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: y</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="jpg_decode">
+<span class="sig-name descname"><span class="pre">jpg_decode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span> <span class="pre">{</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height}</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#jpg_decode" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Decode a jpg file and return it or a portion of it as a tuple containing a blittable buffer,
+the width and height of the buffer.</p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt><strong>Required Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">filename</span></code>: filename</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>Optional Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">x</span></code>: x</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: y</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">width</span></code>: width</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">height</span></code>: height</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="png">
+<span class="sig-name descname"><span class="pre">png</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#png" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Draw a PNG image on the display</p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt><strong>Required Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">filename</span></code>: the name of the file to load</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">x</span></code>: the x coordinate to draw the image</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: the y coordinate to draw the image</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="png_write">
+<span class="sig-name descname"><span class="pre">png_write</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file_name{</span> <span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height}</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#png_write" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>save the framebuffer to a png file using PNGenc from
+<a class="reference external" href="https://github.com/bitbank2/PNGenc">https://github.com/bitbank2/PNGenc</a></p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt><strong>Required Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">filename</span></code>: the name of the file to save</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>Optional Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">x</span></code>: the x coordinate to start saving</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: the y coordinate to start saving</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">width</span></code>: the width of the area to save</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">height</span></code>: the height of the area to save</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>Returns:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">file</span></code>: size in bytes of the saved file</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="polygon_center">
+<span class="sig-name descname"><span class="pre">polygon_center</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">polygon</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#polygon_center" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Return the center of a polygon as an (x, y) tuple</p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt><strong>Required Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">polygon</span></code>: a list of (x, y) tuples</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="polygon">
+<span class="sig-name descname"><span class="pre">polygon</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">polygon</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span> <span class="pre">{</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">angle</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cy}</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#polygon" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Draw a polygon.</p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt><strong>Required Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">polygon</span></code>: a list of points [(x1, y1), (x2, y2), …]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">x</span></code>: x coordinate</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: y coordinate</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>Optional Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>: color</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code>: alpha</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">angle</span></code>: angle to rotate the polygon</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cx</span></code>: x coordinate of the center of rotation</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cy</span></code>: y coordinate of the center of rotation</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="fill_polygon">
+<span class="sig-name descname"><span class="pre">fill_polygon</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">polygon</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span> <span class="pre">{</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">angle</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cy}</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fill_polygon" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Draw a filled polygon.</p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt><strong>Required Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">polygon</span></code>: a list of points [(x1, y1), (x2, y2), …]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">x</span></code>: x coordinate</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: y coordinate</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt><strong>Optional Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>: color</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code>: alpha</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">angle</span></code>: angle to rotate the polygon</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cx</span></code>: x coordinate of the center of rotation</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cy</span></code>: y coordinate of the center of rotation</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="draw_arc">
+<span class="sig-name descname"><span class="pre">draw_arc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">`x`</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">`y`</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">`start_angle`</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">`end_angle`</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">`segments`</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">`rx`</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">`ry`</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">`w`</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">`color`</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#draw_arc" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Draw an arc.</p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt><strong>Required Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">x</span></code>: column to start at</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: row to start at</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">start_angle</span></code>: start angle of the arc in degrees</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">end_angle</span></code>: end angle of the arc in degrees</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">segments</span></code>: number of segments to draw</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rx</span></code>: x radius of the arc</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ry</span></code>: y radius of the arc</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">w</span></code>: width of the arc</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>: color of the arc</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="fill_arc">
+<span class="sig-name descname"><span class="pre">fill_arc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">`x`</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">`y`</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">`start_angle`</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">`end_angle`</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">`segments`</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">`rx`</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">`ry`</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">`color`</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#fill_arc" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Draw a filled arc.</p>
+<blockquote>
+<div><ul class="simple">
+<li><dl class="simple">
+<dt><strong>Required Parameters:</strong></dt><dd><ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">x</span></code>: column to start at</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: row to start at</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">start_angle</span></code>: start angle of the arc in degrees</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">end_angle</span></code>: end angle of the arc in degrees</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">segments</span></code>: number of segments to draw</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rx</span></code>: x radius of the arc</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ry</span></code>: y radius of the arc</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>: color of the arc</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</div></blockquote>
+<dl class="py method">
+<dt class="sig sig-object py" id="show">
+<span class="sig-name descname"><span class="pre">show</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#show" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Show the buffer on the SDL2 window.</p>
+<p>Raises</p>
+<ul class="simple">
+<li><p>ValueError if the buffer is the wrong size.</p></li>
+<li><p>RuntimeError for any SDL2 errors.</p></li>
+</ul>
+<dl class="py method">
+<dt class="sig sig-object py" id="event">
+<span class="sig-name descname"><span class="pre">event</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#event" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Checks for events and returns a tuple describing the event if there is one,
+otherwise returns None.</p>
+<p>Returns:</p>
+<ul class="simple">
+<li><p>None or a tuple describing the event</p></li>
+</ul>
+<p>Event Types:</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="save">
+<span class="sig-name descname"><span class="pre">save</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#save" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Save the famebuf to a BMP file.</p>
+<p>Parameters
+- filename: string</p>
+<p>Example</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="vscrdef">
+<span class="sig-name descname"><span class="pre">vscrdef</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tfa</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bfa</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#vscrdef" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Set the vertical scrolling parameters.</p>
+<p>Parameters
+- tfa is the top fixed area in pixels. The top fixed area is the upper portion of the display frame buffer that will not be scrolled.
+- height is the total height in pixels of the area scrolled.
+- bfa is the bottom fixed area in pixels. The bottom fixed area is the lower portion of the display frame buffer that will not be scrolled.</p>
+<p>Example</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="vscsad">
+<span class="sig-name descname"><span class="pre">vscsad</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">vssa</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#vscsad" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Set the vertical scroll address.</p>
+<dl class="simple">
+<dt>Parameters</dt><dd><p>vssa is the vertical scroll start address in pixels. The vertical scroll start address is
+the line in the frame buffer that will be the first line shown after the TFA.</p>
+</dd>
+</dl>
+<p>Example</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="deinit">
+<span class="sig-name descname"><span class="pre">deinit</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#deinit" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<p>Deinitialize the s3lcd object and frees allocated memory.</p>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="building.html" class="btn btn-neutral float-left" title="Building the firmware" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="examples.html" class="btn btn-neutral float-right" title="Example Programs" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p></p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

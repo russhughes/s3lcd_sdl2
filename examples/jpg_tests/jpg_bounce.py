@@ -1,5 +1,6 @@
 """
 bounce_jpg.py
+=============
 
     Bounce a jpg around the display to test visibility clipping.
 

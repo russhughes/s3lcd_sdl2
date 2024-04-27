@@ -53,6 +53,7 @@
 
 #define TAG "S3LCD"
 
+#define UNUSED(x) (void)(x)
 #define _swap_bytes(val) (((val >> 8) | (val << 8)) & 0xFFFF)
 #define _swap_int16_t(a, b) \
     {                       \
@@ -70,91 +71,6 @@
 #endif
 #define RADIANS (MP_PI / MICROPY_FLOAT_CONST(180.0))
 #define DEGREES (MICROPY_FLOAT_CONST(180.0) / MP_PI)
-
-
-//
-// Default s3lcd display orientation tables
-// can be overridden during init()
-//
-// typedef struct _s3lcd_rotation_t {
-//     uint16_t width;     // width of the display in this rotation
-//     uint16_t height;    // height of the display in this rotation
-//     uint16_t x_gap;     // gap on x axis, in pixels
-//     uint16_t y_gap;     // gap on y axis, in pixels
-//     bool swap_xy;       // set MADCTL_MV bit 0x20
-//     bool mirror_x;      // set MADCTL MX bit 0x40
-//     bool mirror_y;      // set MADCTL MY bit 0x80
-// } s3lcd_rotation_t;
-//
-// { width, height, x_gap, y_gap, swap_xy, mirror_x, mirror_y }
-
-s3lcd_rotation_t ROTATIONS_320x480[4] = {
-    {320, 480, 0, 0, false, true,  false},
-    {480, 320, 0, 0, true,  false, false},
-    {320, 480, 0, 0, false, false, true},
-    {480, 320, 0, 0, true,  true,  true}
-};
-
-s3lcd_rotation_t ROTATIONS_240x320[4] = {
-    {240, 320, 0, 0, false, false, false},
-    {320, 240, 0, 0, true,  true,  false},
-    {240, 320, 0, 0, false, true,  true},
-    {320, 240, 0, 0, true,  false, true}
-};
-
-s3lcd_rotation_t ROTATIONS_170x320[4] = {
-    {170, 320, 35, 0, false, false, false},
-    {320, 170, 0, 35, true,  true,  false},
-    {170, 320, 35, 0, false, true,  true},
-    {320, 170, 0, 35, true,  false, true}
-};
-
-s3lcd_rotation_t ROTATIONS_240x240[4] = {
-    {240, 240, 0, 0, false, false, false},
-    {240, 240, 0, 0, true,  true,  false},
-    {240, 240, 0, 80, false, true,  true},
-    {240, 240, 80, 0, true,  false, true}
-};
-
-s3lcd_rotation_t ROTATIONS_135x240[4] = {
-    {135, 240, 52, 40, false, false, false},
-    {240, 135, 40, 53, true,  true,  false},
-    {135, 240, 53, 40, false, true,  true},
-    {240, 135, 40, 52, true,  false, true}
-};
-
-s3lcd_rotation_t ROTATIONS_128x160[4] = {
-    {128, 160, 0, 0, false, false, false},
-    {160, 128, 0, 0, true,  true,  false},
-    {128, 160, 0, 0, false, true,  true},
-    {160, 128, 0, 0, true,  false, true}
-};
-
-s3lcd_rotation_t ROTATIONS_80x160[4] = {
-    {80, 160, 26, 1, false, false, false},
-    {160, 80, 1, 26, true, true, false},
-    {80, 160, 26, 1, false, true,  true},
-    {160, 80, 1, 26, true,  false, true}
-};
-
-s3lcd_rotation_t ROTATIONS_128x128[4] = {
-    {128, 128, 2, 1, false, false, false},
-    {128, 128, 1, 2, true,  true,  false},
-    {128, 128, 2, 3, false, true,  true},
-    {128, 128, 3, 2, true,  false, true}
-};
-
-s3lcd_rotation_t *ROTATIONS[] = {
-    ROTATIONS_240x320,              // default if no match
-    ROTATIONS_320x480,
-    ROTATIONS_170x320,
-    ROTATIONS_240x240,
-    ROTATIONS_135x240,
-    ROTATIONS_128x160,
-    ROTATIONS_80x160,
-    ROTATIONS_128x128,
-    NULL
-};
 
 STATIC void s3lcd_print(const mp_print_t *print, mp_obj_t self_in, mp_print_kind_t kind) {
     (void)kind;
@@ -217,10 +133,6 @@ STATIC void _setpixel(s3lcd_obj_t *self, uint16_t x, uint16_t y, uint16_t color,
         *b = color;
     }
 }
-
-// STATIC uint16_t _getpixel(s3lcd_obj_t *self, uint16_t x, uint16_t y) {
-//     return *(self->frame_buffer + x + y * self->width);
-// }
 
 STATIC void _fill(s3lcd_obj_t *self, uint16_t color) {
     uint16_t *b = self->frame_buffer;
@@ -325,33 +237,58 @@ STATIC void fast_vline(s3lcd_obj_t *self, int16_t x, int16_t y, int16_t h, uint1
 }
 
 ///
-/// .reset()
-/// Reset the display.
+/// #### .s3lcd(width, height, reset, rotations, rotation, options)
 ///
+///     * **Required Parameters:**
+///         * ``width``: width of the display
+///         * ``height``: height of the display
+///
+///     * **optional keyword parameters:**
+///         * ``x``: x coordinate of the display
+///         * ``y``: y coordinate of the display
+///         * ``x_scale``: x scale factor
+///         * ``y_scale``: y scale factor
+///         * ``title``: window title
+///         * ``window_flags``: SDL window flags
+///         * ``render_flags``: SDL render flags
+///         * ``options``: options
+
+/// #### .init()
+/// Initialize the display, This method must be called before any other methods.
+
+STATIC mp_obj_t s3lcd_init(mp_obj_t self_in) {
+    s3lcd_obj_t *self = MP_OBJ_TO_PTR(self_in);
+
+    self->frame_buffer = malloc(self->frame_buffer_size);
+    memset(self->frame_buffer, 0, self->frame_buffer_size);
+
+    return mp_const_none;
+}
+STATIC MP_DEFINE_CONST_FUN_OBJ_1(s3lcd_init_obj, s3lcd_init);
+
+/// #### .reset()
+/// Reset the display.
 
 STATIC mp_obj_t s3lcd_reset(mp_obj_t self_in) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(self_in);
-    if (self) {
-        ;
-    }
-    // esp_lcd_panel_reset(self->panel_handle);
+    UNUSED(self);
     return mp_const_none;
 }
 STATIC MP_DEFINE_CONST_FUN_OBJ_1(s3lcd_reset_obj, s3lcd_reset);
 
 
+/// #### .fill_rect(`x`, `y`, `w`, `h`, `color`. `alpha`)
+/// Draw a filled rectangle.
 ///
-/// .fill_rect(x, y, w, h{, color, alpha})
-/// Fill a rectangle with the given color.
-/// required parameters:
-/// -- x: x coordinate of the top left corner
-/// -- y: y coordinate of the top left corner
-/// -- w: width of the rectangle
-/// -- h: height of the rectangle
-/// optional parameters:
-/// -- color: color of the rectangle
-/// -- alpha: alpha value of the rectangle
+///     * **Required Parameters:**
+///         * ``x``: x position of the top left corner
+///         * ``y``: y position of the top left corner
+///         * ``w``: width
+///         * ``h``: height
 ///
+///     * **Optional Parameters:**
+///         * ``color``: color of the rectangle
+///         * ``alpha``: alpha value of the rectangle
 
 STATIC mp_obj_t s3lcd_fill_rect(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
@@ -369,12 +306,11 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_fill_rect_obj, 6, 7, s3lcd_fill
 
 
 ///
-/// .clear({ 8_bit_color})
-/// Fast framebuffer clear to given color. The the high and low bytes of the
-/// color will be set to given byte.
-/// optional parameters:
-/// -- 8_bit_color defaults to 0x00 BLACK
+/// #### .clear(`color_byte`)
+/// Fast framebuffer clear to given color. The the high and low bytes of the color will be set to given byte.
 ///
+///     * **optional parameters:**
+///         * ``color_byte``: color to fill, defaults to 0x00 BLACK
 
 STATIC mp_obj_t s3lcd_clear(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
@@ -385,13 +321,12 @@ STATIC mp_obj_t s3lcd_clear(size_t n_args, const mp_obj_t *args) {
 STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_clear_obj, 2, 3, s3lcd_clear);
 
 
-///
-/// .fill({color, alpha})
+/// #### .fill(`color`)
 /// Fill the screen with the given color.
-/// optional parameters:
-/// -- color defaults to BLACK
-/// -- alpha defaults to 255
 ///
+///
+///     * **Optional Parameters:**///         * ``color``: color to fill the display
+///         * ``alpha``: defaults to 255
 
 STATIC mp_obj_t s3lcd_fill(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
@@ -405,15 +340,16 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_fill_obj, 2, 3, s3lcd_fill);
 
 
 ///
-/// .pixel(x, y{, color, alpha})
+/// #### .pixel(x, y, color, alpha)
 /// Draw a pixel at the given coordinates.
-/// required parameters:
-/// -- x: x coordinate of the pixel
-/// -- y: y coordinate of the pixel
-/// optional parameters:
-/// -- color defaults to WHITE
-/// -- alpha defaults to 255
 ///
+///     * **Required parameters:**
+///         * ``x``: x coordinate of the pixel
+///         * ``y``: y coordinate of the pixel
+///
+///     * **Optional Parameters:**
+///         * ``color`` defaults to WHITE
+///         * ``alpha`` defaults to 255
 
 STATIC mp_obj_t s3lcd_pixel(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
@@ -490,17 +426,18 @@ STATIC void line(s3lcd_obj_t *self, int16_t x0, int16_t y0, int16_t x1, int16_t 
 }
 
 ///
-/// .line(x0, y0, x1, y1{, color, alpha})
+/// #### .line(x0, y0, x1, y1, color, alpha)
 /// Draw a line from (x0, y0) to (x1, y1).
-/// required parameters:
-/// -- x0: x coordinate of the start of the line
-/// -- y0: y coordinate of the start of the line
-/// -- x1: x coordinate of the end of the line
-/// -- y1: y coordinate of the end of the line
-/// optional parameters:
-/// -- color defaults to WHITE
-/// -- alpha defaults to 255
 ///
+///     * **Required Parameters:**
+///         * ``x0``: x coordinate of the start of the line
+///         * ``y0``: y coordinate of the start of the line
+///         * ``x1``: x coordinate of the end of the line
+///         * ``y1``: y coordinate of the end of the line
+///
+///     * **Optional Parameters:**
+///         * ``color``: defaults to WHITE
+///         * ``alpha``: defaults to 255
 
 STATIC mp_obj_t s3lcd_line(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
@@ -517,17 +454,19 @@ STATIC mp_obj_t s3lcd_line(size_t n_args, const mp_obj_t *args) {
 STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_line_obj, 6, 7, s3lcd_line);
 
 ///
-/// .blit_buffer(buffer, x, y, width, height {,alpha})
+/// #### .blit_buffer(buffer, x, y, width, height,alpha)
 /// Draw a buffer to the screen.
-/// required parameters:
-/// -- buffer: a buffer object containing the image data
-/// -- x: x coordinate of the top left corner of the image
-/// -- y: y coordinate of the top left corner of the image
-/// -- width: width of the image
-/// -- height: height of the image
-/// optional parameters:
-/// -- alpha defaults to 255
 ///
+///     * **Required Parameters:**
+///
+///         * ``buffer``: a buffer object containing the image data
+///         * ``x``: x coordinate of the top left corner of the image
+///         * ``y``: y coordinate of the top left corner of the image
+///         * ``width``: width of the image
+///         * ``height``: height of the image
+///
+///     * **Optional Parameters:**
+///         * ``alpha``: defaults to 255
 
 STATIC mp_obj_t s3lcd_blit_buffer(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
@@ -563,18 +502,19 @@ STATIC mp_obj_t s3lcd_blit_buffer(size_t n_args, const mp_obj_t *args) {
 STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_blit_buffer_obj, 6, 7, s3lcd_blit_buffer);
 
 ///
-/// .draw(font, string|int, x, y, {color , scale, alpha})
+/// #### .draw(font, string|int, x, y, {color , scale, alpha})
 /// Draw a string or a single character.
-/// required parameters:
-/// -- font: a font module
-/// -- string: a string or a single character
-/// -- x: x coordinate of the top left corner of the string
-/// -- y: y coordinate of the top left corner of the string
-/// optional parameters:
-/// -- color defaults to WHITE
-/// -- scale defaults to 1
-/// -- alpha defaults to 255
 ///
+///     * **Required Parameters:**
+///         * ``font``: a font module
+///         * ``string``: a string or a single character
+///         * ``x``: x coordinate of the top left corner of the string
+///         * ``y``: y coordinate of the top left corner of the string
+///
+///     * **Optional Parameters:**
+///         * ``color``: defaults to WHITE
+///         * ``scale``: defaults to 1
+///         * ``alpha``: defaults to 255
 
 STATIC mp_obj_t s3lcd_draw(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
@@ -672,14 +612,15 @@ STATIC mp_obj_t s3lcd_draw(size_t n_args, const mp_obj_t *args) {
 STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_draw_obj, 5, 8, s3lcd_draw);
 
 ///
-/// .draw_len(font, string|int {, scale})
+/// #### .draw_len(font, string|int, scale)
 /// Returns the width of the string in pixels if drawn with the given font and scale (default 1).
-/// required parameters:
-/// -- font: a font module
-/// -- string: a string or a single character
-/// optional parameters:
-/// -- scale: scale of the string (default 1)
 ///
+///     * **Required Parameters:**
+///         * ``font``: a font module
+///         * ``string``: a string or a single character
+///
+///     * **Optional Parameters:**
+///         * ``scale``: scale of the string (default 1)
 
 STATIC mp_obj_t s3lcd_draw_len(size_t n_args, const mp_obj_t *args) {
     char single_char_s[] = {0, 0};
@@ -760,12 +701,12 @@ STATIC mp_obj_t dict_lookup(mp_obj_t self_in, mp_obj_t index) {
 }
 
 ///
-/// .write_len(font, string)
+/// #### .write_len(font, string)
 /// return the width in pixels of the string or character if written with a font.
-/// required parameters:
-/// -- font: a font module
-/// -- string: a string or a single character
 ///
+///     * **Required Parameters:**
+///         * ``font``: a font module
+///         * ``string``: a string or a single character
 
 STATIC mp_obj_t s3lcd_write_len(size_t n_args, const mp_obj_t *args) {
     mp_obj_module_t *font = MP_OBJ_TO_PTR(args[1]);
@@ -807,18 +748,19 @@ STATIC mp_obj_t s3lcd_write_len(size_t n_args, const mp_obj_t *args) {
 STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_write_len_obj, 3, 3, s3lcd_write_len);
 
 ///
-///	.write(font, s, x, y {, fg, bg, alpha})
+///	.write(font, s, x, y, fg, bg, alpha)
 /// write a string or character to the display.
-/// required parameters:
-/// -- font: a font module
-/// -- s: a string or a single character
-/// -- x: the x position of the string or character
-/// -- y: the y position of the string or character
-/// optional parameters:
-/// -- fg: the foreground color of the string or character
-/// -- bg: the background color of the string or character
-/// -- alpha: the alpha value of the string or character
 ///
+///     * **Required Parameters:**
+///         * ``font``: a font module
+///         * ``s``: a string or a single character
+///         * ``x``: the x position of the string or character
+///         * ``y``: the y position of the string or character
+///
+///     * **Optional Parameters:**
+///         * ``fg``: the foreground color of the string or character
+///         * ``bg``: the background color of the string or character
+///         * ``alpha``: the alpha value of the string or character
 
 STATIC mp_obj_t s3lcd_write(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
@@ -923,14 +865,15 @@ STATIC mp_obj_t s3lcd_write(size_t n_args, const mp_obj_t *args) {
 STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_write_obj, 5, 8, s3lcd_write);
 
 ///
-/// .bitmap(bitmap, x, y {, alpha})
-/// required parameters:
-/// -- bitmap: a tuple of (width, height, data)
-/// -- x: x position
-/// -- y: y position
-/// optional parameters:
-/// -- alpha: alpha value (0-255)
+/// #### .bitmap(bitmap, x, y, alpha)
 ///
+///     * **Required Parameters:**
+///         * ``bitmap``: a tuple of (width, height, data)
+///         * ``x``: x position
+///         * ``y``: y position
+///
+///     * **Optional Parameters:**
+///         * ``alpha``: alpha value (0-255)
 
 STATIC mp_obj_t s3lcd_bitmap_from_tuple(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
@@ -965,15 +908,16 @@ STATIC mp_obj_t s3lcd_bitmap_from_tuple(size_t n_args, const mp_obj_t *args) {
 }
 
 ///
-/// .bitmap(bitmap, x, y {, alpha, index})
+/// #### .bitmap2(bitmap, x, y, alpha, index)
 /// bitmap: a bitmap module created by imgtobitmap.py utility
-/// required parameters:
-/// -- x: x position
-/// -- y: y position
-/// optional parameters:
-/// -- index: index of the character in the map
-/// -- alpha: alpha value (0-255)
 ///
+///     * **Required Parameters:**
+///         * ``x``: x position
+///         * ``y``: y position
+///
+///     * **Optional Parameters:**
+///         * ``index``: index of the character in the map
+///         * ``alpha``: alpha value (0-255)
 
 STATIC mp_obj_t s3lcd_bitmap_from_module(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
@@ -1045,18 +989,19 @@ STATIC mp_obj_t s3lcd_bitmap(size_t n_args, const mp_obj_t *args) {
 STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_bitmap_obj, 4, 6, s3lcd_bitmap);
 
 ///
-/// .text(font, x, y, text {, color, background, alpha})
+/// #### .text(font, x, y, text {, color, background, alpha})
 /// Draw text on the screen using converted font module
-/// required parameters:
-/// -- font: a font module created by font2bitmap.py utility
-/// -- x: x position
-/// -- y: y position
-/// -- text: text to display
-/// optional parameters:
-/// -- color: text color
-/// -- background: background color
-/// -- alpha: alpha value (0-255)
 ///
+///     * **Required Parameters:**
+///         * ``font``: a font module created by font2bitmap.py utility
+///         * ``x``: x position
+///         * ``y``: y position
+///         * ``text``: text to display
+///
+///     * **Optional Parameters:**
+///         * ``color``: text color
+///         * ``background``: background color
+///         * ``alpha``: alpha value (0-255)
 
 STATIC mp_obj_t s3lcd_text(size_t n_args, const mp_obj_t *args) {
     uint8_t single_char_s;
@@ -1149,22 +1094,14 @@ STATIC mp_obj_t s3lcd_text(size_t n_args, const mp_obj_t *args) {
 STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_text_obj, 5, 8, s3lcd_text);
 
 STATIC void set_rotation(s3lcd_obj_t *self) {
-
-    //s3lcd_rotation_t *rotation = &self->rotations[self->rotation % self->rotations_len];
-    // esp_lcd_panel_swap_xy(self->panel_handle, rotation->swap_xy);
-    // esp_lcd_panel_mirror(self->panel_handle, rotation->mirror_x, rotation->mirror_y);
-    // esp_lcd_panel_set_gap(self->panel_handle, rotation->x_gap, rotation->y_gap);
-
-    // self->width = rotation->width;
-    // self->height = rotation->height;
 }
 
 ///
-/// .rotation(rotation)
+/// #### .rotation(rotation)
 /// Set the display rotation.
-/// required parameters:
-/// -- rotation: 0=Portrait, 1=Landscape, 2=Reverse Portrait (180), 3=Reverse Landscape (180)
 ///
+///     * **Required Parameters:**
+///         * ``rotation``: 0=Portrait, 1=Landscape, 2=Reverse Portrait (180), 3=Reverse Landscape (180)
 
 STATIC mp_obj_t s3lcd_rotation(mp_obj_t self_in, mp_obj_t value) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(self_in);
@@ -1177,9 +1114,8 @@ STATIC mp_obj_t s3lcd_rotation(mp_obj_t self_in, mp_obj_t value) {
 STATIC MP_DEFINE_CONST_FUN_OBJ_2(s3lcd_rotation_obj, s3lcd_rotation);
 
 ///
-/// .width()
+/// #### .width()
 /// Returns the width of the display in pixels.
-///
 
 STATIC mp_obj_t s3lcd_width(mp_obj_t self_in) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(self_in);
@@ -1188,9 +1124,8 @@ STATIC mp_obj_t s3lcd_width(mp_obj_t self_in) {
 STATIC MP_DEFINE_CONST_FUN_OBJ_1(s3lcd_width_obj, s3lcd_width);
 
 ///
-/// .height()
+/// #### .height()
 /// Returns the height of the display in pixels.
-///
 
 STATIC mp_obj_t s3lcd_height(mp_obj_t self_in) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(self_in);
@@ -1200,13 +1135,15 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_1(s3lcd_height_obj, s3lcd_height);
 
 
 ///
-/// .scroll(xstep, ystep{, fill=0})
+/// #### .scroll(xstep, ystep{, fill=0})
 /// Scroll the framebuffer in the given direction.
-/// required parameters:
-/// -- xstep: Number of pixels to scroll in the x direction. Negative values scroll left, positive values scroll right.
-/// -- ystep: Number of pixels to scroll in the y direction. Negative values scroll up, positive values scroll down.
-/// optional parameters:
-/// -- fill: Fill color for the new pixels.
+///
+///     * **Required Parameters:**
+///         * ``xstep``: Number of pixels to scroll in the x direction. Negative values scroll left, positive values scroll right.
+///         * ``ystep``: Number of pixels to scroll in the y direction. Negative values scroll up, positive values scroll down.
+///
+///     * **Optional Parameters:**
+///         * ``fill``: Fill color for the new pixels.
 ///
 /// Based on the MicroPython framedbuffer scroll function.
 
@@ -1265,32 +1202,17 @@ STATIC mp_obj_t s3lcd_scroll(size_t n_args, const mp_obj_t *args) {
 
 STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_scroll_obj, 3, 4, s3lcd_scroll);
 
-///
-/// .init()
-/// Initialize the display, This method must be called before any other methods.
-///
-
-STATIC mp_obj_t s3lcd_init(mp_obj_t self_in) {
-    s3lcd_obj_t *self = MP_OBJ_TO_PTR(self_in);
-
-    self->frame_buffer = malloc(self->frame_buffer_size);
-    memset(self->frame_buffer, 0, self->frame_buffer_size);
-
-    return mp_const_none;
-}
-STATIC MP_DEFINE_CONST_FUN_OBJ_1(s3lcd_init_obj, s3lcd_init);
-
-///
-/// .hline(x, y, w {, color, alpha})
+/// #### .hline(x, y, w {, color, alpha})
 /// Draw a horizontal line.
-/// required parameters:
-/// -- x: x coordinate
-/// -- y: y coordinate
-/// -- w: width
-/// optional parameters:
-/// -- color: color
-/// -- alpha: alpha
 ///
+///     * **Required Parameters:**
+///         * ``x``: x coordinate
+///         * ``y``: y coordinate
+///         * ``w``: width
+///
+///     * **Optional Parameters:**
+///         * ``color``: color
+///         * ``alpha``: alpha
 
 STATIC mp_obj_t s3lcd_hline(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
@@ -1305,17 +1227,17 @@ STATIC mp_obj_t s3lcd_hline(size_t n_args, const mp_obj_t *args) {
 }
 STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_hline_obj, 4, 6, s3lcd_hline);
 
-///
-/// .vline(x, y, w {, color, alpha})
+/// #### .vline(x, y, w {, color, alpha})
 /// Draw a vertical line.
-/// required parameters:
-/// -- x: x coordinate
-/// -- y: y coordinate
-/// -- w: width
-/// optional parameters:
-/// -- color: color
-/// -- alpha: alpha
 ///
+///     * **Required Parameters:**
+///         * ``x``: x coordinate
+///         * ``y``: y coordinate
+///         * ``w``: width
+///
+///     * **Optional Parameters:**
+///         * ``color``: color
+///         * ``alpha``: alpha
 
 STATIC mp_obj_t s3lcd_vline(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
@@ -1334,17 +1256,17 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_vline_obj, 4, 6, s3lcd_vline);
 // https://github.com/russhughes/s3lcd_mpy/pull/46
 // https://github.com/c-logic/s3lcd_mpy.git patch-1
 
-///
-/// .circle(xm, ym, r {,color, alpha}])
+/// #### .circle(xm, ym, r {,color, alpha}])
 /// Draw a circle.
-/// required parameters:
-/// -- xm: x coordinate
-/// -- ym: y coordinate
-/// -- r: radius
-/// optional parameters:
-/// -- color: color
-/// -- alpha: alpha
 ///
+///     * **Required Parameters:**
+///         * ``xm``: x coordinate
+///         * ``ym``: y coordinate
+///         * ``r``: radius
+///
+///     * **Optional Parameters:**
+///         * ``color``: color
+///         * ``alpha``: alpha
 
 STATIC mp_obj_t s3lcd_circle(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
@@ -1391,17 +1313,17 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_circle_obj, 4, 6, s3lcd_circle)
 // https://github.com/russhughes/s3lcd_mpy/pull/46
 // https://github.com/c-logic/s3lcd_mpy.git patch-1
 
-///
-/// .fill_circle(xm, ym, r {,color, alpha})
+/// #### .fill_circle(xm, ym, r {,color, alpha})
 /// Draw a filled circle.
-/// required parameters:
-/// -- xm: x coordinate
-/// -- ym: y coordinate
-/// -- r: radius
-/// optional parameters:
-/// -- color: color
-/// -- alpha: alpha
 ///
+///     * **Required Parameters:**
+///         * ``xm``: x coordinate
+///         * ``ym``: y coordinate
+///         * ``r``: radius
+///
+///     * **Optional Parameters:**
+///         * ``color``: color
+///         * ``alpha``: alpha
 
 STATIC mp_obj_t s3lcd_fill_circle(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
@@ -1438,18 +1360,18 @@ STATIC mp_obj_t s3lcd_fill_circle(size_t n_args, const mp_obj_t *args) {
 
 STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_fill_circle_obj, 4, 6, s3lcd_fill_circle);
 
-///
-/// .rect(x, y, w, h {, color, alpha})
+/// #### .rect(x, y, w, h {, color, alpha})
 /// Draw a rectangle.
-/// required parameters:
-/// -- x: x coordinate
-/// -- y: y coordinate
-/// -- w: width
-/// -- h: height
-/// optional parameters:
-/// -- color: color
-/// -- alpha: alpha
 ///
+///     * **Required Parameters:**
+///         * ``x``: x coordinate
+///         * ``y``: y coordinate
+///         * ``w``: width
+///         * ``h``: height
+///
+///     * **Optional Parameters:**
+///         * ``color``: color
+///         * ``alpha``: alpha
 
 STATIC mp_obj_t s3lcd_rect(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
@@ -1469,14 +1391,13 @@ STATIC mp_obj_t s3lcd_rect(size_t n_args, const mp_obj_t *args) {
 
 STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_rect_obj, 5, 7, s3lcd_rect);
 
-///
-/// .color565(r, g, b)
+/// #### .color565(r, g, b)
 /// Convert RGB888 to RGB565.
-/// required parameters:
-/// -- r: red
-/// -- g: green
-/// -- b: blue
 ///
+///     * **Required Parameters:**
+///         * ``r``: red
+///         * ``g``: green
+///         * ``b``: blue
 
 STATIC mp_obj_t s3lcd_color565(mp_obj_t r, mp_obj_t g, mp_obj_t b) {
     return MP_OBJ_NEW_SMALL_INT(color565(
@@ -1504,17 +1425,17 @@ STATIC void map_bitarray_to_rgb565(uint8_t const *bitarray, uint16_t *buffer, in
     }
 }
 
-///
-/// .map_bitarray_to_rgb565(bitarray, buffer, width {, color, bg_color})
+/// #### .map_bitarray_to_rgb565(bitarray, buffer, width {, color, bg_color})
 /// Map a bitarray to a buffer of RGB565 pixels.
-/// required parameters:
-/// -- bitarray: bitarray
-/// -- buffer: buffer
-/// -- width: width
-/// optional parameters:
-/// -- color: color
-/// -- bg_color: background color
 ///
+///     * **Required Parameters:**
+///         * ``bitarray``: bitarray
+///         * ``buffer``: buffer
+///         * ``width``: width
+///
+///     * **Optional Parameters:**
+///         * ``color``: color
+///         * ``bg_color``: background color
 
 STATIC mp_obj_t s3lcd_map_bitarray_to_rgb565(size_t n_args, const mp_obj_t *args) {
     mp_buffer_info_t bitarray_info;
@@ -1629,13 +1550,13 @@ STATIC int jpg_out(                                         // 1:Ok, 0:Aborted
     return 1;
 }
 
-///
-/// .jpg(filename, x, y)
+/// #### .jpg(filename, x, y)
 /// Draw jpg from a file at x, y
-/// required parameters:
-/// -- filename: filename
-/// -- x: x
-/// -- y: y
+///
+///     * **Required Parameters:**
+///         * ``filename``: filename
+///         * ``x``: x
+///         * ``y``: y
 
 STATIC mp_obj_t s3lcd_jpg(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
@@ -1726,18 +1647,18 @@ STATIC int out_crop(                                // 1:Ok, 0:Aborted
     return 1;   // Continue to decompress
 }
 
-///
-/// .jpg_decode(filename {, x, y, width, height})
+/// #### .jpg_decode(filename {, x, y, width, height})
 /// Decode a jpg file and return it or a portion of it as a tuple containing a blittable buffer,
 /// the width and height of the buffer.
-/// required parameters:
-/// -- filename: filename
-/// optional parameters:
-/// -- x: x
-/// -- y: y
-/// -- width: width
-/// -- height: height
 ///
+///     * **Required Parameters:**
+///         * ``filename``: filename
+///
+///     * **Optional Parameters:**
+///         * ``x``: x
+///         * ``y``: y
+///         * ``width``: width
+///         * ``height``: height
 
 STATIC mp_obj_t s3lcd_jpg_decode(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
@@ -1865,14 +1786,13 @@ void pngle_on_draw(pngle_t *pngle, uint32_t x, uint32_t y, uint32_t w, uint32_t 
     _fill_rect(self, x + user_data->left, y + user_data->top, w, h, color, rgba[3]);
 }
 
-///
-/// .png(filename, x, y)
+/// #### .png(filename, x, y)
 /// Draw a PNG image on the display
-/// required parameters:
-/// -- filename: the name of the file to load
-/// -- x: the x coordinate to draw the image
-/// -- y: the y coordinate to draw the image
 ///
+///     * **Required Parameters:**
+///         * ``filename``: the name of the file to load
+///         * ``x``: the x coordinate to draw the image
+///         * ``y``: the y coordinate to draw the image
 
 STATIC mp_obj_t s3lcd_png(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
@@ -1945,22 +1865,21 @@ void pngClose(PNGFILE *pFile) {
     mp_close((mp_file_t *) pFile->fHandle);
 }
 
-//
-// .png_write(file_name{ x, y, width, height})
-//
-// save the framebuffer to a png file using PNGenc from
-// https://github.com/bitbank2/PNGenc
-//
-//  required parameters:
-//  -- filename: the name of the file to save
-//  optional parameters:
-//  -- x: the x coordinate to start saving
-//  -- y: the y coordinate to start saving
-//  -- width: the width of the area to save
-//  -- height: the height of the area to save
-//  returns:
-//  -- file size in bytes
-//
+/// #### .png_write(file_name{ x, y, width, height})
+/// save the framebuffer to a png file using PNGenc from
+/// https://github.com/bitbank2/PNGenc
+///
+///     * **Required Parameters:**
+///         * ``filename``: the name of the file to save
+///
+///     * **Optional Parameters:**
+///         * ``x``: the x coordinate to start saving
+///         * ``y``: the y coordinate to start saving
+///         * ``width``: the width of the area to save
+///         * ``height``: the height of the area to save
+///
+///     * **Returns:**
+///         * ``file``: size in bytes of the saved file
 
 STATIC mp_obj_t s3lcd_png_write(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
@@ -2036,12 +1955,11 @@ STATIC void draw_polygon_outline(s3lcd_obj_t *self, uint16_t x, uint16_t y, Poly
 }
 
 
-///
-/// .polygon_center(polygon)
+/// #### .polygon_center(polygon)
 /// Return the center of a polygon as an (x, y) tuple
-/// required parameters:
-/// -- polygon: a list of (x, y) tuples
 ///
+///     * **Required Parameters:**
+///         * ``polygon``: a list of (x, y) tuples
 
 STATIC mp_obj_t s3lcd_polygon_center(size_t n_args, const mp_obj_t *args) {
     size_t poly_len;
@@ -2199,20 +2117,20 @@ STATIC void PolygonFill(s3lcd_obj_t *self, Polygon *polygon, Point location, uin
     }
 }
 
-///
-/// .polygon(polygon, x, y {, color, alpha, angle, cx, cy})
+/// #### .polygon(polygon, x, y {, color, alpha, angle, cx, cy})
 /// Draw a polygon.
-/// required parameters:
-/// -- polygon: a list of points [(x1, y1), (x2, y2), ...]
-/// -- x: x coordinate
-/// -- y: y coordinate
-/// optional parameters:
-/// -- color: color
-/// -- alpha: alpha
-/// -- angle: angle to rotate the polygon
-/// -- cx: x coordinate of the center of rotation
-/// -- cy: y coordinate of the center of rotation
 ///
+///     * **Required Parameters:**
+///         * ``polygon``: a list of points [(x1, y1), (x2, y2), ...]
+///         * ``x``: x coordinate
+///         * ``y``: y coordinate
+///
+///     * **Optional Parameters:**
+///         * ``color``: color
+///         * ``alpha``: alpha
+///         * ``angle``: angle to rotate the polygon
+///         * ``cx``: x coordinate of the center of rotation
+///         * ``cy``: y coordinate of the center of rotation
 
 STATIC mp_obj_t s3lcd_polygon(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
@@ -2299,20 +2217,20 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_polygon_obj, 4, 9, s3lcd_polygo
 //  filled convex polygon
 //
 
-///
-/// .fill_polygon(polygon, x, y {, color, alpha, angle, cx, cy})
+/// #### .fill_polygon(polygon, x, y {, color, alpha, angle, cx, cy})
 /// Draw a filled polygon.
-/// required parameters:
-/// -- polygon: a list of points [(x1, y1), (x2, y2), ...]
-/// -- x: x coordinate
-/// -- y: y coordinate
-/// optional parameters:
-/// -- color: color
-/// -- alpha: alpha
-/// -- angle: angle to rotate the polygon
-/// -- cx: x coordinate of the center of rotation
-/// -- cy: y coordinate of the center of rotation
 ///
+///     * **Required Parameters:**
+///         * ``polygon``: a list of points [(x1, y1), (x2, y2), ...]
+///         * ``x``: x coordinate
+///         * ``y``: y coordinate
+///
+///     * **Optional Parameters:**
+///         * ``color``: color
+///         * ``alpha``: alpha
+///         * ``angle``: angle to rotate the polygon
+///         * ``cx``: x coordinate of the center of rotation
+///         * ``cy``: y coordinate of the center of rotation
 
 STATIC mp_obj_t s3lcd_fill_polygon(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
@@ -2553,18 +2471,10 @@ STATIC mp_obj_t s3lcd_fill_arc(size_t n_args, const mp_obj_t *args) {
 
 STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_fill_arc_obj, 9, 9, s3lcd_fill_arc);
 
-
-
-/// ### show
-///
-/// ```python
-/// SDL2.show()
-/// ```
-/// #### Description
-///
+/// #### .show()
 /// Show the buffer on the SDL2 window.
 ///
-/// #### Raises
+/// Raises
 ///
 /// - ValueError if the buffer is the wrong size.
 /// - RuntimeError for any SDL2 errors.
@@ -2613,22 +2523,15 @@ STATIC mp_obj_t s3lcd_show(size_t n_args, const mp_obj_t *args) {
 }
 STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_show_obj, 1, 1, s3lcd_show);
 
-/// ### event
-///
-/// ```python
-/// SDL2.event()
-/// ```
-///
-/// #### Description
-///
+/// #### .event()
 /// Checks for events and returns a tuple describing the event if there is one,
 /// otherwise returns None.
 ///
-/// #### Returns:
+/// Returns:
 ///
 /// - None or a tuple describing the event
 ///
-/// #### Event Types:
+/// Event Types:
 
 STATIC mp_obj_t s3lcd_poll_event(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
@@ -2777,20 +2680,13 @@ STATIC mp_obj_t s3lcd_poll_event(size_t n_args, const mp_obj_t *args) {
 STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_poll_event_obj, 1, 1, s3lcd_poll_event);
 
 
-/// ### save()
-///
-/// ```python
-/// SDL2.save(filename)
-/// ```
-/// #### Description
-///
+/// #### .save()
 /// Save the famebuf to a BMP file.
 ///
-/// #### Parameters
+/// Parameters
 /// - filename: string
 ///
-/// #### Example
-///
+/// Example
 
 STATIC mp_obj_t s3lcd_save(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
@@ -2815,22 +2711,15 @@ STATIC mp_obj_t s3lcd_save(size_t n_args, const mp_obj_t *args) {
 STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_save_obj, 2, 2, s3lcd_save);
 
 
-/// ### vscrdef(tfa, height, bfa)
-///
-/// ```python
-/// SDL2.vscrdef(tfa, height, bfa)
-/// ```
-/// #### Description
-///
+/// #### .vscrdef(tfa, height, bfa)
 /// Set the vertical scrolling parameters.
 ///
-/// #### Parameters
+/// Parameters
 /// - tfa is the top fixed area in pixels. The top fixed area is the upper portion of the display frame buffer that will not be scrolled.
 /// - height is the total height in pixels of the area scrolled.
 /// - bfa is the bottom fixed area in pixels. The bottom fixed area is the lower portion of the display frame buffer that will not be scrolled.
 ///
-/// #### Example
-///
+/// Example
 
 STATIC mp_obj_t s3lcd_vscrdef(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
@@ -2846,21 +2735,14 @@ STATIC mp_obj_t s3lcd_vscrdef(size_t n_args, const mp_obj_t *args) {
 STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_vscrdef_obj, 4, 4, s3lcd_vscrdef);
 
 
-/// ### vscsad(vssa)
-///
-/// ```python
-/// SDL2.vscsad(vssa)
-/// ```
-/// #### Description
-///
+/// #### .vscsad(vssa)
 /// Set the vertical scroll address.
 ///
-/// #### Parameters
-/// - vssa is the vertical scroll start address in pixels. The vertical scroll start address is
+/// Parameters
+///   vssa is the vertical scroll start address in pixels. The vertical scroll start address is
 ///   the line in the frame buffer that will be the first line shown after the TFA.
 ///
-/// #### Example
-///
+/// Example
 
 STATIC mp_obj_t s3lcd_vscsad(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
@@ -2876,9 +2758,8 @@ STATIC mp_obj_t s3lcd_vscsad(size_t n_args, const mp_obj_t *args) {
 STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_vscsad_obj, 2, 2, s3lcd_vscsad);
 
 ///
-/// .deinit()
+/// #### .deinit()
 /// Deinitialize the s3lcd object and frees allocated memory.
-///
 
 STATIC mp_obj_t s3lcd_deinit(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
@@ -2960,38 +2841,6 @@ const mp_obj_type_t s3lcd_type = {
 
 #endif
 
-//
-// Find the Rotation table for the given width and height
-// return the first rotation table if no match is found.
-//
-
-s3lcd_rotation_t *set_rotations(uint16_t width, uint16_t height) {;
-    for (uint8_t i=0; i < MP_ARRAY_SIZE(ROTATIONS); i++) {
-        s3lcd_rotation_t *rotation;
-        if ((rotation = ROTATIONS[i]) != NULL) {
-            if (rotation->width == width && rotation->height == height) {
-                return rotation;
-            }
-        }
-    }
-    return ROTATIONS[0];
-}
-
-///
-/// .__init__(bus, width, height, reset, rotations, rotation, options)
-/// required parameters:
-/// -- width: width of the display
-/// -- height: height of the display
-/// optional keyword parameters:
-/// -- x: x coordinate of the display
-/// -- y: y coordinate of the display
-/// -- x_scale: x scale factor
-/// -- y_scale: y scale factor
-/// -- title: window title
-/// -- window_flags: SDL window flags
-/// -- render_flags: SDL render flags
-/// -- options: options
-///
 
 mp_obj_t s3lcd_make_new(const mp_obj_type_t *type,
     size_t n_args,
@@ -3022,7 +2871,6 @@ mp_obj_t s3lcd_make_new(const mp_obj_type_t *type,
         {MP_QSTR_render_flags, MP_ARG_INT | MP_ARG_KW_ONLY, {.u_int = SDL_RENDERER_ACCELERATED}},
         {MP_QSTR_options, MP_ARG_INT | MP_ARG_KW_ONLY, {.u_int = 0}},
     };
-
 
     mp_arg_val_t args[MP_ARRAY_SIZE(allowed_args)];
     mp_arg_parse_all_kw_array(n_args, n_kw, all_args, MP_ARRAY_SIZE(allowed_args), allowed_args, args);

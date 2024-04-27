@@ -1,5 +1,8 @@
 """
-toasters.py - Flying Toasters
+toasters.py
+===========
+
+    Flying Toasters
 
     Uses spritesheet from CircuitPython_Flying_Toasters pendant project
     https://learn.adafruit.com/circuitpython-sprite-animation-pendant-mario-clouds-flying-toasters

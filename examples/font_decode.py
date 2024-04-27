@@ -1,4 +1,10 @@
-"""Example showing how to deocode glyph bitmaps from a font module"""
+"""
+font_decode.py
+==============
+
+    Example showing how to deocode glyph bitmaps from a font module.
+
+"""
 
 import proverbs_font as font
 

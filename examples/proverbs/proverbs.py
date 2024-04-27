@@ -1,6 +1,10 @@
 """
-proverbs.py - Displays what I hope are chinese proverbs in simplified chinese to test UTF-8
+proverbs.py
+===========
+
+    Displays what I hope are chinese proverbs in simplified chinese to test UTF-8
     font support.
+
 """
 
 import utime

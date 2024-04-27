@@ -1,5 +1,9 @@
 """"
-watch.py - Analog Watch Display using jpg for the face and filled polygons for the hands
+watch.py
+========
+
+    Analog Watch Display using jpg for the face and filled polygons for the hands
+
     Requires face_{width}x{height}.jpg in the same directory as this script. See the create_face.py
     script for creating a face image for a given sized display.
 

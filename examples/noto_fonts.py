@@ -1,7 +1,10 @@
 """
-noto_fonts Writes the names of three Noto fonts centered on the display
-    using the font. The fonts were converted from True Type fonts using
-    the font2bitmap utility.
+noto_fonts.py
+=============
+
+    Writes the names of three Noto fonts centered on the display using the font. The fonts were
+    converted from True Type fonts using the font2bitmap utility.
+
 """
 import time
 import s3lcd

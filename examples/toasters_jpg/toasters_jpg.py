@@ -1,5 +1,6 @@
 """
 toasters_jpg.py
+===============
 
     An example using a jpg sprite map to draw sprites on T-Display.  This is an older version of the
     toasters.py and tiny_toasters example.  It uses the jpg_decode() method to grab a bitmap of each
