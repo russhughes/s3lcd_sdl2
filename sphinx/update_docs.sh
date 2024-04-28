@@ -45,7 +45,7 @@ function make_header() {
 function update_methods() {
     echo "Updating methods..."
 
-    grep "^///" ../src/s3lcd.c | sed -e 's/^\/\/\/ //g' > _temp.md
+    grep "^\s*///" ../src/s3lcd.c | sed -e 's/^[[:blank:]]*\/\/\/[[:blank:]]\?//g'  > _temp.md
 
     # Read _temp.md line by line. If the line starts "####", then it's a method.
     # when a method is found create a new file with the method name and the ".md" extension.

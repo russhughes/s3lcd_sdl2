@@ -325,7 +325,8 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_clear_obj, 2, 3, s3lcd_clear);
 /// Fill the screen with the given color.
 ///
 ///
-///     * **Optional Parameters:**///         * ``color``: color to fill the display
+///     * **Optional Parameters:**
+///         * ``color``: color to fill the display
 ///         * ``alpha``: defaults to 255
 
 STATIC mp_obj_t s3lcd_fill(size_t n_args, const mp_obj_t *args) {
@@ -2474,10 +2475,9 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_fill_arc_obj, 9, 9, s3lcd_fill_
 /// #### .show()
 /// Show the buffer on the SDL2 window.
 ///
-/// Raises
-///
-/// - ValueError if the buffer is the wrong size.
-/// - RuntimeError for any SDL2 errors.
+///     * **Raises:**
+///         * ``ValueError``: if the buffer is the wrong size.
+///         * ``RuntimeError``: for any SDL2 errors.
 
 STATIC mp_obj_t s3lcd_show(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
@@ -2527,11 +2527,12 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_show_obj, 1, 1, s3lcd_show);
 /// Checks for events and returns a tuple describing the event if there is one,
 /// otherwise returns None.
 ///
-/// Returns:
+///     * **Returns:**
 ///
-/// - None or a tuple describing the event
+///         * ``None`` or a ``tuple`` describing the event
 ///
-/// Event Types:
+///     * **Event Types:**
+///
 
 STATIC mp_obj_t s3lcd_poll_event(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
@@ -2542,9 +2543,6 @@ STATIC mp_obj_t s3lcd_poll_event(size_t n_args, const mp_obj_t *args) {
 
 		switch(event.type) {
 			case SDL_KEYDOWN:
-                //    if (event.key.keysym.sym == SDLK_ESCAPE) {
-                //        mp_raise_msg(&mp_type_SystemExit, MP_ERROR_TEXT("SystemExit"));
-                //    }
                 if (event.key.keysym.sym == SDLK_ESCAPE) {
                     static int shot = 0;
                     SDL_Surface *sshot = SDL_CreateRGBSurface(0, self->width, self->height, 32, 0, 0, 0, 0);
@@ -2564,15 +2562,19 @@ STATIC mp_obj_t s3lcd_poll_event(size_t n_args, const mp_obj_t *args) {
 
 			case SDL_KEYUP:
 
-                ///   - SDL_KEYDOWN or SDL_KEYUP
+                ///       - SDL_KEYDOWN or SDL_KEYUP
                 ///
-                ///     (event_type, keyname, mod)
+                ///        +---------------+------------+----------------------------------------+
+                ///        | Index         | Item       | Description                            |
+                ///        +===============+============+========================================+
+                ///        | sdl.EVENT     | event_type | SDL_KEYDOWN or SDL_KEYUP               |
+                ///        +---------------+------------+----------------------------------------+
+                ///        | sdl.KEYNAME   | keyname    | name of the key pressed or released    |
+                ///        +---------------+------------+----------------------------------------+
+                ///        | sdl.MOD       | mod        | status of modifier keys (shift, ctrl,  |
+                ///        |               |            | alt, etc.)                             |
+                ///        +---------------+------------+----------------------------------------+
                 ///
-                ///     Index       | Item       | Description
-                ///     ------------|------------|------------
-                ///     sdl.EVENT   | event_type | SDL_KEYDOWN or SDL_KEYUP
-                ///     sdl.KEYNAME | keyname    | name of the key pressed or released if any
-                ///     sdl.MOD     | mod        | status of modifier keys (shift, ctrl, alt, etc.)
 
 				keyname = SDL_GetKeyName(event.key.keysym.sym);
 				mp_obj_t result[3] = {
@@ -2584,18 +2586,27 @@ STATIC mp_obj_t s3lcd_poll_event(size_t n_args, const mp_obj_t *args) {
 
 			case SDL_MOUSEMOTION:
 
-                ///   - SDL_MOUSEMOTION
+                ///       - SDL_MOUSEMOTION
                 ///
-                ///     (event_type, x, y, xrel, yrel, state)
+                ///        Tuple: (event_type, x, y, xrel, yrel, state)
                 ///
-                ///      Index       | Item       | Description
-                ///     -------------|------------|------------
-                ///      sdl.EVENT   | event_type | SDL_MOUSEMOTION
-                ///      sdl.X       | x          | coordinates of the mouse
-                ///      sdl.Y       | y          | coordinates of the mouse
-                ///      sdl.XREL    | xrel       | relative motion in the X direction
-                ///      sdl.YREL    | yrel       | relative motion in the Y direction
-                ///      sdl.STATE   | state      | state of the mouse buttons
+                ///        +---------------+------------+------------------------------------+
+                ///        | Index         | Item       | Description                        |
+                ///        +===============+============+====================================+
+                ///        | sdl.EVENT     | event_type | SDL_MOUSEMOTION                    |
+                ///        +---------------+------------+------------------------------------+
+                ///        | sdl.X         | x          | coordinates of the mouse           |
+                ///        +---------------+------------+------------------------------------+
+                ///        | sdl.Y         | y          | coordinates of the mouse           |
+                ///        +---------------+------------+------------------------------------+
+                ///        | sdl.XREL      | xrel       | relative motion in the X direction |
+                ///        +---------------+------------+------------------------------------+
+                ///        | sdl.YREL      | yrel       | relative motion in the Y direction |
+                ///        +---------------+------------+------------------------------------+
+                ///        | sdl.STATE     | state      | state of the mouse buttons         |
+                ///        +---------------+------------+------------------------------------+
+                ///
+
 				{
 					mp_obj_t mouse_motion[6] = {
 						mp_obj_new_int(event.type),
@@ -2611,16 +2622,23 @@ STATIC mp_obj_t s3lcd_poll_event(size_t n_args, const mp_obj_t *args) {
 			case SDL_MOUSEBUTTONDOWN:
 			case SDL_MOUSEBUTTONUP:
 
-                ///   - SDL_MOUSEBUTTONDOWN or SDL_MOUSEBUTTONUP
+                ///       - SDL_MOUSEBUTTONDOWN or SDL_MOUSEBUTTONUP
                 ///
-                ///     (event_type, x, y, button)
+                ///        Tuple: (event_type, x, y, button)
                 ///
-                ///     | Index       | Item       | Description
-                ///     |-------------|------------|------------
-                ///     | sdl.EVENT   | event_type | SDL_MOUSEBUTTONDOWN or SDL_MOUSEBUTTONUP
-                ///     | sdl.X       | x          | coordinates of the mouse
-                ///     | sdl.Y       | y          | coordinates of the mouse
-                ///     | sdl.BUTTON  | button     | button pressed or released
+                ///        +---------------+------------+------------------------------------------+
+                ///        | Index         | Item       | Description                              |
+                ///        +===============+============+==========================================+
+                ///        | sdl.EVENT     | event_type | SDL_MOUSEBUTTONDOWN or SDL_MOUSEBUTTONUP |
+                ///        +---------------+------------+------------------------------------------+
+                ///        | sdl.X         | x          | coordinates of the mouse                 |
+                ///        +---------------+------------+------------------------------------------+
+                ///        | sdl.Y         | y          | coordinates of the mouse                 |
+                ///        +---------------+------------+------------------------------------------+
+                ///        | sdl.BUTTON    | button     | button pressed or released               |
+                ///        +---------------+------------+------------------------------------------+
+                ///
+
 				{
 					mp_obj_t mouse_button[4] = {
 						mp_obj_new_int(event.type),
@@ -2633,16 +2651,22 @@ STATIC mp_obj_t s3lcd_poll_event(size_t n_args, const mp_obj_t *args) {
 
 			case SDL_MOUSEWHEEL:
 
-                ///   - SDL_MOUSEWHEEL
+                ///       - SDL_MOUSEWHEEL
                 ///
-                ///     (event_type, x, y, direction, preciseX, preciseY, mouseX, mouseY)
+                ///        Tuple: (event_type, x, y, direction)
                 ///
-                ///     | Index         | Item       | Description
-                ///     |---------------|------------|------------
-                ///     | sdl.EVENT     | event_type | SDL_MOUSEWHEEL
-                ///     | sdl.X         | x          | amount scrolled horizontally
-                ///     | sdl.Y         | y          | amount scrolled vertically
-                ///     | sdl.DIRECTION | direction  | direction of the scroll
+                ///        +---------------+------------+------------------------------------+
+                ///        | Index         | Item       | Description                        |
+                ///        +===============+============+====================================+
+                ///        | sdl.EVENT     | event_type | SDL_MOUSEWHEEL                     |
+                ///        +---------------+------------+------------------------------------+
+                ///        | sdl.X         | x          | amount scrolled horizontally       |
+                ///        +---------------+------------+------------------------------------+
+                ///        | sdl.Y         | y          | amount scrolled vertically         |
+                ///        +---------------+------------+------------------------------------+
+                ///        | sdl.DIRECTION | direction  | direction of the scroll            |
+                ///        +---------------+------------+------------------------------------+
+                ///
 
 				{
 					mp_obj_t mouse_wheel[8] = {
@@ -2655,17 +2679,26 @@ STATIC mp_obj_t s3lcd_poll_event(size_t n_args, const mp_obj_t *args) {
 				}
 		}
 
-        ///   - SDL_QUIT
+        ///       - SDL_QUIT
         ///
-        ///     | Index         | Item       | Description
-        ///     |---------------|------------|------------
-        ///     | sdl.EVENT     | event_type | SDL_QUIT
+        ///        Tuple: (event_type)
         ///
-        ///   - all others return a tuple containing the integer (event_type) id of the event
+        ///        +---------------+------------+-----------------+
+        ///        | Index         | Item       | Description     |
+        ///        +===============+============+=================+
+        ///        | sdl.EVENT     | event_type | SDL_QUIT        |
+        ///        +---------------+------------+-----------------+
         ///
-        ///     | Index         | Item       | Description
-        ///     |---------------|------------|------------
-        ///     | sdl.EVENT     | event_type | integer event_type id
+        ///       - ALL others events return a tuple containing the integer (event_type) id of the event
+        ///
+        ///        Tuple: (event_type)
+        ///
+        ///        +---------------+------------+-----------------------+
+        ///        | Index         | Item       | Description           |
+        ///        +===============+============+=======================+
+        ///        | sdl.EVENT     | event_type | integer event_type id |
+        ///        +---------------+------------+-----------------------+
+        ///
 
 		mp_obj_t event_type[1] = {
 			mp_obj_new_int(event.type)
@@ -2711,7 +2744,7 @@ STATIC mp_obj_t s3lcd_save(size_t n_args, const mp_obj_t *args) {
 STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_save_obj, 2, 2, s3lcd_save);
 
 
-/// #### .vscrdef(tfa, height, bfa)
+/// #### .vscrdef(tfa, height, bfa) : UNSUPPORTED -- NOP
 /// Set the vertical scrolling parameters.
 ///
 /// Parameters
@@ -2719,7 +2752,6 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_save_obj, 2, 2, s3lcd_save);
 /// - height is the total height in pixels of the area scrolled.
 /// - bfa is the bottom fixed area in pixels. The bottom fixed area is the lower portion of the display frame buffer that will not be scrolled.
 ///
-/// Example
 
 STATIC mp_obj_t s3lcd_vscrdef(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
@@ -2735,7 +2767,7 @@ STATIC mp_obj_t s3lcd_vscrdef(size_t n_args, const mp_obj_t *args) {
 STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_vscrdef_obj, 4, 4, s3lcd_vscrdef);
 
 
-/// #### .vscsad(vssa)
+/// #### .vscsad(vssa) : UNSUPPORTED -- NOP
 /// Set the vertical scroll address.
 ///
 /// Parameters

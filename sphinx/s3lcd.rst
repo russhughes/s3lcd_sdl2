@@ -62,7 +62,8 @@ Fast framebuffer clear to given color. The the high and low bytes of the color w
 Fill the screen with the given color.
 
 
-    * **Optional Parameters:**///         * ``color``: color to fill the display
+    * **Optional Parameters:**
+        * ``color``: color to fill the display
         * ``alpha``: defaults to 255
 
 
@@ -472,10 +473,9 @@ Draw a filled arc.
 
 Show the buffer on the SDL2 window.
 
-Raises
-
-- ValueError if the buffer is the wrong size.
-- RuntimeError for any SDL2 errors.
+    * **Raises:**
+        * ``ValueError``: if the buffer is the wrong size.
+        * ``RuntimeError``: for any SDL2 errors.
 
 
 .. method:: event()
@@ -483,11 +483,97 @@ Raises
 Checks for events and returns a tuple describing the event if there is one,
 otherwise returns None.
 
-Returns:
+    * **Returns:**
 
-- None or a tuple describing the event
+        * ``None`` or a ``tuple`` describing the event
 
-Event Types:
+    * **Event Types:**
+
+      - SDL_KEYDOWN or SDL_KEYUP
+
+       +---------------+------------+----------------------------------------+
+       | Index         | Item       | Description                            |
+       +===============+============+========================================+
+       | sdl.EVENT     | event_type | SDL_KEYDOWN or SDL_KEYUP               |
+       +---------------+------------+----------------------------------------+
+       | sdl.KEYNAME   | keyname    | name of the key pressed or released    |
+       +---------------+------------+----------------------------------------+
+       | sdl.MOD       | mod        | status of modifier keys (shift, ctrl,  |
+       |               |            | alt, etc.)                             |
+       +---------------+------------+----------------------------------------+
+
+      - SDL_MOUSEMOTION
+
+       Tuple: (event_type, x, y, xrel, yrel, state)
+
+       +---------------+------------+------------------------------------+
+       | Index         | Item       | Description                        |
+       +===============+============+====================================+
+       | sdl.EVENT     | event_type | SDL_MOUSEMOTION                    |
+       +---------------+------------+------------------------------------+
+       | sdl.X         | x          | coordinates of the mouse           |
+       +---------------+------------+------------------------------------+
+       | sdl.Y         | y          | coordinates of the mouse           |
+       +---------------+------------+------------------------------------+
+       | sdl.XREL      | xrel       | relative motion in the X direction |
+       +---------------+------------+------------------------------------+
+       | sdl.YREL      | yrel       | relative motion in the Y direction |
+       +---------------+------------+------------------------------------+
+       | sdl.STATE     | state      | state of the mouse buttons         |
+       +---------------+------------+------------------------------------+
+
+      - SDL_MOUSEBUTTONDOWN or SDL_MOUSEBUTTONUP
+
+       Tuple: (event_type, x, y, button)
+
+       +---------------+------------+------------------------------------------+
+       | Index         | Item       | Description                              |
+       +===============+============+==========================================+
+       | sdl.EVENT     | event_type | SDL_MOUSEBUTTONDOWN or SDL_MOUSEBUTTONUP |
+       +---------------+------------+------------------------------------------+
+       | sdl.X         | x          | coordinates of the mouse                 |
+       +---------------+------------+------------------------------------------+
+       | sdl.Y         | y          | coordinates of the mouse                 |
+       +---------------+------------+------------------------------------------+
+       | sdl.BUTTON    | button     | button pressed or released               |
+       +---------------+------------+------------------------------------------+
+
+      - SDL_MOUSEWHEEL
+
+       Tuple: (event_type, x, y, direction)
+
+       +---------------+------------+------------------------------------+
+       | Index         | Item       | Description                        |
+       +===============+============+====================================+
+       | sdl.EVENT     | event_type | SDL_MOUSEWHEEL                     |
+       +---------------+------------+------------------------------------+
+       | sdl.X         | x          | amount scrolled horizontally       |
+       +---------------+------------+------------------------------------+
+       | sdl.Y         | y          | amount scrolled vertically         |
+       +---------------+------------+------------------------------------+
+       | sdl.DIRECTION | direction  | direction of the scroll            |
+       +---------------+------------+------------------------------------+
+
+      - SDL_QUIT
+
+       Tuple: (event_type)
+
+       +---------------+------------+-----------------+
+       | Index         | Item       | Description     |
+       +===============+============+=================+
+       | sdl.EVENT     | event_type | SDL_QUIT        |
+       +---------------+------------+-----------------+
+
+      - ALL others events return a tuple containing the integer (event_type) id of the event
+
+       Tuple: (event_type)
+
+       +---------------+------------+-----------------------+
+       | Index         | Item       | Description           |
+       +===============+============+=======================+
+       | sdl.EVENT     | event_type | integer event_type id |
+       +---------------+------------+-----------------------+
+
 
 
 .. method:: save()
@@ -500,7 +586,7 @@ Parameters
 Example
 
 
-.. method:: vscrdef(tfa, height, bfa)
+.. method:: vscrdef(tfa, height, bfa) : UNSUPPORTED -- NOP
 
 Set the vertical scrolling parameters.
 
@@ -509,10 +595,9 @@ Parameters
 - height is the total height in pixels of the area scrolled.
 - bfa is the bottom fixed area in pixels. The bottom fixed area is the lower portion of the display frame buffer that will not be scrolled.
 
-Example
 
 
-.. method:: vscsad(vssa)
+.. method:: vscsad(vssa) : UNSUPPORTED -- NOP
 
 Set the vertical scroll address.
 
