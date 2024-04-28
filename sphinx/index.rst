@@ -9,7 +9,6 @@ The driver is (mostly) compatible with the S3LCD for the ESP32-S3 devices with t
 
 
 
-
 .. toctree::
   :maxdepth: 3
 
