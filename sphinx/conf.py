@@ -140,7 +140,7 @@ html_static_path = ["_static"]
 # -- Options for HTMLHelp output ---------------------------------------------
 
 # Output file base name for HTML help builder.
-htmlhelp_basename = "s3lcddoc"
+htmlhelp_basename = "s3lcd_sdl2_doc"
 
 
 # -- Options for LaTeX output ------------------------------------------------
@@ -164,7 +164,7 @@ latex_elements = {
 # (source start file, target name, title,
 #  author, documentclass [howto, manual, or own class]).
 latex_documents = [
-    (master_doc, "s3lcd.tex", "s3lcd Documentation", "Russ Hughes", "manual"),
+    (master_doc, "s3lcd_sdl2.tex", "s3lcd_sdl2 Documentation", "Russ Hughes", "manual"),
 ]
 
 
@@ -172,7 +172,7 @@ latex_documents = [
 
 # One entry per manual page. List of tuples
 # (source start file, name, description, authors, manual section).
-man_pages = [(master_doc, "s3lcd", "s3lcd Documentation", [author], 1)]
+man_pages = [(master_doc, "s3lcd_sdl2", "s3lcd_sdl2 Documentation", [author], 1)]
 
 
 # -- Options for Texinfo output ----------------------------------------------
@@ -183,11 +183,11 @@ man_pages = [(master_doc, "s3lcd", "s3lcd Documentation", [author], 1)]
 texinfo_documents = [
     (
         master_doc,
-        "s3lcd",
-        "s3lcd Documentation",
+        "s3lcd_sdl2",
+        "s3lcd_sdl2 Documentation",
         author,
-        "s3lcd",
-        "One line description of project.",
+        "s3lcd_sdl2",
+        "SP_LCD MicroPython driver for Linux SDL2.",
         "Miscellaneous",
     ),
 ]

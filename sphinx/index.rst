@@ -3,6 +3,13 @@
 S3LCD MicroPython driver
 ==========================
 
+This is a driver for the Linux MicroPython port using SDL2 to emulate my ESP32S3 S3LCD display drivers.
+The driver is (mostly) compatible with the S3LCD for the ESP32-S3 devices with the exception that the
+`vscrdef` and `vscsad` harware scrolliing methods are not implemented and act as NOPs.
+
+
+
+
 .. toctree::
   :maxdepth: 3
 
