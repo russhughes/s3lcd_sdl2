@@ -72,17 +72,17 @@
 #define RADIANS (MP_PI / MICROPY_FLOAT_CONST(180.0))
 #define DEGREES (MICROPY_FLOAT_CONST(180.0) / MP_PI)
 
-STATIC void s3lcd_print(const mp_print_t *print, mp_obj_t self_in, mp_print_kind_t kind) {
+static void s3lcd_print(const mp_print_t *print, mp_obj_t self_in, mp_print_kind_t kind) {
     (void)kind;
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(self_in);
     mp_printf(print, "<s3lcd width=%u, height=%u>", self->width, self->height);
 }
 
-STATIC uint16_t color565(uint8_t r, uint8_t g, uint8_t b) {
+static uint16_t color565(uint8_t r, uint8_t g, uint8_t b) {
     return (uint16_t) ((r & 0xF8) << 8) | ((g & 0xFC) << 3) | ((b & 0xF8) >> 3);
 }
 
-STATIC uint16_t alpha_blend_565(uint16_t fg, uint16_t bg, uint8_t alpha) {
+static uint16_t alpha_blend_565(uint16_t fg, uint16_t bg, uint8_t alpha) {
     if (alpha == 0) {
         return bg;
     }
@@ -124,7 +124,7 @@ STATIC uint16_t alpha_blend_565(uint16_t fg, uint16_t bg, uint8_t alpha) {
     }                                                       \
 }
 
-STATIC void _setpixel(s3lcd_obj_t *self, uint16_t x, uint16_t y, uint16_t color, uint8_t alpha) {
+static void _setpixel(s3lcd_obj_t *self, uint16_t x, uint16_t y, uint16_t color, uint8_t alpha) {
     if ((x < self->width) && (y < self->height)) {
         uint16_t *b = self->frame_buffer + y * self->width + x;
         if (alpha < 255) {
@@ -134,14 +134,14 @@ STATIC void _setpixel(s3lcd_obj_t *self, uint16_t x, uint16_t y, uint16_t color,
     }
 }
 
-STATIC void _fill(s3lcd_obj_t *self, uint16_t color) {
+static void _fill(s3lcd_obj_t *self, uint16_t color) {
     uint16_t *b = self->frame_buffer;
     for (size_t i = 0; i < self->width * self->height; ++i) {
         *b++ = color;
     }
 }
 
-STATIC void _fill_rect(s3lcd_obj_t *self, uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t color, uint8_t alpha) {
+static void _fill_rect(s3lcd_obj_t *self, uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t color, uint8_t alpha) {
 
     if (x >= self->width || (y >= self->height)) {
         return;
@@ -173,7 +173,7 @@ STATIC void _fill_rect(s3lcd_obj_t *self, uint16_t x, uint16_t y, uint16_t w, ui
     }
 }
 
-STATIC int mod(int x, int m) {
+static int mod(int x, int m) {
     int r = x % m;
     return (r < 0) ? r + m : r;
 }
@@ -213,7 +213,7 @@ void fast_hline(s3lcd_obj_t *self, int16_t x, int16_t y, int16_t w, uint16_t col
     }
 }
 
-STATIC void fast_vline(s3lcd_obj_t *self, int16_t x, int16_t y, int16_t h, uint16_t color, uint8_t alpha) {
+static void fast_vline(s3lcd_obj_t *self, int16_t x, int16_t y, int16_t h, uint16_t color, uint8_t alpha) {
     if ((self->options & OPTIONS_WRAP) == 0) {
         if (x >= 0 && self->width > x && self->height > y) {
             if (0 > y) {
@@ -256,7 +256,7 @@ STATIC void fast_vline(s3lcd_obj_t *self, int16_t x, int16_t y, int16_t h, uint1
 /// #### .init()
 /// Initialize the display, This method must be called before any other methods.
 
-STATIC mp_obj_t s3lcd_init(mp_obj_t self_in) {
+static mp_obj_t s3lcd_init(mp_obj_t self_in) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(self_in);
 
     self->frame_buffer = malloc(self->frame_buffer_size);
@@ -264,17 +264,17 @@ STATIC mp_obj_t s3lcd_init(mp_obj_t self_in) {
 
     return mp_const_none;
 }
-STATIC MP_DEFINE_CONST_FUN_OBJ_1(s3lcd_init_obj, s3lcd_init);
+static MP_DEFINE_CONST_FUN_OBJ_1(s3lcd_init_obj, s3lcd_init);
 
 /// #### .reset()
 /// Reset the display.
 
-STATIC mp_obj_t s3lcd_reset(mp_obj_t self_in) {
+static mp_obj_t s3lcd_reset(mp_obj_t self_in) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(self_in);
     UNUSED(self);
     return mp_const_none;
 }
-STATIC MP_DEFINE_CONST_FUN_OBJ_1(s3lcd_reset_obj, s3lcd_reset);
+static MP_DEFINE_CONST_FUN_OBJ_1(s3lcd_reset_obj, s3lcd_reset);
 
 
 /// #### .fill_rect(`x`, `y`, `w`, `h`, `color`. `alpha`)
@@ -290,7 +290,7 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_1(s3lcd_reset_obj, s3lcd_reset);
 ///         * ``color``: color of the rectangle
 ///         * ``alpha``: alpha value of the rectangle
 
-STATIC mp_obj_t s3lcd_fill_rect(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_fill_rect(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
     mp_int_t x = mp_obj_get_int(args[1]);
     mp_int_t y = mp_obj_get_int(args[2]);
@@ -302,8 +302,7 @@ STATIC mp_obj_t s3lcd_fill_rect(size_t n_args, const mp_obj_t *args) {
     _fill_rect(self, x, y, w, h, color, alpha);
     return mp_const_none;
 }
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_fill_rect_obj, 6, 7, s3lcd_fill_rect);
-
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_fill_rect_obj, 6, 7, s3lcd_fill_rect);
 
 ///
 /// #### .clear(`color_byte`)
@@ -312,15 +311,15 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_fill_rect_obj, 6, 7, s3lcd_fill
 ///     * **optional parameters:**
 ///         * ``color_byte``: color to fill, defaults to 0x00 BLACK
 
-STATIC mp_obj_t s3lcd_clear(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_clear(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
     OPTIONAL_ARG(1, mp_int_t, mp_obj_get_int, color, BLACK)
     memset(self->frame_buffer, color & 0xff , self->frame_buffer_size);
     return mp_const_none;
 }
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_clear_obj, 2, 3, s3lcd_clear);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_clear_obj, 2, 3, s3lcd_clear);
 
-
+///
 /// #### .fill(`color`)
 /// Fill the screen with the given color.
 ///
@@ -329,7 +328,7 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_clear_obj, 2, 3, s3lcd_clear);
 ///         * ``color``: color to fill the display
 ///         * ``alpha``: defaults to 255
 
-STATIC mp_obj_t s3lcd_fill(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_fill(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
     OPTIONAL_ARG(1, mp_int_t, mp_obj_get_int, color, BLACK)
     // OPTIONAL_ARG(2, mp_int_t, mp_obj_get_int, alpha, 255)
@@ -337,8 +336,7 @@ STATIC mp_obj_t s3lcd_fill(size_t n_args, const mp_obj_t *args) {
     _fill(self, color);
     return mp_const_none;
 }
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_fill_obj, 2, 3, s3lcd_fill);
-
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_fill_obj, 2, 3, s3lcd_fill);
 
 ///
 /// #### .pixel(x, y, color, alpha)
@@ -352,7 +350,7 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_fill_obj, 2, 3, s3lcd_fill);
 ///         * ``color`` defaults to WHITE
 ///         * ``alpha`` defaults to 255
 
-STATIC mp_obj_t s3lcd_pixel(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_pixel(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
     mp_int_t x = mp_obj_get_int(args[1]);
     mp_int_t y = mp_obj_get_int(args[2]);
@@ -362,10 +360,10 @@ STATIC mp_obj_t s3lcd_pixel(size_t n_args, const mp_obj_t *args) {
     draw_pixel(self, x, y, color, alpha);
     return mp_const_none;
 }
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_pixel_obj, 4, 5, s3lcd_pixel);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_pixel_obj, 4, 5, s3lcd_pixel);
 
 
-STATIC void line(s3lcd_obj_t *self, int16_t x0, int16_t y0, int16_t x1, int16_t y1, int16_t color, uint8_t alpha) {
+static void line(s3lcd_obj_t *self, int16_t x0, int16_t y0, int16_t x1, int16_t y1, int16_t color, uint8_t alpha) {
     bool steep = ABS(y1 - y0) > ABS(x1 - x0);
     if (steep) {
         _swap_int16_t(x0, y0);
@@ -440,7 +438,7 @@ STATIC void line(s3lcd_obj_t *self, int16_t x0, int16_t y0, int16_t x1, int16_t 
 ///         * ``color``: defaults to WHITE
 ///         * ``alpha``: defaults to 255
 
-STATIC mp_obj_t s3lcd_line(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_line(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
     mp_int_t x0 = mp_obj_get_int(args[1]);
     mp_int_t y0 = mp_obj_get_int(args[2]);
@@ -452,7 +450,7 @@ STATIC mp_obj_t s3lcd_line(size_t n_args, const mp_obj_t *args) {
     line(self, x0, y0, x1, y1, color, alpha);
     return mp_const_none;
 }
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_line_obj, 6, 7, s3lcd_line);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_line_obj, 6, 7, s3lcd_line);
 
 ///
 /// #### .blit_buffer(buffer, x, y, width, height,alpha)
@@ -469,7 +467,7 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_line_obj, 6, 7, s3lcd_line);
 ///     * **Optional Parameters:**
 ///         * ``alpha``: defaults to 255
 
-STATIC mp_obj_t s3lcd_blit_buffer(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_blit_buffer(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
     mp_buffer_info_t buf_info;
     mp_get_buffer_raise(args[1], &buf_info, MP_BUFFER_READ);
@@ -500,7 +498,7 @@ STATIC mp_obj_t s3lcd_blit_buffer(size_t n_args, const mp_obj_t *args) {
 
     return mp_const_none;
 }
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_blit_buffer_obj, 6, 7, s3lcd_blit_buffer);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_blit_buffer_obj, 6, 7, s3lcd_blit_buffer);
 
 ///
 /// #### .draw(font, string|int, x, y, {color , scale, alpha})
@@ -517,7 +515,7 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_blit_buffer_obj, 6, 7, s3lcd_bl
 ///         * ``scale``: defaults to 1
 ///         * ``alpha``: defaults to 255
 
-STATIC mp_obj_t s3lcd_draw(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_draw(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
     char single_char_s[] = {0, 0};
     const char *s;
@@ -610,7 +608,7 @@ STATIC mp_obj_t s3lcd_draw(size_t n_args, const mp_obj_t *args) {
     }
     return mp_const_none;
 }
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_draw_obj, 5, 8, s3lcd_draw);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_draw_obj, 5, 8, s3lcd_draw);
 
 ///
 /// #### .draw_len(font, string|int, scale)
@@ -623,7 +621,7 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_draw_obj, 5, 8, s3lcd_draw);
 ///     * **Optional Parameters:**
 ///         * ``scale``: scale of the string (default 1)
 
-STATIC mp_obj_t s3lcd_draw_len(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_draw_len(size_t n_args, const mp_obj_t *args) {
     char single_char_s[] = {0, 0};
     const char *s;
 
@@ -675,12 +673,12 @@ STATIC mp_obj_t s3lcd_draw_len(size_t n_args, const mp_obj_t *args) {
     }
     return mp_obj_new_int((int)(print_width * scale + 0.5));
 }
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_draw_len_obj, 3, 4, s3lcd_draw_len);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_draw_len_obj, 3, 4, s3lcd_draw_len);
 
-STATIC uint32_t bs_bit = 0;
+static uint32_t bs_bit = 0;
 uint8_t *bitmap_data = NULL;
 
-STATIC uint8_t get_color(uint8_t bpp) {
+static uint8_t get_color(uint8_t bpp) {
     uint8_t color = 0;
     int i;
 
@@ -692,7 +690,7 @@ STATIC uint8_t get_color(uint8_t bpp) {
     return color;
 }
 
-STATIC mp_obj_t dict_lookup(mp_obj_t self_in, mp_obj_t index) {
+static mp_obj_t dict_lookup(mp_obj_t self_in, mp_obj_t index) {
     mp_obj_dict_t *self = MP_OBJ_TO_PTR(self_in);
     mp_map_elem_t *elem = mp_map_lookup(&self->map, index, MP_MAP_LOOKUP);
     if (elem) {
@@ -709,7 +707,7 @@ STATIC mp_obj_t dict_lookup(mp_obj_t self_in, mp_obj_t index) {
 ///         * ``font``: a font module
 ///         * ``string``: a string or a single character
 
-STATIC mp_obj_t s3lcd_write_len(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_write_len(size_t n_args, const mp_obj_t *args) {
     mp_obj_module_t *font = MP_OBJ_TO_PTR(args[1]);
     mp_obj_dict_t *dict = MP_OBJ_TO_PTR(font->globals);
     mp_obj_t widths_data_buff = mp_obj_dict_get(dict, MP_OBJ_NEW_QSTR(MP_QSTR_WIDTHS));
@@ -746,7 +744,7 @@ STATIC mp_obj_t s3lcd_write_len(size_t n_args, const mp_obj_t *args) {
     }
     return mp_obj_new_int(print_width);
 }
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_write_len_obj, 3, 3, s3lcd_write_len);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_write_len_obj, 3, 3, s3lcd_write_len);
 
 ///
 ///	.write(font, s, x, y, fg, bg, alpha)
@@ -763,7 +761,7 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_write_len_obj, 3, 3, s3lcd_writ
 ///         * ``bg``: the background color of the string or character
 ///         * ``alpha``: the alpha value of the string or character
 
-STATIC mp_obj_t s3lcd_write(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_write(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
     mp_obj_module_t *font = MP_OBJ_TO_PTR(args[1]);
 
@@ -863,7 +861,7 @@ STATIC mp_obj_t s3lcd_write(size_t n_args, const mp_obj_t *args) {
     }
     return mp_obj_new_int(print_width);
 }
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_write_obj, 5, 8, s3lcd_write);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_write_obj, 5, 8, s3lcd_write);
 
 ///
 /// #### .bitmap(bitmap, x, y, alpha)
@@ -876,7 +874,7 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_write_obj, 5, 8, s3lcd_write);
 ///     * **Optional Parameters:**
 ///         * ``alpha``: alpha value (0-255)
 
-STATIC mp_obj_t s3lcd_bitmap_from_tuple(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_bitmap_from_tuple(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
     mp_obj_t *bitmap_tuple = NULL;
     size_t bitmap_tuple_len = 0;
@@ -920,7 +918,7 @@ STATIC mp_obj_t s3lcd_bitmap_from_tuple(size_t n_args, const mp_obj_t *args) {
 ///         * ``index``: index of the character in the map
 ///         * ``alpha``: alpha value (0-255)
 
-STATIC mp_obj_t s3lcd_bitmap_from_module(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_bitmap_from_module(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
     mp_obj_module_t *bitmap = MP_OBJ_TO_PTR(args[1]);
     mp_int_t x = mp_obj_get_int(args[2]);
@@ -973,7 +971,7 @@ STATIC mp_obj_t s3lcd_bitmap_from_module(size_t n_args, const mp_obj_t *args) {
     return mp_const_none;
 }
 
-STATIC mp_obj_t s3lcd_bitmap(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_bitmap(size_t n_args, const mp_obj_t *args) {
 
     if (mp_obj_is_type(args[1], &mp_type_tuple)) {
         return s3lcd_bitmap_from_tuple(n_args, args);
@@ -987,7 +985,7 @@ STATIC mp_obj_t s3lcd_bitmap(size_t n_args, const mp_obj_t *args) {
     return mp_const_none;
 }
 
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_bitmap_obj, 4, 6, s3lcd_bitmap);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_bitmap_obj, 4, 6, s3lcd_bitmap);
 
 ///
 /// #### .text(font, x, y, text {, color, background, alpha})
@@ -1004,7 +1002,7 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_bitmap_obj, 4, 6, s3lcd_bitmap)
 ///         * ``background``: background color
 ///         * ``alpha``: alpha value (0-255)
 
-STATIC mp_obj_t s3lcd_text(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_text(size_t n_args, const mp_obj_t *args) {
     uint8_t single_char_s;
     const uint8_t *source = NULL;
     size_t source_len = 0;
@@ -1091,10 +1089,9 @@ STATIC mp_obj_t s3lcd_text(size_t n_args, const mp_obj_t *args) {
     }
     return mp_const_none;
 }
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_text_obj, 5, 8, s3lcd_text);
 
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_text_obj, 5, 8, s3lcd_text);
-
-STATIC void set_rotation(s3lcd_obj_t *self) {
+static void set_rotation(s3lcd_obj_t *self) {
 }
 
 ///
@@ -1104,7 +1101,7 @@ STATIC void set_rotation(s3lcd_obj_t *self) {
 ///     * **Required Parameters:**
 ///         * ``rotation``: 0=Portrait, 1=Landscape, 2=Reverse Portrait (180), 3=Reverse Landscape (180)
 
-STATIC mp_obj_t s3lcd_rotation(mp_obj_t self_in, mp_obj_t value) {
+static mp_obj_t s3lcd_rotation(mp_obj_t self_in, mp_obj_t value) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(self_in);
     mp_int_t rotation = mp_obj_get_int(value) % 4;
 
@@ -1112,28 +1109,27 @@ STATIC mp_obj_t s3lcd_rotation(mp_obj_t self_in, mp_obj_t value) {
     set_rotation(self);
     return mp_const_none;
 }
-STATIC MP_DEFINE_CONST_FUN_OBJ_2(s3lcd_rotation_obj, s3lcd_rotation);
+static MP_DEFINE_CONST_FUN_OBJ_2(s3lcd_rotation_obj, s3lcd_rotation);
 
 ///
 /// #### .width()
 /// Returns the width of the display in pixels.
 
-STATIC mp_obj_t s3lcd_width(mp_obj_t self_in) {
+static mp_obj_t s3lcd_width(mp_obj_t self_in) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(self_in);
     return mp_obj_new_int(self->width);
 }
-STATIC MP_DEFINE_CONST_FUN_OBJ_1(s3lcd_width_obj, s3lcd_width);
+static MP_DEFINE_CONST_FUN_OBJ_1(s3lcd_width_obj, s3lcd_width);
 
 ///
 /// #### .height()
 /// Returns the height of the display in pixels.
 
-STATIC mp_obj_t s3lcd_height(mp_obj_t self_in) {
+static mp_obj_t s3lcd_height(mp_obj_t self_in) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(self_in);
     return mp_obj_new_int(self->height);
 }
-STATIC MP_DEFINE_CONST_FUN_OBJ_1(s3lcd_height_obj, s3lcd_height);
-
+static MP_DEFINE_CONST_FUN_OBJ_1(s3lcd_height_obj, s3lcd_height);
 
 ///
 /// #### .scroll(xstep, ystep{, fill=0})
@@ -1148,7 +1144,7 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_1(s3lcd_height_obj, s3lcd_height);
 ///
 /// Based on the MicroPython framedbuffer scroll function.
 
-STATIC mp_obj_t s3lcd_scroll(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_scroll(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
     mp_int_t xstep = mp_obj_get_int(args[1]);
     mp_int_t ystep = mp_obj_get_int(args[2]);
@@ -1201,7 +1197,7 @@ STATIC mp_obj_t s3lcd_scroll(size_t n_args, const mp_obj_t *args) {
     return mp_const_none;
 }
 
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_scroll_obj, 3, 4, s3lcd_scroll);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_scroll_obj, 3, 4, s3lcd_scroll);
 
 /// #### .hline(x, y, w {, color, alpha})
 /// Draw a horizontal line.
@@ -1215,7 +1211,7 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_scroll_obj, 3, 4, s3lcd_scroll)
 ///         * ``color``: color
 ///         * ``alpha``: alpha
 
-STATIC mp_obj_t s3lcd_hline(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_hline(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
     mp_int_t x = mp_obj_get_int(args[1]);
     mp_int_t y = mp_obj_get_int(args[2]);
@@ -1226,7 +1222,7 @@ STATIC mp_obj_t s3lcd_hline(size_t n_args, const mp_obj_t *args) {
     fast_hline(self, x, y, w, color, alpha);
     return mp_const_none;
 }
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_hline_obj, 4, 6, s3lcd_hline);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_hline_obj, 4, 6, s3lcd_hline);
 
 /// #### .vline(x, y, w {, color, alpha})
 /// Draw a vertical line.
@@ -1240,7 +1236,7 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_hline_obj, 4, 6, s3lcd_hline);
 ///         * ``color``: color
 ///         * ``alpha``: alpha
 
-STATIC mp_obj_t s3lcd_vline(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_vline(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
     mp_int_t x = mp_obj_get_int(args[1]);
     mp_int_t y = mp_obj_get_int(args[2]);
@@ -1251,7 +1247,7 @@ STATIC mp_obj_t s3lcd_vline(size_t n_args, const mp_obj_t *args) {
     fast_vline(self, x, y, w, color, alpha);
     return mp_const_none;
 }
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_vline_obj, 4, 6, s3lcd_vline);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_vline_obj, 4, 6, s3lcd_vline);
 
 // Circle/Fill_Circle by https://github.com/c-logic
 // https://github.com/russhughes/s3lcd_mpy/pull/46
@@ -1269,7 +1265,7 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_vline_obj, 4, 6, s3lcd_vline);
 ///         * ``color``: color
 ///         * ``alpha``: alpha
 
-STATIC mp_obj_t s3lcd_circle(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_circle(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
     mp_int_t xm = mp_obj_get_int(args[1]);
     mp_int_t ym = mp_obj_get_int(args[2]);
@@ -1308,7 +1304,7 @@ STATIC mp_obj_t s3lcd_circle(size_t n_args, const mp_obj_t *args) {
     return mp_const_none;
 }
 
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_circle_obj, 4, 6, s3lcd_circle);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_circle_obj, 4, 6, s3lcd_circle);
 
 // Circle/Fill_Circle by https://github.com/c-logic
 // https://github.com/russhughes/s3lcd_mpy/pull/46
@@ -1326,7 +1322,7 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_circle_obj, 4, 6, s3lcd_circle)
 ///         * ``color``: color
 ///         * ``alpha``: alpha
 
-STATIC mp_obj_t s3lcd_fill_circle(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_fill_circle(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
     mp_int_t xm = mp_obj_get_int(args[1]);
     mp_int_t ym = mp_obj_get_int(args[2]);
@@ -1359,7 +1355,7 @@ STATIC mp_obj_t s3lcd_fill_circle(size_t n_args, const mp_obj_t *args) {
     return mp_const_none;
 }
 
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_fill_circle_obj, 4, 6, s3lcd_fill_circle);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_fill_circle_obj, 4, 6, s3lcd_fill_circle);
 
 /// #### .rect(x, y, w, h {, color, alpha})
 /// Draw a rectangle.
@@ -1374,7 +1370,7 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_fill_circle_obj, 4, 6, s3lcd_fi
 ///         * ``color``: color
 ///         * ``alpha``: alpha
 
-STATIC mp_obj_t s3lcd_rect(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_rect(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
     mp_int_t x = mp_obj_get_int(args[1]);
     mp_int_t y = mp_obj_get_int(args[2]);
@@ -1390,7 +1386,7 @@ STATIC mp_obj_t s3lcd_rect(size_t n_args, const mp_obj_t *args) {
     return mp_const_none;
 }
 
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_rect_obj, 5, 7, s3lcd_rect);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_rect_obj, 5, 7, s3lcd_rect);
 
 /// #### .color565(r, g, b)
 /// Convert RGB888 to RGB565.
@@ -1400,15 +1396,15 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_rect_obj, 5, 7, s3lcd_rect);
 ///         * ``g``: green
 ///         * ``b``: blue
 
-STATIC mp_obj_t s3lcd_color565(mp_obj_t r, mp_obj_t g, mp_obj_t b) {
+static mp_obj_t s3lcd_color565(mp_obj_t r, mp_obj_t g, mp_obj_t b) {
     return MP_OBJ_NEW_SMALL_INT(color565(
         (uint8_t)mp_obj_get_int(r),
         (uint8_t)mp_obj_get_int(g),
         (uint8_t)mp_obj_get_int(b)));
 }
-STATIC MP_DEFINE_CONST_FUN_OBJ_3(s3lcd_color565_obj, s3lcd_color565);
+static MP_DEFINE_CONST_FUN_OBJ_3(s3lcd_color565_obj, s3lcd_color565);
 
-STATIC void map_bitarray_to_rgb565(uint8_t const *bitarray, uint16_t *buffer, int length, int width,
+static void map_bitarray_to_rgb565(uint8_t const *bitarray, uint16_t *buffer, int length, int width,
     uint16_t color, uint16_t bg_color) {
     int row_pos = 0;
     for (int i = 0; i < length; i++) {
@@ -1438,7 +1434,7 @@ STATIC void map_bitarray_to_rgb565(uint8_t const *bitarray, uint16_t *buffer, in
 ///         * ``color``: color
 ///         * ``bg_color``: background color
 
-STATIC mp_obj_t s3lcd_map_bitarray_to_rgb565(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_map_bitarray_to_rgb565(size_t n_args, const mp_obj_t *args) {
     mp_buffer_info_t bitarray_info;
     mp_buffer_info_t buffer_info;
 
@@ -1451,7 +1447,7 @@ STATIC mp_obj_t s3lcd_map_bitarray_to_rgb565(size_t n_args, const mp_obj_t *args
     map_bitarray_to_rgb565(bitarray_info.buf, buffer_info.buf, bitarray_info.len, width, color, bg_color);
     return mp_const_none;
 }
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_map_bitarray_to_rgb565_obj, 3, 7, s3lcd_map_bitarray_to_rgb565);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_map_bitarray_to_rgb565_obj, 3, 7, s3lcd_map_bitarray_to_rgb565);
 
 //
 // jpg routines
@@ -1502,7 +1498,7 @@ static unsigned int buffer_in_func(     // Returns number of bytes read (zero on
 // file input function
 //
 
-STATIC unsigned int file_in_func(           // Returns number of bytes read (zero on error)
+static unsigned int file_in_func(           // Returns number of bytes read (zero on error)
     JDEC *jd,                               // Decompression object
     uint8_t *buff,                          // Pointer to the read buffer (null to remove data)
     unsigned int nbyte) {                   // Number of bytes to read/remove
@@ -1523,7 +1519,7 @@ STATIC unsigned int file_in_func(           // Returns number of bytes read (zer
 // jpg output function
 //
 
-STATIC int jpg_out(                                         // 1:Ok, 0:Aborted
+static int jpg_out(                                         // 1:Ok, 0:Aborted
     JDEC *jd,                                               // Decompression object
     void *bitmap,                                           // Bitmap data to be output
     JRECT *rect) {                                          // Rectangular region of output image
@@ -1559,7 +1555,7 @@ STATIC int jpg_out(                                         // 1:Ok, 0:Aborted
 ///         * ``x``: x
 ///         * ``y``: y
 
-STATIC mp_obj_t s3lcd_jpg(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_jpg(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
     mp_int_t x = mp_obj_get_int(args[2]);
     mp_int_t y = mp_obj_get_int(args[3]);
@@ -1613,13 +1609,13 @@ STATIC mp_obj_t s3lcd_jpg(size_t n_args, const mp_obj_t *args) {
     self->work = NULL;
     return mp_const_none;
 }
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_jpg_obj, 4, 5, s3lcd_jpg);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_jpg_obj, 4, 5, s3lcd_jpg);
 
 //
 // output function for jpg_decode
 //
 
-STATIC int out_crop(                                // 1:Ok, 0:Aborted
+static int out_crop(                                // 1:Ok, 0:Aborted
     JDEC *jd,                                       // Decompression object
     void *bitmap,                                   // Bitmap data to be output
     JRECT *rect) {                                  // Rectangular region of output image
@@ -1661,7 +1657,7 @@ STATIC int out_crop(                                // 1:Ok, 0:Aborted
 ///         * ``width``: width
 ///         * ``height``: height
 
-STATIC mp_obj_t s3lcd_jpg_decode(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_jpg_decode(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
     const char *filename = NULL;
 
@@ -1761,7 +1757,7 @@ STATIC mp_obj_t s3lcd_jpg_decode(size_t n_args, const mp_obj_t *args) {
     }
     return mp_const_none;
 }
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_jpg_decode_obj, 2, 6, s3lcd_jpg_decode);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_jpg_decode_obj, 2, 6, s3lcd_jpg_decode);
 
 //
 // PNG Routines using the pngle library from https://github.com/kikuchan/pngle
@@ -1795,7 +1791,7 @@ void pngle_on_draw(pngle_t *pngle, uint32_t x, uint32_t y, uint32_t w, uint32_t 
 ///         * ``x``: the x coordinate to draw the image
 ///         * ``y``: the y coordinate to draw the image
 
-STATIC mp_obj_t s3lcd_png(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_png(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
 
     mp_int_t x = mp_obj_get_int(args[2]);
@@ -1840,7 +1836,7 @@ STATIC mp_obj_t s3lcd_png(size_t n_args, const mp_obj_t *args) {
     self->work = NULL;
     return mp_const_none;
 }
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_png_obj, 4, 4, s3lcd_png);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_png_obj, 4, 4, s3lcd_png);
 
 //
 //  png_write fileio callback functions
@@ -1882,7 +1878,7 @@ void pngClose(PNGFILE *pFile) {
 ///     * **Returns:**
 ///         * ``file``: size in bytes of the saved file
 
-STATIC mp_obj_t s3lcd_png_write(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_png_write(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
     const char *filename = mp_obj_str_get_str(args[1]);
     int data_size = 0;
@@ -1934,14 +1930,13 @@ STATIC mp_obj_t s3lcd_png_write(size_t n_args, const mp_obj_t *args) {
 
     return mp_obj_new_int(data_size);
 }
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_png_write_obj, 2, 6, s3lcd_png_write);
-
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_png_write_obj, 2, 6, s3lcd_png_write);
 
 //
 // Draw the polygon at the given x, y location rotated around cx, cy, angle degrees in the given color
 //
 
-STATIC void draw_polygon_outline(s3lcd_obj_t *self, uint16_t x, uint16_t y, Polygon *polygon, uint16_t color) {
+static void draw_polygon_outline(s3lcd_obj_t *self, uint16_t x, uint16_t y, Polygon *polygon, uint16_t color) {
 
     for (int idx = 1; idx < polygon->length; idx++) {
         line(
@@ -1962,7 +1957,7 @@ STATIC void draw_polygon_outline(s3lcd_obj_t *self, uint16_t x, uint16_t y, Poly
 ///     * **Required Parameters:**
 ///         * ``polygon``: a list of (x, y) tuples
 
-STATIC mp_obj_t s3lcd_polygon_center(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_polygon_center(size_t n_args, const mp_obj_t *args) {
     size_t poly_len;
     mp_obj_t *polygon;
     mp_obj_get_array(args[1], &poly_len, &polygon);
@@ -2007,13 +2002,13 @@ STATIC mp_obj_t s3lcd_polygon_center(size_t n_args, const mp_obj_t *args) {
     mp_obj_t center[2] = {mp_obj_new_int(vsx), mp_obj_new_int(vsy)};
     return mp_obj_new_tuple(2, center);
 }
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_polygon_center_obj, 2, 2, s3lcd_polygon_center);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_polygon_center_obj, 2, 2, s3lcd_polygon_center);
 
 //
 // RotatePolygon: Rotate a polygon around a center point angle radians
 //
 
-STATIC void RotatePolygon(Polygon *polygon, Point center, mp_float_t angle) {
+static void RotatePolygon(Polygon *polygon, Point center, mp_float_t angle) {
     if (polygon->length == 0) {
         return;                                     /* reject null polygons */
 
@@ -2036,7 +2031,7 @@ STATIC void RotatePolygon(Polygon *polygon, Point center, mp_float_t angle) {
 //
 
 #define MAX_POLY_CORNERS 32
-STATIC void PolygonFill(s3lcd_obj_t *self, Polygon *polygon, Point location, uint16_t color, uint8_t alpha) {
+static void PolygonFill(s3lcd_obj_t *self, Polygon *polygon, Point location, uint16_t color, uint8_t alpha) {
     int nodes, nodeX[MAX_POLY_CORNERS], pixelY, i, j, swap;
 
     int minX = INT_MAX;
@@ -2133,7 +2128,7 @@ STATIC void PolygonFill(s3lcd_obj_t *self, Polygon *polygon, Point location, uin
 ///         * ``cx``: x coordinate of the center of rotation
 ///         * ``cy``: y coordinate of the center of rotation
 
-STATIC mp_obj_t s3lcd_polygon(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_polygon(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
 
     size_t poly_len;
@@ -2212,7 +2207,7 @@ STATIC mp_obj_t s3lcd_polygon(size_t n_args, const mp_obj_t *args) {
     }
     return mp_const_none;
 }
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_polygon_obj, 4, 9, s3lcd_polygon);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_polygon_obj, 4, 9, s3lcd_polygon);
 
 //
 //  filled convex polygon
@@ -2233,7 +2228,7 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_polygon_obj, 4, 9, s3lcd_polygo
 ///         * ``cx``: x coordinate of the center of rotation
 ///         * ``cy``: y coordinate of the center of rotation
 
-STATIC mp_obj_t s3lcd_fill_polygon(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_fill_polygon(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
 
     size_t poly_len;
@@ -2298,7 +2293,7 @@ STATIC mp_obj_t s3lcd_fill_polygon(size_t n_args, const mp_obj_t *args) {
     }
     return mp_const_none;
 }
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_fill_polygon_obj, 4, 9, s3lcd_fill_polygon);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_fill_polygon_obj, 4, 9, s3lcd_fill_polygon);
 
 void draw_arc(s3lcd_obj_t *self, uint16_t x, uint16_t y, int16_t start_angle_degrees, int16_t end_angle_degrees, uint16_t segments, uint16_t radius_x, uint16_t radius_y, uint16_t arc_width, uint16_t color) {
 
@@ -2357,7 +2352,7 @@ void draw_arc(s3lcd_obj_t *self, uint16_t x, uint16_t y, int16_t start_angle_deg
 ///         * ``w``: width of the arc
 ///         * ``color``: color of the arc
 
-STATIC mp_obj_t s3lcd_arc(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_arc(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
     mp_int_t x = mp_obj_get_int(args[1]);
     mp_int_t y = mp_obj_get_int(args[2]);
@@ -2373,7 +2368,7 @@ STATIC mp_obj_t s3lcd_arc(size_t n_args, const mp_obj_t *args) {
     return mp_const_none;
 }
 
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_arc_obj, 10, 10, s3lcd_arc);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_arc_obj, 10, 10, s3lcd_arc);
 
 
 void draw_filled_arc(s3lcd_obj_t *self, uint16_t x, uint16_t y, int16_t start_angle_degrees, int16_t end_angle_degrees, uint16_t segments, uint16_t radius_x, uint16_t radius_y, uint16_t color) {
@@ -2454,7 +2449,7 @@ void draw_filled_arc(s3lcd_obj_t *self, uint16_t x, uint16_t y, int16_t start_an
 ///         * ``ry``: y radius of the arc
 ///         * ``color``: color of the arc
 
-STATIC mp_obj_t s3lcd_fill_arc(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_fill_arc(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
     mp_int_t x = mp_obj_get_int(args[1]);
     mp_int_t y = mp_obj_get_int(args[2]);
@@ -2470,25 +2465,52 @@ STATIC mp_obj_t s3lcd_fill_arc(size_t n_args, const mp_obj_t *args) {
     return mp_const_none;
 }
 
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_fill_arc_obj, 9, 9, s3lcd_fill_arc);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_fill_arc_obj, 9, 9, s3lcd_fill_arc);
 
 /// #### .show()
 /// Show the buffer on the SDL2 window.
+///
+///     * **Optional Parameters:**
+///         * ``frame_time``: minimum time between frames in ms.
+///         * ``pathname``: path to save the frame as a .bmp file.
+///
+///     * **Returns:**
+///         * ``delay_ms``: the time in ms to wait before the next frame or zero if no frame_time is set.
 ///
 ///     * **Raises:**
 ///         * ``ValueError``: if the buffer is the wrong size.
 ///         * ``RuntimeError``: for any SDL2 errors.
 
-STATIC mp_obj_t s3lcd_show(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_show(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
+
+
+    // if show() is called before poll_event() is ever called,
+    //  check for SDL_QUIT event and raise SystemExit if found
+
+    if (self->auto_poll_events) {
+        SDL_Event event;
+        while (SDL_PollEvent(&event)) {
+            if (event.type == SDL_QUIT) {
+                mp_raise_msg(&mp_type_SystemExit, MP_ERROR_TEXT("Window closed"));
+            }
+        }
+    }
 
     // Check that there is a buffer.
     if (self->frame_buffer == NULL) {
         mp_raise_msg(&mp_type_ValueError, MP_ERROR_TEXT("no frame_buffer"));
     }
 
+    // Get any optional arguments.
+    OPTIONAL_ARG(1, uint64_t, mp_obj_get_int, frame_time, 0)
+    OPTIONAL_ARG(2, const char *, mp_obj_str_get_str, path_name, NULL)
+
+    char file_name[PATH_MAX];
+    uint32_t delay_ms = 0;
     SDL_Rect fillRect;
 
+    // Convert the color565 frame buffer to a SDL2 surface.
 	int i = 0;
 	for (int y = 0; y < self->height; y++) {
 		for (int x = 0; x < self->width; x++) {
@@ -2518,10 +2540,40 @@ STATIC mp_obj_t s3lcd_show(size_t n_args, const mp_obj_t *args) {
 		}
 	}
 
+    // Show the buffer on the SDL2 window.
 	SDL_RenderPresent(self->renderer);
-	return mp_const_none;
+
+
+    // If a frame_time is set, calculate the number of ms to wait before the next frame.
+    if (frame_time) {
+        uint64_t current_ticks = SDL_GetTicks();
+        uint64_t elapsed_ms = current_ticks - self->last_show_ms;
+        delay_ms = (frame_time > elapsed_ms) ? frame_time - elapsed_ms : 0;
+        self->last_show_ms = current_ticks;
+    }
+
+    // If a path_name is set, save the frame as a numbered .bmp file.
+    if (path_name && *path_name) {
+        if (snprintf(file_name, sizeof(file_name), "%s_%d.bmp", path_name, self->screen_shot_counter) == -1) {
+             mp_raise_msg(&mp_type_RuntimeError, MP_ERROR_TEXT("error creating file name for screenshot"));;
+        }
+
+        SDL_Surface* surface = SDL_GetWindowSurface(self->win);
+        if (surface == NULL) {
+            mp_raise_msg(&mp_type_RuntimeError, MP_ERROR_TEXT("SDL_GetWindowSurface error"));
+        }
+
+        SDL_RenderReadPixels(self->renderer, NULL, SDL_PIXELFORMAT_ARGB8888, surface->pixels, surface->pitch);
+        SDL_SaveBMP(surface, file_name);
+        SDL_FreeSurface(surface);
+
+        self->screen_shot_counter++;
+    }
+
+    // Return the delay in ms or zero if no frame_time is set.
+    return mp_obj_new_int(delay_ms);
 }
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_show_obj, 1, 1, s3lcd_show);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_show_obj, 1, 3, s3lcd_show);
 
 /// #### .event()
 /// Checks for events and returns a tuple describing the event if there is one,
@@ -2534,10 +2586,12 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_show_obj, 1, 1, s3lcd_show);
 ///     * **Event Types:**
 ///
 
-STATIC mp_obj_t s3lcd_poll_event(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_poll_event(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
   	SDL_Event event;
     const char *keyname = "";
+
+    self->auto_poll_events = false;
 
 	if (SDL_PollEvent(&event)) {
 
@@ -2677,17 +2731,17 @@ STATIC mp_obj_t s3lcd_poll_event(size_t n_args, const mp_obj_t *args) {
 					};
 					return mp_obj_new_tuple(8, mouse_wheel);
 				}
+
+            case SDL_QUIT:
+
+                ///       - SDL_QUIT -- window close event raises SystemExit
+
+                    mp_raise_msg(&mp_type_SystemExit, MP_ERROR_TEXT("Window closed"));
+                break;
 		}
 
-        ///       - SDL_QUIT
-        ///
-        ///        Tuple: (event_type)
-        ///
-        ///        +---------------+------------+-----------------+
-        ///        | Index         | Item       | Description     |
-        ///        +===============+============+=================+
-        ///        | sdl.EVENT     | event_type | SDL_QUIT        |
-        ///        +---------------+------------+-----------------+
+
+
         ///
         ///       - ALL others events return a tuple containing the integer (event_type) id of the event
         ///
@@ -2710,7 +2764,7 @@ STATIC mp_obj_t s3lcd_poll_event(size_t n_args, const mp_obj_t *args) {
 		return mp_const_none;
 	}
 }
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_poll_event_obj, 1, 1, s3lcd_poll_event);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_poll_event_obj, 1, 1, s3lcd_poll_event);
 
 
 /// #### .save()
@@ -2721,7 +2775,7 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_poll_event_obj, 1, 1, s3lcd_pol
 ///
 /// Example
 
-STATIC mp_obj_t s3lcd_save(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_save(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
 
     // Check that there is a buffer.
@@ -2741,10 +2795,10 @@ STATIC mp_obj_t s3lcd_save(size_t n_args, const mp_obj_t *args) {
     return mp_const_none;
 }
 
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_save_obj, 2, 2, s3lcd_save);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_save_obj, 2, 2, s3lcd_save);
 
 
-/// #### .vscrdef(tfa, height, bfa) : UNSUPPORTED -- NOP
+/// #### .vscrdef(tfa, height, bfa) : UNSUPPORTED -- NOP KEPT FOR COMPATIBILITY
 /// Set the vertical scrolling parameters.
 ///
 /// Parameters
@@ -2753,7 +2807,7 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_save_obj, 2, 2, s3lcd_save);
 /// - bfa is the bottom fixed area in pixels. The bottom fixed area is the lower portion of the display frame buffer that will not be scrolled.
 ///
 
-STATIC mp_obj_t s3lcd_vscrdef(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_vscrdef(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
 
     // Check that there is a buffer.
@@ -2764,10 +2818,10 @@ STATIC mp_obj_t s3lcd_vscrdef(size_t n_args, const mp_obj_t *args) {
     return mp_const_none;
 }
 
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_vscrdef_obj, 4, 4, s3lcd_vscrdef);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_vscrdef_obj, 4, 4, s3lcd_vscrdef);
 
 
-/// #### .vscsad(vssa) : UNSUPPORTED -- NOP
+/// #### .vscsad(vssa) : UNSUPPORTED -- NOP KEPT FOR COMPATIBILITY
 /// Set the vertical scroll address.
 ///
 /// Parameters
@@ -2776,7 +2830,7 @@ STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_vscrdef_obj, 4, 4, s3lcd_vscrde
 ///
 /// Example
 
-STATIC mp_obj_t s3lcd_vscsad(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_vscsad(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
 
     // Check that there is a buffer.
@@ -2787,13 +2841,13 @@ STATIC mp_obj_t s3lcd_vscsad(size_t n_args, const mp_obj_t *args) {
     return mp_const_none;
 }
 
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_vscsad_obj, 2, 2, s3lcd_vscsad);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_vscsad_obj, 2, 2, s3lcd_vscsad);
 
 ///
 /// #### .deinit()
 /// Deinitialize the s3lcd object and frees allocated memory.
 
-STATIC mp_obj_t s3lcd_deinit(size_t n_args, const mp_obj_t *args) {
+static mp_obj_t s3lcd_deinit(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
 
     free(self->work);
@@ -2805,9 +2859,9 @@ STATIC mp_obj_t s3lcd_deinit(size_t n_args, const mp_obj_t *args) {
 
     return mp_const_none;
 }
-STATIC MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_deinit_obj, 1, 1, s3lcd_deinit);
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_deinit_obj, 1, 1, s3lcd_deinit);
 
-STATIC const mp_rom_map_elem_t s3lcd_locals_dict_table[] = {
+static const mp_rom_map_elem_t s3lcd_locals_dict_table[] = {
     {MP_ROM_QSTR(MP_QSTR_write), MP_ROM_PTR(&s3lcd_write_obj)},
     {MP_ROM_QSTR(MP_QSTR_write_len), MP_ROM_PTR(&s3lcd_write_len_obj)},
     {MP_ROM_QSTR(MP_QSTR_reset), MP_ROM_PTR(&s3lcd_reset_obj)},
@@ -2848,10 +2902,8 @@ STATIC const mp_rom_map_elem_t s3lcd_locals_dict_table[] = {
     {MP_ROM_QSTR(MP_QSTR_vscsad), MP_ROM_PTR(&s3lcd_vscsad_obj)},
     {MP_ROM_QSTR(MP_QSTR_deinit), MP_ROM_PTR(&s3lcd_deinit_obj)},
 };
-STATIC MP_DEFINE_CONST_DICT(s3lcd_locals_dict, s3lcd_locals_dict_table);
+static MP_DEFINE_CONST_DICT(s3lcd_locals_dict, s3lcd_locals_dict_table);
 /* methods end */
-
-#if MICROPY_OBJ_TYPE_REPR == MICROPY_OBJ_TYPE_REPR_SLOT_INDEX
 
 MP_DEFINE_CONST_OBJ_TYPE(
     s3lcd_type,
@@ -2860,19 +2912,6 @@ MP_DEFINE_CONST_OBJ_TYPE(
     print, s3lcd_print,
     make_new, s3lcd_make_new,
     locals_dict, &s3lcd_locals_dict);
-
-#else
-
-const mp_obj_type_t s3lcd_type = {
-    {&mp_type_type},
-    .name = MP_QSTR_ESPLCD,
-    .print = s3lcd_print,
-    .make_new = s3lcd_make_new,
-    .locals_dict = (mp_obj_dict_t *)&s3lcd_locals_dict,
-};
-
-#endif
-
 
 mp_obj_t s3lcd_make_new(const mp_obj_type_t *type,
     size_t n_args,
@@ -2891,7 +2930,7 @@ mp_obj_t s3lcd_make_new(const mp_obj_type_t *type,
         ARG_options,
     };
 
-    STATIC const mp_arg_t allowed_args[] = {
+    static const mp_arg_t allowed_args[] = {
         {MP_QSTR_width, MP_ARG_INT | MP_ARG_REQUIRED, {.u_int = TFT_WIDTH}},
         {MP_QSTR_height, MP_ARG_INT | MP_ARG_REQUIRED, {.u_int = TFT_HEIGHT}},
         {MP_QSTR_x, MP_ARG_INT | MP_ARG_KW_ONLY, {.u_int = SDL_WINDOWPOS_UNDEFINED}},
@@ -2920,6 +2959,9 @@ mp_obj_t s3lcd_make_new(const mp_obj_type_t *type,
     self->window_flags = args[ARG_window_flags].u_int;
     self->render_flags = args[ARG_render_flags].u_int;
     self->options = args[ARG_options].u_int & 0xff;
+    self->auto_poll_events = true;
+    self->screen_shot_counter = 0;
+    self->last_show_ms = 0;
 
     self->frame_buffer_size = self->width * self->height * 2;
     self->frame_buffer = malloc(self->frame_buffer_size);
@@ -2949,7 +2991,7 @@ mp_obj_t s3lcd_make_new(const mp_obj_type_t *type,
     return MP_OBJ_FROM_PTR(self);
 }
 
-STATIC const mp_map_elem_t s3lcd_module_globals_table[] = {
+static const mp_rom_map_elem_t s3lcd_module_globals_table[] = {
     {MP_ROM_QSTR(MP_QSTR___name__), MP_OBJ_NEW_QSTR(MP_QSTR_s3lcd)},
     {MP_ROM_QSTR(MP_QSTR_color565), (mp_obj_t)&s3lcd_color565_obj},
     {MP_ROM_QSTR(MP_QSTR_map_bitarray_to_rgb565), (mp_obj_t)&s3lcd_map_bitarray_to_rgb565_obj},
@@ -3038,17 +3080,11 @@ STATIC const mp_map_elem_t s3lcd_module_globals_table[] = {
     {MP_ROM_QSTR(MP_QSTR_WRAP_V), MP_ROM_INT(OPTIONS_WRAP_V)}
 };
 
-STATIC MP_DEFINE_CONST_DICT(mp_module_s3lcd_globals, s3lcd_module_globals_table);
+static MP_DEFINE_CONST_DICT(mp_module_s3lcd_globals, s3lcd_module_globals_table);
 
 const mp_obj_module_t mp_module_s3lcd = {
     .base = {&mp_type_module},
     .globals = (mp_obj_dict_t *)&mp_module_s3lcd_globals,
 };
 
-// use the following for older versions of MicroPython
-
-#if MICROPY_VERSION >= 0x011300                     // MicroPython 1.19 or later
 MP_REGISTER_MODULE(MP_QSTR_s3lcd, mp_module_s3lcd);
-#else
-MP_REGISTER_MODULE(MP_QSTR_s3lcd, mp_module_s3lcd, MODULE_ESPLCD_ENABLE);
-#endif

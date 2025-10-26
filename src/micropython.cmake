@@ -16,11 +16,9 @@ target_sources(usermod_s3lcd_sdl2 INTERFACE
     ${CMAKE_CURRENT_LIST_DIR}/pngenc/zutil.c
     )
 
-# Add the current directory as an include directory.
-target_include_directories(usermod_s3lcd_lcd2 INTERFACE
-    ${IDF_PATH}/components/esp_lcd/include/
-    ${CMAKE_CURRENT_LIST_DIR}
-    )
+INCLUDE(FindPkgConfig)
+PKG_SEARCH_MODULE(SDL2 REQUIRED sdl2)
+INCLUDE_DIRECTORIES(${SDL2_INCLUDE_DIRS})
 
 # Link our INTERFACE library to the usermod target.
-target_link_libraries(usermod INTERFACE usermod_s3lcd_sdl2)
+target_link_libraries(usermod INTERFACE usermod_s3lcd_sdl2 ${SDL2_LIBRARIES})
