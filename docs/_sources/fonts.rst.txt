@@ -158,7 +158,7 @@ Bitmap Font Samples
 True Type fonts
 ---------------
 
-The True-Type fonts can be converted to any size as long as the widest character is 256 pixels or less. They are written using the write method.
+The True-Type fonts can be converted to any size as long as the widest character is 255 pixels or less. They are written using the write method.
 
 
 True-Type Font Conversion

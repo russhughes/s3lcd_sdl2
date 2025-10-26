@@ -9,8 +9,13 @@ alien.py
     https://github.com/erikflowers/weather-icons and is licensed under
     SIL OFL 1.1
 
+ .. figure:: /_static/alien.png
+  :align: center
+
+  Arcs and Filled Arcs
+
+
 .. literalinclude:: ../../examples/png_tests/alien.py
    :language: python
    :linenos:
    :lines: 1-
-
