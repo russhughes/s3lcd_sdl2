@@ -1,9 +1,4 @@
 #!/bin/sh
 
-make \
-    -j12 \
-    DEBUG=1 \
-    -C /Volumes/MicroPython/micropython/ports/unix/ \
-    USER_C_MODULES=/Volumes/MicroPython/s3lcd_sdl2/ \
-    $@  && \
-    cp /Volumes/MicroPython/micropython/ports/unix/build-standard/micropython ~/.local/bin/
+cd /Volumes/MicroPython/micropython/ports/unix/BUILD_SCRIPTS/
+./build.sh
