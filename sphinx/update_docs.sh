@@ -252,6 +252,7 @@ update_examples
 # update_utils
 hack_index
 make html
-/usr/bin/rsync --progress --delete --progress -avz _build/html/* ../docs/ > /dev/null
+/usr/bin/rsync --progress --delete -avz _build/html/* ../docs/ > /dev/null
+/usr/bin/rsync --progress --delete -avz _build/html/* root@penfold.owt.com:/htdocs/s3lcd_sdl2/
 touch ../docs/.nojekyll
 make clean
