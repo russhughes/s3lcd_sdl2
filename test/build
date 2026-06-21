@@ -1,3 +1,0 @@
-#!/bin/sh
-
-gcc sdl_test.c -o sdl_test `sdl2-config --cflags --libs`
