@@ -1,4 +1,0 @@
-#!/bin/sh
-
-cd /Volumes/MicroPython/micropython/ports/unix/BUILD_SCRIPTS/
-./build.sh
