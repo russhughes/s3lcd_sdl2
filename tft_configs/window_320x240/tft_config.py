@@ -9,7 +9,7 @@ WIDE = 1
 TALL = 0
 
 
-def config(rotation=0, width=320, height=240, options=0):
+def config(rotation=0, width=640, height=480, options=0):
     """Configure the display and return an ESPLCD instance."""
     return s3lcd.Display(
         width, height, x_scale=1, y_scale=1, options=options
