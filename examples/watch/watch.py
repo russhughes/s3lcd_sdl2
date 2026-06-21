@@ -89,13 +89,13 @@ def main():
             # calculate the angle of the hour hand in radians
             hour_ang = (
                 (hour * pi_div_6) + (minute * pi_div_360) + (second * pi_div_2160)
-            )
+            ) + math.pi
 
             # calculate the angle of the minute hand in radians
-            minute_ang = (minute * pi_div_30) + (second * pi_div_1800)
+            minute_ang = (minute * pi_div_30) + (second * pi_div_1800) + math.pi
 
             # calculate the angle of the second hand on radians
-            second_ang = second * pi_div_30
+            second_ang = second * pi_div_30 - math.pi
 
             # draw and fill the hour hand polygon rotated to hour_ang
             tft.fill_polygon(hour_poly, center_x, center_y, s3lcd.BLACK, 255, hour_ang)
