@@ -1,6 +1,6 @@
 # MicroPython S3LCD display driver emulator using SDL2
 
-****Warning:**** This work in progress may contain bugs or incorrect documentation that has not been updated to match the current source code.
+****Warning:**** This is a work in progress may contain bugs or incorrect documentation that has not been updated to match the current source code.
 
 ## Overview
 
