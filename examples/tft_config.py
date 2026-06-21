@@ -12,7 +12,7 @@ TALL = 0
 def config(rotation=0, width=320, height=240, options=0):
     """Configure the display and return an ESPLCD instance."""
     return s3lcd.Display(
-        width, height, x_scale=5, y_scale=4, options=options
+        width, height, x_scale=3, y_scale=2, options=options
     )
 
 def deinit(tft, display_off=False):
