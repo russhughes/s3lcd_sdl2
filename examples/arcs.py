@@ -10,8 +10,20 @@ arcs.py
 Draw Arcs and Filled Arcs on the display.
 """
 
+import time
 import s3lcd
 import tft_config
+
+
+# Constants
+_FPS = const(30)              # Frames per second
+_FRAME_TIME = (1000 // _FPS)  # Frame time in milliseconds
+_STEP_SIZE = const(5)         # Step size for the color wheel
+_SEGMENT_SIZE = const(5)      # Step size for the arcs
+_MIN_FRACTION = const(20)     # Minimum fraction of the display's height
+_MAX_FRACTION = const(100)    # Maximum fraction of the display's height
+_FRACTION_STEP = const(33)    # Step size for the radii
+_MAX_ANGLE = const(361)       # Maximum angle for the arcs
 
 
 def color_wheel(step=1):
@@ -54,36 +66,42 @@ def main():
     # Calculate the center of the display
     center_x, center_y = width // 2, height // 2
 
-    # The radii of the arcs are equal to the half of the display's dimensions
-    radius_x, radius_y = center_x, center_y
-
-    # The step size for the angle of the arcs
-    step = 5
+    # The arcs radii are equal to the half of the display's smaller dimension
+    radius_x = radius_y = min(center_x, center_y) -1
 
     # Create a color wheel generator
     wheel = color_wheel()
 
+    # Get the current time in milliseconds
+    last_frame_time = time.ticks_ms()
+
     # Enter an infinite loop
     while True:
+
         # The start angle for the arcs
         start_angle = 0
 
         # Draw a series of arcs with increasing start and end angles
-        for end_angle in range(0, 361, step):
+        for end_angle in range(0, _MAX_ANGLE, _STEP_SIZE):
             # Draw a filled arc with a color from the color wheel
             tft.fill_arc(
                 center_x,
                 center_y,
                 start_angle,
                 end_angle,
-                5,
+                _SEGMENT_SIZE,
                 radius_x,
                 radius_y,
                 next(wheel),
             )
 
+            # Poll for any events and exit if the user closes the window
+            while event := tft.poll_event():
+                if event[0] == s3lcd.SDL_QUIT:
+                    return
+
             # Draw a series of white arcs with with increasing radii
-            for fraction in range(20, 100, 33):
+            for fraction in range(_MIN_FRACTION, _MAX_FRACTION, _FRACTION_STEP):
                 # Calculate the radius based on the fraction of the display's height
                 radius = int(fraction * center_y / 100 + 0.5)
 
@@ -93,18 +111,17 @@ def main():
                     center_y,
                     start_angle,
                     end_angle,
-                    step,
+                    _SEGMENT_SIZE,
                     radius,
                     radius,
                     1,
                     s3lcd.WHITE,
                 )
-
-                tft.show()
+                delay_ms = tft.show(_FRAME_TIME, "arcs")
+                time.sleep_ms(delay_ms)
 
             # The start angle for the next arc is the end angle of the current arc
             start_angle = end_angle
-
 
 # Call the main function
 main()
