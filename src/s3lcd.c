@@ -72,6 +72,22 @@
 #define RADIANS (MP_PI / MICROPY_FLOAT_CONST(180.0))
 #define DEGREES (MICROPY_FLOAT_CONST(180.0) / MP_PI)
 
+// 565 to RGBA lookup table (65536 entries)
+static uint32_t rgb565_to_rgba[65536];
+static bool lookup_table_initialized = false;
+
+static void init_rgb565_lookup_table(void) {
+    if (lookup_table_initialized) return;
+    for (uint32_t i = 0; i < 65536; i++) {
+        uint16_t color = (uint16_t)i;
+        unsigned int r = (color >> 11) * 255 / 31;
+        unsigned int g = ((color >> 5) & 0x3F) * 255 / 63;
+        unsigned int b = (color & 0x1F) * 255 / 31;
+        rgb565_to_rgba[i] = (r << 24) | (g << 16) | (b << 8) | 0xFF; // RGBA
+    }
+    lookup_table_initialized = true;
+}
+
 static void s3lcd_print(const mp_print_t *print, mp_obj_t self_in, mp_print_kind_t kind) {
     (void)kind;
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(self_in);
@@ -2502,47 +2518,53 @@ static mp_obj_t s3lcd_show(size_t n_args, const mp_obj_t *args) {
         mp_raise_msg(&mp_type_ValueError, MP_ERROR_TEXT("no frame_buffer"));
     }
 
-    // Get any optional arguments.
     OPTIONAL_ARG(1, uint64_t, mp_obj_get_int, frame_time, 0)
     OPTIONAL_ARG(2, const char *, mp_obj_str_get_str, path_name, NULL)
 
     char file_name[PATH_MAX];
     uint32_t delay_ms = 0;
-    SDL_Rect fillRect;
 
-    // Convert the color565 frame buffer to a SDL2 surface.
-	int i = 0;
-	for (int y = 0; y < self->height; y++) {
-		for (int x = 0; x < self->width; x++) {
-			uint16_t color = self->frame_buffer[i++];
-			unsigned int r = (color >> 11) * 255 / 31;
-			unsigned int g = ((color >> 5) & 0x3F) * 255 / 63;
-			unsigned int b = (color & 0x1F) * 255 / 31;
+    SDL_Texture *texture = SDL_CreateTexture(
+        self->renderer,
+        SDL_PIXELFORMAT_RGB565,
+        SDL_TEXTUREACCESS_STREAMING,
+        self->width, 
+        self->height);
 
-            if (SDL_SetRenderDrawColor(self->renderer, r, g, b, 255) != 0) {
-                mp_raise_msg_varg(&mp_type_RuntimeError, MP_ERROR_TEXT("SDL_SetRenderDrawColor error: %s\n"), SDL_GetError());
-            }
+    if (texture == NULL) {
+        mp_raise_msg(&mp_type_RuntimeError, MP_ERROR_TEXT("SDL_CreateTexture error"));
+    }
 
-            if (self->x_scale == 1 && self->y_scale == 1) {
-                if (SDL_RenderDrawPoint(self->renderer, x, y) != 0) {
-                    mp_raise_msg_varg(&mp_type_RuntimeError, MP_ERROR_TEXT("SDL_RenderDrawPoint error: %s\n"), SDL_GetError());
-                }
-                continue;
-            }
+    Uint16 *pixels = malloc(self->width * self->height * sizeof(Uint16) * 2);
 
-            fillRect.x = x * self->x_scale;
-            fillRect.y = y * self->y_scale;
-            fillRect.w = self->x_scale;
-            fillRect.h = self->y_scale;
-            if (SDL_RenderFillRect(self->renderer, &fillRect) != 0) {
-                mp_raise_msg_varg(&mp_type_RuntimeError, MP_ERROR_TEXT("SDL_RenderFillRect error: %s\n"), SDL_GetError());
-            }
-		}
-	}
+    // Render the frame buffer to the SDL window.
+    init_rgb565_lookup_table();
+    
+    // for (int y = 0; y < self->height; y++) {
+    //     for (int x = 0; x < self->width; x++) {
+    //         uint16_t color = self->frame_buffer[y * self->width + x];
+    //         uint32_t rgba = rgb565_to_rgba[color];
+    //         SDL_SetRenderDrawColor(self->renderer, (rgba >> 24) & 0xFF, (rgba >> 16) & 0xFF, (rgba >> 8) & 0xFF, rgba & 0xFF);
+    //         SDL_RenderFillRect(self->renderer, &(SDL_Rect){x * self->x_scale, y * self->y_scale, self->x_scale, self->y_scale});
+    //     }
+    // }
 
+    if (SDL_UpdateTexture(texture, NULL, pixels, self->width * sizeof(Uint16)) != 0) {
+        SDL_DestroyTexture(texture);
+        mp_raise_msg(&mp_type_RuntimeError, MP_ERROR_TEXT("SDL_UpdateTexture error"));
+    }
+
+    SDL_RenderClear(self->renderer);
+    SDL_Rect destRect = {0, 0, self->width, self->height};
+    if (SDL_RenderCopy(self->renderer, texture, NULL, &destRect) != 0) {
+        SDL_DestroyTexture(texture);
+        mp_raise_msg(&mp_type_RuntimeError, MP_ERROR_TEXT("SDL_RenderCopy error"));
+    }   
+    
     // Show the buffer on the SDL2 window.
 	SDL_RenderPresent(self->renderer);
-
+    SDL_DestroyTexture(texture);
+    free(pixels);
 
     // If a frame_time is set, calculate the number of ms to wait before the next frame.
     if (frame_time) {
@@ -2987,6 +3009,9 @@ mp_obj_t s3lcd_make_new(const mp_obj_type_t *type,
 	if (self->renderer == NULL) {
 		mp_raise_msg_varg(&mp_type_RuntimeError, MP_ERROR_TEXT("SDL_CreateRenderer error: %s\n"), SDL_GetError());
 	}
+
+    // Initialize lookup table if not already done
+    init_rgb565_lookup_table();
 
     return MP_OBJ_FROM_PTR(self);
 }

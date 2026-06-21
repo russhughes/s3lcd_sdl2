@@ -118,8 +118,8 @@ typedef struct _s3lcd_obj_t {
     uint8_t rotations_len;                  // number of rotations
 
     bool swap_color_bytes;                  // swap color bytes (SPI only, I80 is builtin)
+    bool auto_poll_events;                  // automatically poll for SDL_QUIT events in show()
 
-    bool auto_poll_events;                   // automatically poll for SDL_QUIT events in show()
     uint32_t screen_shot_counter;           // last frame number
     uint32_t last_show_ms;                  // last time show was called in ms
 } s3lcd_obj_t;
