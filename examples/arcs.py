@@ -14,6 +14,7 @@ import time
 import s3lcd
 import tft_config
 
+from micropython import const
 
 # Constants
 _FPS = const(30)              # Frames per second

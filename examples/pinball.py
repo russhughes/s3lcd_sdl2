@@ -54,6 +54,8 @@ import s3lcd
 import tft_config
 import tft_buttons
 
+from micropython import const
+
 
 # ------------ set constants  ------------
 
