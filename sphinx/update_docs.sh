@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 
 # extract the first docstring from a python file until the first "NOTE:"
 # expects a python file as an argument
@@ -253,6 +253,6 @@ update_examples
 hack_index
 make html
 /usr/bin/rsync --progress --delete -avz _build/html/* ../docs/ > /dev/null
-/usr/bin/rsync --progress --delete -avz _build/html/* root@penfold.owt.com:/htdocs/s3lcd_sdl2/
+#/usr/bin/rsync --progress --delete -avz _build/html/* root@penfold.owt.com:/htdocs/s3lcd_sdl2/
 touch ../docs/.nojekyll
 make clean

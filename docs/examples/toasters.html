@@ -1,21 +1,21 @@
+
+
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" >
+<html class="writer-html5" lang="en" data-content_root="../">
 <head>
-  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>toasters.py &mdash; s3lcd 0.1.0 documentation</title>
-      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
-      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
-  <!--[if lt IE 9]>
-    <script src="../_static/js/html5shiv.min.js"></script>
-  <![endif]-->
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+
   
-        <script src="../_static/jquery.js?v=5d32c60e"></script>
-        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-        <script src="../_static/documentation_options.js?v=01f34227"></script>
-        <script src="../_static/doctools.js?v=888ff710"></script>
-        <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=01f34227"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -204,18 +204,18 @@
 <span class="linenos"> 12</span>
 <span class="linenos"> 13</span><span class="sd">&quot;&quot;&quot;</span>
 <span class="linenos"> 14</span>
-<span class="linenos"> 15</span><span class="kn">import</span> <span class="nn">time</span>
-<span class="linenos"> 16</span><span class="kn">import</span> <span class="nn">random</span>
-<span class="linenos"> 17</span><span class="kn">import</span> <span class="nn">tft_config</span>
-<span class="linenos"> 18</span><span class="kn">import</span> <span class="nn">s3lcd</span>
+<span class="linenos"> 15</span><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="linenos"> 16</span><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+<span class="linenos"> 17</span><span class="kn">import</span><span class="w"> </span><span class="nn">tft_config</span>
+<span class="linenos"> 18</span><span class="kn">import</span><span class="w"> </span><span class="nn">s3lcd</span>
 <span class="linenos"> 19</span>
-<span class="linenos"> 20</span><span class="kn">import</span> <span class="nn">toast_bitmaps</span>
+<span class="linenos"> 20</span><span class="kn">import</span><span class="w"> </span><span class="nn">toast_bitmaps</span>
 <span class="linenos"> 21</span>
 <span class="linenos"> 22</span><span class="n">TOASTER_FRAMES</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
 <span class="linenos"> 23</span><span class="n">TOAST_FRAMES</span> <span class="o">=</span> <span class="p">[</span><span class="mi">4</span><span class="p">]</span>
 <span class="linenos"> 24</span>
 <span class="linenos"> 25</span>
-<span class="linenos"> 26</span><span class="k">def</span> <span class="nf">collide</span><span class="p">(</span><span class="n">a_col</span><span class="p">,</span> <span class="n">a_row</span><span class="p">,</span> <span class="n">a_width</span><span class="p">,</span> <span class="n">a_height</span><span class="p">,</span> <span class="n">b_col</span><span class="p">,</span> <span class="n">b_row</span><span class="p">,</span> <span class="n">b_width</span><span class="p">,</span> <span class="n">b_height</span><span class="p">):</span>
+<span class="linenos"> 26</span><span class="k">def</span><span class="w"> </span><span class="nf">collide</span><span class="p">(</span><span class="n">a_col</span><span class="p">,</span> <span class="n">a_row</span><span class="p">,</span> <span class="n">a_width</span><span class="p">,</span> <span class="n">a_height</span><span class="p">,</span> <span class="n">b_col</span><span class="p">,</span> <span class="n">b_row</span><span class="p">,</span> <span class="n">b_width</span><span class="p">,</span> <span class="n">b_height</span><span class="p">):</span>
 <span class="linenos"> 27</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;return true if two rectangles overlap&quot;&quot;&quot;</span>
 <span class="linenos"> 28</span>    <span class="k">return</span> <span class="p">(</span>
 <span class="linenos"> 29</span>        <span class="n">a_col</span> <span class="o">+</span> <span class="n">a_width</span> <span class="o">&gt;=</span> <span class="n">b_col</span>
@@ -225,7 +225,7 @@
 <span class="linenos"> 33</span>    <span class="p">)</span>
 <span class="linenos"> 34</span>
 <span class="linenos"> 35</span>
-<span class="linenos"> 36</span><span class="k">def</span> <span class="nf">random_start</span><span class="p">(</span><span class="n">tft</span><span class="p">,</span> <span class="n">sprites</span><span class="p">,</span> <span class="n">bitmaps</span><span class="p">,</span> <span class="n">num</span><span class="p">):</span>
+<span class="linenos"> 36</span><span class="k">def</span><span class="w"> </span><span class="nf">random_start</span><span class="p">(</span><span class="n">tft</span><span class="p">,</span> <span class="n">sprites</span><span class="p">,</span> <span class="n">bitmaps</span><span class="p">,</span> <span class="n">num</span><span class="p">):</span>
 <span class="linenos"> 37</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="linenos"> 38</span><span class="sd">    Return a random location along the top or right of the screen, if that location would overlaps</span>
 <span class="linenos"> 39</span><span class="sd">    with another sprite return (0,0). This allows the other sprites to keep moving giving the next</span>
@@ -261,13 +261,13 @@
 <span class="linenos"> 69</span>    <span class="k">return</span> <span class="p">(</span><span class="n">col</span><span class="p">,</span> <span class="n">row</span><span class="p">)</span>
 <span class="linenos"> 70</span>
 <span class="linenos"> 71</span>
-<span class="linenos"> 72</span><span class="k">def</span> <span class="nf">main</span><span class="p">():</span>
-<span class="linenos"> 73</span>    <span class="k">class</span> <span class="nc">Toast</span><span class="p">:</span>
+<span class="linenos"> 72</span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+<span class="linenos"> 73</span>    <span class="k">class</span><span class="w"> </span><span class="nc">Toast</span><span class="p">:</span>
 <span class="linenos"> 74</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="linenos"> 75</span><span class="sd">        Toast class to keep track of toaster and toast sprites</span>
 <span class="linenos"> 76</span><span class="sd">        &quot;&quot;&quot;</span>
 <span class="linenos"> 77</span>
-<span class="linenos"> 78</span>        <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sprites</span><span class="p">,</span> <span class="n">bitmaps</span><span class="p">,</span> <span class="n">frames</span><span class="p">):</span>
+<span class="linenos"> 78</span>        <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sprites</span><span class="p">,</span> <span class="n">bitmaps</span><span class="p">,</span> <span class="n">frames</span><span class="p">):</span>
 <span class="linenos"> 79</span><span class="w">            </span><span class="sd">&quot;&quot;&quot;create new sprite in random location that does not overlap other sprites&quot;&quot;&quot;</span>
 <span class="linenos"> 80</span>            <span class="bp">self</span><span class="o">.</span><span class="n">num</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">sprites</span><span class="p">)</span>
 <span class="linenos"> 81</span>            <span class="bp">self</span><span class="o">.</span><span class="n">bitmaps</span> <span class="o">=</span> <span class="n">bitmaps</span>
@@ -285,7 +285,7 @@
 <span class="linenos"> 93</span>            <span class="bp">self</span><span class="o">.</span><span class="n">prev_dir_row</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">dir_row</span>
 <span class="linenos"> 94</span>            <span class="bp">self</span><span class="o">.</span><span class="n">iceberg</span> <span class="o">=</span> <span class="mi">0</span>
 <span class="linenos"> 95</span>
-<span class="linenos"> 96</span>        <span class="k">def</span> <span class="nf">clear</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="linenos"> 96</span>        <span class="k">def</span><span class="w"> </span><span class="nf">clear</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="linenos"> 97</span><span class="w">            </span><span class="sd">&quot;&quot;&quot;clear above and behind sprite&quot;&quot;&quot;</span>
 <span class="linenos"> 98</span>            <span class="n">tft</span><span class="o">.</span><span class="n">fill_rect</span><span class="p">(</span>
 <span class="linenos"> 99</span>                <span class="bp">self</span><span class="o">.</span><span class="n">col</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">row</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">width</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">dir_row</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">BLACK</span>
@@ -299,13 +299,13 @@
 <span class="linenos">107</span>                <span class="n">s3lcd</span><span class="o">.</span><span class="n">BLACK</span><span class="p">,</span>
 <span class="linenos">108</span>            <span class="p">)</span>
 <span class="linenos">109</span>
-<span class="linenos">110</span>        <span class="k">def</span> <span class="nf">erase</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="linenos">110</span>        <span class="k">def</span><span class="w"> </span><span class="nf">erase</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="linenos">111</span><span class="w">            </span><span class="sd">&quot;&quot;&quot;erase last position of sprite&quot;&quot;&quot;</span>
 <span class="linenos">112</span>            <span class="n">tft</span><span class="o">.</span><span class="n">fill_rect</span><span class="p">(</span>
 <span class="linenos">113</span>                <span class="bp">self</span><span class="o">.</span><span class="n">last_col</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">last_row</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">width</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">height</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">BLACK</span>
 <span class="linenos">114</span>            <span class="p">)</span>
 <span class="linenos">115</span>
-<span class="linenos">116</span>        <span class="k">def</span> <span class="nf">move</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sprites</span><span class="p">):</span>
+<span class="linenos">116</span>        <span class="k">def</span><span class="w"> </span><span class="nf">move</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sprites</span><span class="p">):</span>
 <span class="linenos">117</span><span class="w">            </span><span class="sd">&quot;&quot;&quot;step frame and move sprite&quot;&quot;&quot;</span>
 <span class="linenos">118</span>
 <span class="linenos">119</span>            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">steps</span><span class="p">:</span>
@@ -357,7 +357,7 @@
 <span class="linenos">165</span>                    <span class="bp">self</span><span class="o">.</span><span class="n">dir_col</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">prev_dir_col</span>
 <span class="linenos">166</span>                    <span class="bp">self</span><span class="o">.</span><span class="n">dir_row</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">prev_dir_row</span>
 <span class="linenos">167</span>
-<span class="linenos">168</span>        <span class="k">def</span> <span class="nf">draw</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="linenos">168</span>        <span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="linenos">169</span><span class="w">            </span><span class="sd">&quot;&quot;&quot;if the location is not 0,0 draw current frame of sprite at it&#39;s location&quot;&quot;&quot;</span>
 <span class="linenos">170</span>            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">col</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">row</span><span class="p">:</span>
 <span class="linenos">171</span>                <span class="n">tft</span><span class="o">.</span><span class="n">bitmap</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">bitmaps</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">col</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">row</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">frames</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">step</span><span class="p">])</span>

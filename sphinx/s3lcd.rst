@@ -57,6 +57,7 @@ Fast framebuffer clear to given color. The the high and low bytes of the color w
         * ``color_byte``: color to fill, defaults to 0x00 BLACK
 
 
+
 .. method:: fill(`color`)
 
 Fill the screen with the given color.
@@ -473,6 +474,13 @@ Draw a filled arc.
 
 Show the buffer on the SDL2 window.
 
+    * **Optional Parameters:**
+        * ``frame_time``: minimum time between frames in ms.
+        * ``pathname``: path to save the frame as a .bmp file.
+
+    * **Returns:**
+        * ``delay_ms``: the time in ms to wait before the next frame or zero if no frame_time is set.
+
     * **Raises:**
         * ``ValueError``: if the buffer is the wrong size.
         * ``RuntimeError``: for any SDL2 errors.
@@ -554,15 +562,7 @@ otherwise returns None.
        | sdl.DIRECTION | direction  | direction of the scroll            |
        +---------------+------------+------------------------------------+
 
-      - SDL_QUIT
-
-       Tuple: (event_type)
-
-       +---------------+------------+-----------------+
-       | Index         | Item       | Description     |
-       +===============+============+=================+
-       | sdl.EVENT     | event_type | SDL_QUIT        |
-       +---------------+------------+-----------------+
+      - SDL_QUIT -- window close event raises SystemExit
 
       - ALL others events return a tuple containing the integer (event_type) id of the event
 
@@ -586,7 +586,7 @@ Parameters
 Example
 
 
-.. method:: vscrdef(tfa, height, bfa) : UNSUPPORTED -- NOP
+.. method:: vscrdef(tfa, height, bfa) : UNSUPPORTED -- NOP KEPT FOR COMPATIBILITY
 
 Set the vertical scrolling parameters.
 
@@ -597,7 +597,7 @@ Parameters
 
 
 
-.. method:: vscsad(vssa) : UNSUPPORTED -- NOP
+.. method:: vscsad(vssa) : UNSUPPORTED -- NOP KEPT FOR COMPATIBILITY
 
 Set the vertical scroll address.
 
