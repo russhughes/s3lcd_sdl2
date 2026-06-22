@@ -1,10 +1,136 @@
-# MicroPython S3LCD display driver emulator using SDL2
+# MicroPython S3LCD Display Driver Emulator using SDL2
 
-****Warning:**** This is a work in progress may contain bugs or incorrect documentation that has not been updated to match the current source code.
+> **Note**
+>
+> This project is a work in progress. It may contain bugs, and portions of the documentation may not yet reflect the current source code.
 
 ## Overview
 
-s3lcd_sdl2 is an SDL2-based display driver for the Unix and Windows MicroPython ports that emulates the behavior of [S3LCD display drivers](https://github.com/russhughes/s3lcd) used on ESP32 and ESP32-S3 hardware.
+`s3lcd_sdl2` is an SDL2-based display driver for the Unix and Windows MicroPython ports that emulates the behavior of the S3LCD display drivers used on ESP32 and ESP32-S3 hardware.
 
-The driver is designed to be source-compatible with existing S3LCD applications, making it useful for desktop development, testing, and debugging. Most S3LCD functionality is supported; however, the hardware vertical scrolling methods `vscrdef()` and `vscsad()` are not implemented and these methods are implemented as no-operations (NOPs).
+The driver is designed to be source-compatible with existing S3LCD applications, making it useful for desktop development, testing, and debugging. Most S3LCD functionality is supported; however, the hardware vertical scrolling methods `vscrdef()` and `vscsad()` are not implemented and currently perform no operation (NOP).
 
+## Why Use s3lcd_sdl2?
+
+Developing graphical applications directly on embedded hardware can slow development and debugging. The SDL2 emulator allows S3LCD applications to run on a desktop computer while maintaining compatibility with the target ESP32/ESP32-S3 environment.
+
+Benefits include:
+
+- Faster development and testing cycles
+- Easier debugging using desktop tools
+- No hardware required during initial development
+- Cross-platform support for Windows and Unix/Linux
+- Source compatibility with existing S3LCD applications
+
+## Supported Platforms
+
+- Windows (Visual Studio 2022)
+- Unix/Linux MicroPython ports
+
+## Supported Features
+
+Most S3LCD drawing and display functions are supported, including:
+
+- Window creation and display emulation
+- Pixel drawing operations
+- Text rendering
+- Primitive graphics
+- Bitmap rendering
+- Color handling compatible with S3LCD applications
+
+## Limitations
+
+The following hardware-specific features are currently not implemented:
+
+- `vscrdef()`
+- `vscsad()`
+
+These methods are provided for compatibility but currently perform no operation.
+
+Hardware-specific features such as SPI timing, DMA transfers, and display-controller-specific behavior are not emulated.
+
+## Prerequisites
+
+### Windows
+
+- Microsoft Visual Studio Community 2022 (64-bit)
+- Desktop Development with C++ workload
+- SDL2 development libraries in C:\SDL2
+- Git
+
+### Unix/Linux
+
+- GCC or Clang toolchain
+- Make
+- Git
+- SDL2 development libraries
+
+## Building on Windows
+
+Open either:
+
+- **Visual Studio → Tools → Command Line → Developer Command Prompt**
+- Or run:
+
+```cmd
+"%ProgramFiles%\Microsoft Visual Studio\2022\Community\Common7\Tools\VsDevCmd.bat"
+```
+
+### Clone the Repository
+
+```cmd
+git clone https://github.com/russhughes/micropython_windows_s3lcd.git
+```
+
+### Initialize Submodules
+
+```cmd
+cd micropython_windows_s3lcd
+
+git submodule update --init lib/micropython-lib
+git submodule update --init ports/windows/s3lcd_sdl2
+```
+
+### Build mpy-cross
+
+```cmd
+cd mpy-cross
+msbuild mpy-cross.vcxproj
+```
+
+### Build the Windows Port
+
+```cmd
+cd ..\ports\windows
+build
+```
+
+## Executable Location
+
+The generated executable will be located in:
+
+```text
+ports/windows/build-dev/micropython.exe
+```
+
+If you have bin directory in your home folder the micropython.exe file will be copyied to it.
+
+## Running the Emulator
+
+When an S3LCD display is initialized, an SDL2 window is automatically created.
+
+Drawing operations performed by the application are rendered into this window, allowing desktop execution of display-oriented MicroPython programs without requiring physical hardware.
+
+## Screenshot
+
+Add a screenshot once available:
+
+```md
+![S3LCD SDL2 Emulator](docs/screenshot.png)
+```
+
+## Project Status
+
+This project is actively under development. APIs, build procedures, and functionality may change as additional features are implemented and tested.
+
+Bug reports, testing feedback, and contributions are welcome.
