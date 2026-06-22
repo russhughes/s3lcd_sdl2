@@ -12,7 +12,7 @@ WIDE = 1
 TALL = 0
 
 
-def config(rotation=0, width=320, height=240, options=0):
+def config(rotation=0, width=640, height=480, options=0):
 
 tft_configs/window_320x240/tft_config.py
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
