@@ -54,7 +54,6 @@ release = "0.1.0"
 # ones.
 extensions = [
     "sphinx.ext.autodoc",
-    "sphinxcontrib.napoleon",
     "sphinxcontrib.globalsubs",
     "sphinx.ext.autosectionlabel",
     "sphinx-prompt",
