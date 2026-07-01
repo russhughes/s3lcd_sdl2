@@ -2529,15 +2529,6 @@ static mp_obj_t s3lcd_show(size_t n_args, const mp_obj_t *args) {
     // Render the frame buffer to the SDL window.
     init_rgb565_lookup_table();
 
-    // for (int y = 0; y < self->height; y++) {
-    //     for (int x = 0; x < self->width; x++) {
-    //         uint16_t color = self->frame_buffer[y * self->width + x];
-    //         uint32_t rgba = rgb565_to_rgba[color];
-    //         SDL_SetRenderDrawColor(self->renderer, (rgba >> 24) & 0xFF, (rgba >> 16) & 0xFF, (rgba >> 8) & 0xFF, rgba & 0xFF);
-    //         SDL_RenderFillRect(self->renderer, &(SDL_Rect){x * self->x_scale, y * self->y_scale, self->x_scale, self->y_scale});
-    //     }
-    // }
-
     // If frame_buffer is in host order, pitch is width * 2
     if (SDL_UpdateTexture(self->texture, NULL, self->frame_buffer, self->width * sizeof(uint16_t)) != 0) {
         mp_raise_msg_varg(&mp_type_RuntimeError, MP_ERROR_TEXT("SDL_UpdateTexture error: %s"), SDL_GetError());
@@ -2861,6 +2852,7 @@ static mp_obj_t s3lcd_deinit(size_t n_args, const mp_obj_t *args) {
 }
 static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_deinit_obj, 1, 1, s3lcd_deinit);
 
+
 static const mp_rom_map_elem_t s3lcd_locals_dict_table[] = {
     {MP_ROM_QSTR(MP_QSTR_write), MP_ROM_PTR(&s3lcd_write_obj)},
     {MP_ROM_QSTR(MP_QSTR_write_len), MP_ROM_PTR(&s3lcd_write_len_obj)},
@@ -2978,6 +2970,11 @@ mp_obj_t s3lcd_make_new(const mp_obj_type_t *type,
         self->width * self->x_scale,
         self->height * self->y_scale,
         self->window_flags);
+
+    SDL_ShowWindow(self->win);
+    SDL_RestoreWindow(self->win);
+    SDL_RaiseWindow(self->win);
+    SDL_SetWindowInputFocus(self->win);
 
     if (self->win == NULL) {
         mp_raise_msg_varg(&mp_type_RuntimeError, MP_ERROR_TEXT("SDL_CreateWindow error: %s\n"), SDL_GetError());
