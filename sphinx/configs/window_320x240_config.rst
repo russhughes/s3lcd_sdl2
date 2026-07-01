@@ -1,34 +1,20 @@
-.. _tft_configs/window_320x240:
+.. lib\tft_config:
 
-window_320x240
-==============
-
-import s3lcd
-
-
-TFA = 0
-BFA = 0
-WIDE = 1
-TALL = 0
-
-
-def config(rotation=0, width=640, height=480, options=0):
-
-tft_configs/window_320x240/tft_config.py
+lib/tft_config.py
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. literalinclude:: ../../tft_configs/window_320x240/tft_config.py
+.. literalinclude:: ../../lib/tft_config.py
    :language: python
    :linenos:
    :lines: 1-
 
 
-tft_configs/window_320x240/tft_buttons.py
+lib/tft_buttons.py
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 
 
-.. literalinclude:: ../../tft_configs/window_320x240/tft_buttons.py
+.. literalinclude:: ../../lib/tft_buttons.py
    :language: python
    :linenos:
    :lines: 1-
