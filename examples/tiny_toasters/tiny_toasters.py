@@ -17,6 +17,11 @@ import time
 import random
 import s3lcd
 import tft_config
+
+# Change directory to the one containing this file so we can import
+# modules and read files living next to this one.
+tft_config.cd_to_path(__file__)
+
 import ttoast_bitmaps as toast_bitmaps
 
 TOASTER_FRAMES = [0, 1, 2, 3]

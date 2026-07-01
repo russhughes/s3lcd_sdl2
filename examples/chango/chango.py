@@ -11,19 +11,19 @@ import gc
 import s3lcd
 import tft_config
 
-tft = tft_config.config(tft_config.WIDE)
+# Change directory to the one containing this file so we can import
+# modules and read files living next to this one.
+tft_config.cd_to_path(__file__)
 
-#
 # Large fonts take a lot of memory, they should be frozen in the
 # firmware or cross-compiled using the mpy-cross compiler.
-#
-
 import chango_16 as font_16
 import chango_32 as font_32
 import chango_64 as font_64
 
 gc.collect()
 
+tft = tft_config.config(tft_config.WIDE)
 
 def display_font(font):
 

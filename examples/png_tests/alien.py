@@ -16,6 +16,10 @@ import time
 import tft_config
 import s3lcd
 
+# Change directory to the one containing this file so we can import
+# modules and read files living next to this one.
+tft_config.cd_to_path(__file__)
+
 gc.enable()
 gc.collect()
 

@@ -12,6 +12,10 @@ import time
 import s3lcd
 import tft_config
 
+# Change directory to the one containing this file so we can import
+# modules and read files living next to this one.
+tft_config.cd_to_path(__file__)
+
 import inconsolata_16 as font_16
 import inconsolata_32 as font_32
 import inconsolata_64 as font_64

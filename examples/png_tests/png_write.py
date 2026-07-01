@@ -15,6 +15,10 @@ import vga2_bold_16x32 as big
 
 import s3lcd
 
+# Change directory to the one containing this file so we can import
+# modules and read files living next to this one.
+tft_config.cd_to_path(__file__)
+
 tft = tft_config.config(tft_config.WIDE)
 
 
