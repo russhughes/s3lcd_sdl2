@@ -77,16 +77,15 @@ Windows
 
 -  Microsoft Visual Studio Community 2022 (64-bit)
 -  Desktop Development with C++ workload
--  SDL2 development libraries in C::raw-latex:`\SDL2`
+-  SDL2 development libraries in `C:\\SDL2`
 -  Git
 
 Unix/Linux
 ~~~~~~~~~~
 
 -  GCC or Clang toolchain
--  Make
--  Git
 -  SDL2 development libraries
+-  Git
 
 
 .. toctree::
