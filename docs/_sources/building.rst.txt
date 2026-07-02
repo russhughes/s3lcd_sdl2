@@ -39,7 +39,7 @@ You can also run the `VsDevCmd.bat` script from a regular command window to set 
 
 .. note::
 
-   The following command must be run in the Visual Studio Developer Command Prompt
+   The following commands must be run in the Visual Studio Developer Command Prompt
 
 Clone the Repository
 --------------------

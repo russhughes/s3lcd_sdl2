@@ -1,5 +1,11 @@
 # MicroPython S3LCD Display Driver Emulator using SDL2
 
+
+<p align="center">
+ <img src="docs/_images/tiny_toasters.png">
+</p>
+
+
 > **Note**
 >
 > This project is a work in progress. It may contain bugs, and portions of the documentation may not yet reflect the current source code.

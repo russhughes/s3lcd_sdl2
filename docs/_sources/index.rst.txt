@@ -3,6 +3,14 @@
 MicroPython S3LCD Display Emulator
 ==================================
 
+|
+
+.. figure:: _static/tiny_toasters.png
+   :align: center
+
+|
+|
+
    **Note**
 
    This project is a work in progress. It may contain bugs, and portions
