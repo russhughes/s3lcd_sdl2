@@ -219,21 +219,21 @@ MicroPython ports that emulates the behavior of the S3LCD display
 drivers used on ESP32 and ESP32-S3 hardware.</p>
 <p>The driver is designed to be source-compatible with existing S3LCD
 applications, making it useful for desktop development, testing, and
-debugging. Most S3LCD functionality is supported; however, rotations and
-the hardware vertical scrolling methods <code class="docutils literal notranslate"><span class="pre">vscrdef()</span></code> and <code class="docutils literal notranslate"><span class="pre">vscsad()</span></code>
-are not implemented and currently perform no operation (NOP).</p>
+debugging. Most S3LCD functionality is supported; however, some features
+like rotations and the hardware vertical scrolling methods <code class="docutils literal notranslate"><span class="pre">vscrdef()</span></code>
+and <code class="docutils literal notranslate"><span class="pre">vscsad()</span></code> are not implemented and currently perform no operation (NOP).</p>
 </section>
 <section id="why-use-s3lcd-sdl2">
 <h2>Why Use s3lcd_sdl2?<a class="headerlink" href="#why-use-s3lcd-sdl2" title="Link to this heading"></a></h2>
 <p>Developing graphical applications directly on embedded hardware can slow
-development and debugging. The SDL2 emulator allows S3LCD applications
+down development and debugging. The SDL2 emulator allows S3LCD applications
 to run on a desktop computer while maintaining compatibility with the
 target ESP32/ESP32-S3 environment.</p>
 <p>Benefits include:</p>
 <ul class="simple">
 <li><p>Faster development and testing cycles</p></li>
-<li><p>Easier debugging using desktop tools</p></li>
-<li><p>No hardware required during initial development</p></li>
+<li><p>Easier debugging using standard desktop tools</p></li>
+<li><p>No physical hardware required during initial development</p></li>
 <li><p>Cross-platform support for Windows and Unix/Linux</p></li>
 <li><p>Source compatibility with existing S3LCD applications</p></li>
 </ul>
@@ -241,7 +241,7 @@ target ESP32/ESP32-S3 environment.</p>
 <section id="supported-platforms">
 <h2>Supported Platforms<a class="headerlink" href="#supported-platforms" title="Link to this heading"></a></h2>
 <ul class="simple">
-<li><p>Windows port using Visual Studio 2022</p></li>
+<li><p>Windows port (using Visual Studio 2022)</p></li>
 <li><p>Unix/Linux port</p></li>
 </ul>
 </section>
@@ -259,15 +259,14 @@ target ESP32/ESP32-S3 environment.</p>
 </section>
 <section id="limitations">
 <h2>Limitations<a class="headerlink" href="#limitations" title="Link to this heading"></a></h2>
-<p>The following hardware-specific features are currently not implemented:</p>
-<ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">vscrdef()</span></code></p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">vscsad()</span></code></p></li>
-</ul>
+<p>The following hardware-specific features are currently not implemented:
+- <code class="docutils literal notranslate"><span class="pre">rotations</span></code>
+-  <code class="docutils literal notranslate"><span class="pre">vscrdef()</span></code>
+-  <code class="docutils literal notranslate"><span class="pre">vscsad()</span></code></p>
 <p>These methods are provided for compatibility but currently perform no
 operation.</p>
-<p>Hardware-specific features such as SPI timing, DMA transfers, and
-display-controller-specific behavior are not emulated.</p>
+<p>Note that complex, hardware-specific behaviors such as SPI timing, DMA
+transfers, and display-controller-specific nuances are not emulated.</p>
 </section>
 <section id="prerequisites">
 <h2>Prerequisites<a class="headerlink" href="#prerequisites" title="Link to this heading"></a></h2>
@@ -276,7 +275,7 @@ display-controller-specific behavior are not emulated.</p>
 <ul class="simple">
 <li><p>Microsoft Visual Studio Community 2022 (64-bit)</p></li>
 <li><p>Desktop Development with C++ workload</p></li>
-<li><p>SDL2 development libraries in <cite>C:\SDL2</cite></p></li>
+<li><p>SDL2 development libraries located in <cite>C:\SDL2</cite></p></li>
 <li><p>Git</p></li>
 </ul>
 </section>
