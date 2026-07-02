@@ -71,5 +71,5 @@ Run one of the sample programs
 
 .. code-block:: console
 
-   build-dev\micropython.exe f:\micropython\ports\windows\s3lcd_sdl2\examples\hello.py
+   build-dev\micropython.exe s3lcd_sdl2\examples\hello.py
 
