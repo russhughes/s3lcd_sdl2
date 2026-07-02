@@ -100,7 +100,7 @@ typedef struct _s3lcd_obj_t {
     uint32_t y;
     uint8_t x_scale;
     uint8_t y_scale;
-    char *title;
+    const char *title;
     int window_flags;
     int render_flags;
     uint8_t options;

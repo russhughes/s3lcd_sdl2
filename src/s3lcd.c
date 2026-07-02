@@ -2852,6 +2852,34 @@ static mp_obj_t s3lcd_deinit(size_t n_args, const mp_obj_t *args) {
 }
 static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_deinit_obj, 1, 1, s3lcd_deinit);
 
+//
+// Helper function to get the currently running script name
+//
+
+static const char *get_current_script_name(void) {
+
+    mp_obj_dict_t *globals = mp_globals_get();
+    mp_map_elem_t *elem = mp_map_lookup(
+        &globals->map,
+        MP_OBJ_NEW_QSTR(MP_QSTR___file__),
+        MP_MAP_LOOKUP
+    );
+
+    if (elem == NULL || !mp_obj_is_str(elem->value)) {
+        return NULL;
+    }
+
+    const char *path = mp_obj_str_get_str(elem->value);
+
+    const char *base = path;
+    for (const char *p = path; *p != '\0'; ++p) {
+        if (*p == '/' || *p == '\\') {
+            base = p + 1;
+        }
+    }
+
+    return base;
+}
 
 static const mp_rom_map_elem_t s3lcd_locals_dict_table[] = {
     {MP_ROM_QSTR(MP_QSTR_write), MP_ROM_PTR(&s3lcd_write_obj)},
@@ -2938,6 +2966,13 @@ mp_obj_t s3lcd_make_new(const mp_obj_type_t *type,
     mp_arg_val_t args[MP_ARRAY_SIZE(allowed_args)];
     mp_arg_parse_all_kw_array(n_args, n_kw, all_args, MP_ARRAY_SIZE(allowed_args), allowed_args, args);
 
+    // Get the currently running script name if any
+    const char *title = get_current_script_name();
+
+    if (title == NULL || title[0] == '\0') {
+        title = "MicroPython";
+    }
+
     // create new object
     s3lcd_obj_t *self = m_new_obj(s3lcd_obj_t);
     self->base.type = &s3lcd_type;
@@ -2947,7 +2982,7 @@ mp_obj_t s3lcd_make_new(const mp_obj_type_t *type,
     self->y = args[ARG_y].u_int;
     self->x_scale = args[ARG_x_scale].u_int;
     self->y_scale = args[ARG_y_scale].u_int;
-    self->title = "MicroPython";
+    self->title = title;
     self->window_flags = args[ARG_window_flags].u_int;
     self->render_flags = args[ARG_render_flags].u_int;
     self->options = args[ARG_options].u_int & 0xff;
