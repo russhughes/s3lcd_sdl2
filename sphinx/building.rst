@@ -19,10 +19,17 @@ Prerequisites
 Building the Windows Port
 =========================
 
-Using the Visual Studio 2022 Developer Command Prompt
------------------------------------------------------
+
+Visual Studio 2022 Developer Command Prompt
+-------------------------------------------
+
+Using the IDE
+^^^^^^^^^^^^^
 
 Open the ``micropython.vcxproj`` project file in the ``ports/windows`` directory, and then open the Developer Command Prompt for Visual Studio using Tools → Command Line → Developer Command Prompt.
+
+Using a command window
+^^^^^^^^^^^^^^^^^^^^^^
 
 You can also run the `VsDevCmd.bat` script from a regular command window to set up the build environment.
 
@@ -32,7 +39,7 @@ You can also run the `VsDevCmd.bat` script from a regular command window to set 
 
 .. note::
 
-   The following command must be run in the Visual Studio Developer Command Prompt
+   The following commands must be run in the Visual Studio Developer Command Prompt
 
 Clone the Repository
 --------------------

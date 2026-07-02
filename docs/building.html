@@ -50,7 +50,11 @@
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Building the Executable</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#prerequisites">Prerequisites</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#building-the-windows-port">Building the Windows Port</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#using-the-visual-studio-2022-developer-command-prompt">Using the Visual Studio 2022 Developer Command Prompt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#visual-studio-2022-developer-command-prompt">Visual Studio 2022 Developer Command Prompt</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#using-the-ide">Using the IDE</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#using-a-command-window">Using a command window</a></li>
+</ul>
+</li>
 <li class="toctree-l3"><a class="reference internal" href="#clone-the-repository">Clone the Repository</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#compile-the-cross-compiler">Compile the cross compiler</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#compile-micropython">Compile MicroPython</a></li>
@@ -208,9 +212,14 @@ I used Microsoft Visual Studio Community 2022 (64-bit) and the Desktop developme
 </section>
 <section id="building-the-windows-port">
 <h2>Building the Windows Port<a class="headerlink" href="#building-the-windows-port" title="Link to this heading"></a></h2>
-<section id="using-the-visual-studio-2022-developer-command-prompt">
-<h3>Using the Visual Studio 2022 Developer Command Prompt<a class="headerlink" href="#using-the-visual-studio-2022-developer-command-prompt" title="Link to this heading"></a></h3>
+<section id="visual-studio-2022-developer-command-prompt">
+<h3>Visual Studio 2022 Developer Command Prompt<a class="headerlink" href="#visual-studio-2022-developer-command-prompt" title="Link to this heading"></a></h3>
+<section id="using-the-ide">
+<h4>Using the IDE<a class="headerlink" href="#using-the-ide" title="Link to this heading"></a></h4>
 <p>Open the <code class="docutils literal notranslate"><span class="pre">micropython.vcxproj</span></code> project file in the <code class="docutils literal notranslate"><span class="pre">ports/windows</span></code> directory, and then open the Developer Command Prompt for Visual Studio using Tools → Command Line → Developer Command Prompt.</p>
+</section>
+<section id="using-a-command-window">
+<h4>Using a command window<a class="headerlink" href="#using-a-command-window" title="Link to this heading"></a></h4>
 <p>You can also run the <cite>VsDevCmd.bat</cite> script from a regular command window to set up the build environment.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; cmd.exe /k &quot;%ProgramFiles%\Microsoft Visual Studio\2022\Community\Common7\Tools\VsDevCmd.bat&quot;</span>
 </pre></div>
@@ -219,6 +228,7 @@ I used Microsoft Visual Studio Community 2022 (64-bit) and the Desktop developme
 <p class="admonition-title">Note</p>
 <p>The following command must be run in the Visual Studio Developer Command Prompt</p>
 </div>
+</section>
 </section>
 <section id="clone-the-repository">
 <h3>Clone the Repository<a class="headerlink" href="#clone-the-repository" title="Link to this heading"></a></h3>
