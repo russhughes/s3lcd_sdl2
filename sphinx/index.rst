@@ -48,8 +48,8 @@ Benefits include:
 Supported Platforms
 -------------------
 
--  Windows (Visual Studio 2022)
--  Unix/Linux MicroPython ports
+-  Windows port using Visual Studio 2022
+-  Unix/Linux port
 
 Supported Features
 ------------------
