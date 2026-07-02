@@ -8,7 +8,7 @@
 
 `s3lcd_sdl2` is an SDL2-based display driver for the Unix and Windows MicroPython ports that emulates the behavior of the S3LCD display drivers used on ESP32 and ESP32-S3 hardware.
 
-The driver is designed to be source-compatible with existing S3LCD applications, making it useful for desktop development, testing, and debugging. Most S3LCD functionality is supported; however, the hardware vertical scrolling methods `vscrdef()` and `vscsad()` are not implemented and currently perform no operation (NOP).
+The driver is designed to be source-compatible with existing S3LCD applications, making it useful for desktop development, testing, and debugging. Most S3LCD functionality is supported; however, rotation and the hardware vertical scrolling methods `vscrdef()` and `vscsad()` are not implemented and currently perform no operation (NOP).
 
 ## Why Use s3lcd_sdl2?
 
@@ -41,7 +41,7 @@ Most S3LCD drawing and display functions are supported, including:
 ## Limitations
 
 The following hardware-specific features are currently not implemented:
-
+- `rotation()`
 - `vscrdef()`
 - `vscsad()`
 
@@ -65,7 +65,7 @@ Hardware-specific features such as SPI timing, DMA transfers, and display-contro
 - Git
 - SDL2 development libraries
 
-## Building on Windows
+## Building the Windows Port
 
 Open either:
 
@@ -98,14 +98,14 @@ cd mpy-cross
 msbuild mpy-cross.vcxproj
 ```
 
-### Build the Windows Port
+### Build the Windows executable
 
 ```cmd
 cd ..\ports\windows
 build
 ```
 
-## Executable Location
+### Executable Location
 
 The generated executable will be located in:
 
@@ -113,20 +113,33 @@ The generated executable will be located in:
 ports/windows/build-dev/micropython.exe
 ```
 
-If you have bin directory in your home folder the micropython.exe file will be copyied to it.
+## Building the Unix Port
 
-## Running the Emulator
+If you have bin directory in your home folder the micropython.exe file will be copied to it.
 
-When an S3LCD display is initialized, an SDL2 window is automatically created.
+### Clone the Repositories
 
-Drawing operations performed by the application are rendered into this window, allowing desktop execution of display-oriented MicroPython programs without requiring physical hardware.
+```bash
+   $ git clone git@github.com:micropython/micropython.git
+   $ git clone https://github.com/russhughes/s3lcd_sdl2.git
+```
 
-## Screenshot
+Compile the cross compiler.
 
-Add a screenshot once available:
+```bash
+  $ make -C micropython/mpy-cross
+```
 
-```md
-![S3LCD SDL2 Emulator](docs/screenshot.png)
+Change to the unix port directory, and build the executable
+
+```bash
+
+   $ cd micropython/ports/unix
+
+   $ make \
+       USER_C_MODULES=USER_C_MODULES=/path/to/s3lcd_sdl2/ \
+       FROZEN_MANIFEST=/path/to/s3lcd_sdl2/manifest.py \
+       clean submodules all
 ```
 
 ## Project Status

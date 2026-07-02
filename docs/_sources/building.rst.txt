@@ -1,3 +1,5 @@
+
+=======================
 Building the Executable
 =======================
 
@@ -5,7 +7,7 @@ See the MicroPython `Getting Started <https://docs.micropython.org/en/latest/dev
 for more detailed information on building the MicroPython firmware.
 
 Prerequisites
--------------
+=============
 
 - git
 - Python3
@@ -14,8 +16,11 @@ Prerequisites
 - SDL2 development libraries installed in ``C:\\SDL2``
 
 
-Building using the Visual Studio Developer Command Prompt
----------------------------------------------------------
+Building the Windows Port
+=========================
+
+Using the Visual Studio 2022 Developer Command Prompt
+-----------------------------------------------------
 
 Open the ``micropython.vcxproj`` project file in the ``ports/windows`` directory, and then open the Developer Command Prompt for Visual Studio using Tools → Command Line → Developer Command Prompt.
 
@@ -73,3 +78,33 @@ Run one of the sample programs
 
    build-dev\micropython.exe s3lcd_sdl2\examples\hello.py
 
+
+Building the Unix Port
+======================
+
+Clone the Repositories
+----------------------
+
+.. code-block:: console
+
+   $ git clone git@github.com:micropython/micropython.git
+   $ git clone https://github.com/russhughes/s3lcd_sdl2.git
+
+Compile the cross compiler
+--------------------------
+
+.. code-block:: console
+
+   $ make -C micropython/mpy-cross
+
+Build the executable
+--------------------
+
+.. code-block:: console
+
+   $ cd micropython/ports/unix
+
+   $ make \
+       USER_C_MODULES=USER_C_MODULES=/path/to/s3lcd_sdl2/ \
+       FROZEN_MANIFEST=/path/to/s3lcd_sdl2/manifest.py \
+       clean submodules all

@@ -23,7 +23,7 @@
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="S3LCD Class Methods" href="s3lcd.html" />
-    <link rel="prev" title="S3LCD_SDL2 MicroPython Windows Port" href="index.html" /> 
+    <link rel="prev" title="MicroPython S3LCD Display Emulator" href="index.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -46,14 +46,23 @@
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="index.html">S3LCD_SDL2 MicroPython Windows Port</a></li>
+<li class="toctree-l1"><a class="reference internal" href="index.html">MicroPython S3LCD Display Emulator</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Building the Executable</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#prerequisites">Prerequisites</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#building-using-the-visual-studio-developer-command-prompt">Building using the Visual Studio Developer Command Prompt</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#clone-the-repository">Clone the Repository</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#compile-the-cross-compiler">Compile the cross compiler</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#compile-micropython">Compile MicroPython</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#quick-test">Quick Test</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#building-the-windows-port">Building the Windows Port</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#using-the-visual-studio-2022-developer-command-prompt">Using the Visual Studio 2022 Developer Command Prompt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#clone-the-repository">Clone the Repository</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#compile-the-cross-compiler">Compile the cross compiler</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#compile-micropython">Compile MicroPython</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#quick-test">Quick Test</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#building-the-unix-port">Building the Unix Port</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#clone-the-repositories">Clone the Repositories</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#id1">Compile the cross compiler</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#build-the-executable">Build the executable</a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="s3lcd.html">S3LCD Class Methods</a><ul>
@@ -197,8 +206,10 @@ I used Microsoft Visual Studio Community 2022 (64-bit) and the Desktop developme
 <li><p>SDL2 development libraries installed in <code class="docutils literal notranslate"><span class="pre">C:\\SDL2</span></code></p></li>
 </ul>
 </section>
-<section id="building-using-the-visual-studio-developer-command-prompt">
-<h2>Building using the Visual Studio Developer Command Prompt<a class="headerlink" href="#building-using-the-visual-studio-developer-command-prompt" title="Link to this heading"></a></h2>
+<section id="building-the-windows-port">
+<h2>Building the Windows Port<a class="headerlink" href="#building-the-windows-port" title="Link to this heading"></a></h2>
+<section id="using-the-visual-studio-2022-developer-command-prompt">
+<h3>Using the Visual Studio 2022 Developer Command Prompt<a class="headerlink" href="#using-the-visual-studio-2022-developer-command-prompt" title="Link to this heading"></a></h3>
 <p>Open the <code class="docutils literal notranslate"><span class="pre">micropython.vcxproj</span></code> project file in the <code class="docutils literal notranslate"><span class="pre">ports/windows</span></code> directory, and then open the Developer Command Prompt for Visual Studio using Tools → Command Line → Developer Command Prompt.</p>
 <p>You can also run the <cite>VsDevCmd.bat</cite> script from a regular command window to set up the build environment.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; cmd.exe /k &quot;%ProgramFiles%\Microsoft Visual Studio\2022\Community\Common7\Tools\VsDevCmd.bat&quot;</span>
@@ -210,7 +221,7 @@ I used Microsoft Visual Studio Community 2022 (64-bit) and the Desktop developme
 </div>
 </section>
 <section id="clone-the-repository">
-<h2>Clone the Repository<a class="headerlink" href="#clone-the-repository" title="Link to this heading"></a></h2>
+<h3>Clone the Repository<a class="headerlink" href="#clone-the-repository" title="Link to this heading"></a></h3>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="linenos">1</span><span class="go">git clone https://github.com/russhughes/micropython_windows_s3lcd.git</span>
 <span class="linenos">2</span><span class="go">cd micropython_windows_s3lcd</span>
 <span class="linenos">3</span><span class="go">git submodule update --init lib/micropython-lib</span>
@@ -219,13 +230,13 @@ I used Microsoft Visual Studio Community 2022 (64-bit) and the Desktop developme
 </div>
 </section>
 <section id="compile-the-cross-compiler">
-<h2>Compile the cross compiler<a class="headerlink" href="#compile-the-cross-compiler" title="Link to this heading"></a></h2>
+<h3>Compile the cross compiler<a class="headerlink" href="#compile-the-cross-compiler" title="Link to this heading"></a></h3>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">msbuild mpy-cross\mpy-cross.vcxproj /p:Configuration=Release</span>
 </pre></div>
 </div>
 </section>
 <section id="compile-micropython">
-<h2>Compile MicroPython<a class="headerlink" href="#compile-micropython" title="Link to this heading"></a></h2>
+<h3>Compile MicroPython<a class="headerlink" href="#compile-micropython" title="Link to this heading"></a></h3>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="linenos">1</span><span class="go">cd ports\windows</span>
 <span class="linenos">2</span><span class="go">build.bat</span>
 </pre></div>
@@ -233,7 +244,7 @@ I used Microsoft Visual Studio Community 2022 (64-bit) and the Desktop developme
 <p>The executable <code class="docutils literal notranslate"><span class="pre">micropython.exe</span></code> will be in the <code class="docutils literal notranslate"><span class="pre">build-dev</span></code> directory.</p>
 </section>
 <section id="quick-test">
-<h2>Quick Test<a class="headerlink" href="#quick-test" title="Link to this heading"></a></h2>
+<h3>Quick Test<a class="headerlink" href="#quick-test" title="Link to this heading"></a></h3>
 <p>Set the MICROPYPATH environment variable so the MicroPython executable can find frozen and the configuration modules in the s3lcd_sdl2lib directory.</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">set MICROPYPATH=.frozen;s3lcd_sdl2\lib</span>
 </pre></div>
@@ -244,12 +255,40 @@ I used Microsoft Visual Studio Community 2022 (64-bit) and the Desktop developme
 </div>
 </section>
 </section>
+<section id="building-the-unix-port">
+<h2>Building the Unix Port<a class="headerlink" href="#building-the-unix-port" title="Link to this heading"></a></h2>
+<section id="clone-the-repositories">
+<h3>Clone the Repositories<a class="headerlink" href="#clone-the-repositories" title="Link to this heading"></a></h3>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>git@github.com:micropython/micropython.git
+<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/russhughes/s3lcd_sdl2.git
+</pre></div>
+</div>
+</section>
+<section id="id1">
+<h3>Compile the cross compiler<a class="headerlink" href="#id1" title="Link to this heading"></a></h3>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>micropython/mpy-cross
+</pre></div>
+</div>
+</section>
+<section id="build-the-executable">
+<h3>Build the executable<a class="headerlink" href="#build-the-executable" title="Link to this heading"></a></h3>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>micropython/ports/unix
+
+<span class="gp">$ </span>make<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span><span class="nv">USER_C_MODULES</span><span class="o">=</span><span class="nv">USER_C_MODULES</span><span class="o">=</span>/path/to/s3lcd_sdl2/<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span><span class="nv">FROZEN_MANIFEST</span><span class="o">=</span>/path/to/s3lcd_sdl2/manifest.py<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>clean<span class="w"> </span>submodules<span class="w"> </span>all
+</pre></div>
+</div>
+</section>
+</section>
+</section>
 
 
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="index.html" class="btn btn-neutral float-left" title="S3LCD_SDL2 MicroPython Windows Port" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="index.html" class="btn btn-neutral float-left" title="MicroPython S3LCD Display Emulator" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="s3lcd.html" class="btn btn-neutral float-right" title="S3LCD Class Methods" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
