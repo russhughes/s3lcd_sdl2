@@ -33,8 +33,8 @@ autodoc_mock_imports = [
 autodoc_member_order = "bysource"
 # -- Project information -----------------------------------------------------
 
-project = "s3lcd"
-copyright = "2024, Russ Hughes"
+project = "S3LCD_SDL2"
+copyright = "2026, Russ Hughes"
 author = "Russ Hughes"
 
 # The short X.Y version
@@ -63,6 +63,7 @@ extensions = [
     "sphinx.ext.viewcode",
     "sphinx.ext.githubpages",
     "sphinx_autodoc_typehints",
+    "sphinx_copybutton",
 ]
 
 # Add any paths that contain templates here, relative to this directory.
@@ -114,6 +115,7 @@ html_theme_options = {
     "includehidden": True,
     "titles_only": False,
 }
+
 # Theme options are theme-specific and customize the look and feel of a theme
 # further.  For a list of options available for each theme, see the
 # documentation.
@@ -186,7 +188,7 @@ texinfo_documents = [
         "s3lcd_sdl2 Documentation",
         author,
         "s3lcd_sdl2",
-        "SP_LCD MicroPython driver for Linux SDL2.",
+        "S3LCD_SDL2 MicroPython Windows Port Documentation",
         "Miscellaneous",
     ),
 ]

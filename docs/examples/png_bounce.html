@@ -6,9 +6,10 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>png_bounce.py &mdash; s3lcd 0.1.0 documentation</title>
+  <title>png_bounce.py &mdash; S3LCD_SDL2 0.1.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
@@ -16,6 +17,8 @@
       <script src="../_static/documentation_options.js?v=01f34227"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -32,7 +35,7 @@
           
           
           <a href="../index.html" class="icon icon-home">
-            s3lcd
+            S3LCD_SDL2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
@@ -43,9 +46,14 @@
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../index.html">S3LCD_SDL2 MicroPython driver</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../building.html">Building the firmware</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../building.html#clone-the-repositories">Clone the Repositories</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../index.html">S3LCD_SDL2 MicroPython Windows Port</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../building.html">Building the Executable</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../building.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../building.html#building-using-the-visual-studio-developer-command-prompt">Building using the Visual Studio Developer Command Prompt</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../building.html#clone-the-repository">Clone the Repository</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../building.html#compile-the-cross-compiler">Compile the cross compiler</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../building.html#compile-micropython">Compile MicroPython</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../building.html#quick-test">Quick Test</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../s3lcd.html">S3LCD Class Methods</a><ul>
@@ -92,11 +100,8 @@
 </li>
 <li class="toctree-l1 current"><a class="reference internal" href="../examples.html">Example Programs</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="../examples.html#configuration-modules">Configuration modules</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../configs/window_320x240_config.html">window_320x240</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../configs/window_320x240_config.html#tft-configs-window-320x240-tft-config-py">tft_configs/window_320x240/tft_config.py</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../configs/window_320x240_config.html#tft-configs-window-320x240-tft-buttons-py">tft_configs/window_320x240/tft_buttons.py</a></li>
-</ul>
-</li>
+<li class="toctree-l3"><a class="reference internal" href="../examples.html#lib-tft-config-py">lib/tft_config.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../examples.html#lib-tft-buttons-py">lib/tft_buttons.py</a></li>
 </ul>
 </li>
 <li class="toctree-l2 current"><a class="reference internal" href="../examples.html#examples">Examples</a><ul class="current">
@@ -160,7 +165,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #2980B9" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../index.html">s3lcd</a>
+          <a href="../index.html">S3LCD_SDL2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -198,59 +203,63 @@
 <span class="linenos">12</span><span class="kn">import</span><span class="w"> </span><span class="nn">tft_config</span>
 <span class="linenos">13</span><span class="kn">import</span><span class="w"> </span><span class="nn">s3lcd</span>
 <span class="linenos">14</span>
-<span class="linenos">15</span><span class="n">gc</span><span class="o">.</span><span class="n">enable</span><span class="p">()</span>
-<span class="linenos">16</span><span class="n">gc</span><span class="o">.</span><span class="n">collect</span><span class="p">()</span>
-<span class="linenos">17</span>
-<span class="linenos">18</span><span class="n">LOGO_WIDTH</span> <span class="o">=</span> <span class="mi">30</span>
-<span class="linenos">19</span><span class="n">LOGO_HEIGHT</span> <span class="o">=</span> <span class="mi">30</span>
-<span class="linenos">20</span>
+<span class="linenos">15</span><span class="c1"># Change directory to the one containing this file so we can import</span>
+<span class="linenos">16</span><span class="c1"># modules and read files living next to this one.</span>
+<span class="linenos">17</span><span class="n">tft_config</span><span class="o">.</span><span class="n">cd_to_path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span>
+<span class="linenos">18</span>
+<span class="linenos">19</span><span class="n">gc</span><span class="o">.</span><span class="n">enable</span><span class="p">()</span>
+<span class="linenos">20</span><span class="n">gc</span><span class="o">.</span><span class="n">collect</span><span class="p">()</span>
 <span class="linenos">21</span>
-<span class="linenos">22</span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
-<span class="linenos">23</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="linenos">24</span><span class="sd">    Bounce a png around the display.</span>
-<span class="linenos">25</span><span class="sd">    &quot;&quot;&quot;</span>
-<span class="linenos">26</span>
-<span class="linenos">27</span>    <span class="k">try</span><span class="p">:</span>
-<span class="linenos">28</span>        <span class="n">tft</span> <span class="o">=</span> <span class="n">tft_config</span><span class="o">.</span><span class="n">config</span><span class="p">(</span><span class="n">tft_config</span><span class="o">.</span><span class="n">WIDE</span><span class="p">)</span>
-<span class="linenos">29</span>
-<span class="linenos">30</span>        <span class="c1"># enable display and clear screen</span>
-<span class="linenos">31</span>        <span class="n">tft</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>
-<span class="linenos">32</span>        <span class="n">width</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">width</span><span class="p">()</span>
-<span class="linenos">33</span>        <span class="n">height</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">height</span><span class="p">()</span>
-<span class="linenos">34</span>        <span class="n">col</span> <span class="o">=</span> <span class="n">width</span> <span class="o">//</span> <span class="mi">2</span> <span class="o">-</span> <span class="n">LOGO_WIDTH</span> <span class="o">//</span> <span class="mi">2</span>
-<span class="linenos">35</span>        <span class="n">row</span> <span class="o">=</span> <span class="n">height</span> <span class="o">//</span> <span class="mi">2</span> <span class="o">-</span> <span class="n">LOGO_HEIGHT</span> <span class="o">//</span> <span class="mi">2</span>
-<span class="linenos">36</span>        <span class="n">xd</span> <span class="o">=</span> <span class="mi">3</span>
-<span class="linenos">37</span>        <span class="n">yd</span> <span class="o">=</span> <span class="mi">2</span>
-<span class="linenos">38</span>
-<span class="linenos">39</span>        <span class="n">ticks</span> <span class="o">=</span> <span class="mi">1000</span> <span class="o">//</span> <span class="mi">45</span>
-<span class="linenos">40</span>
-<span class="linenos">41</span>        <span class="c1"># read jpg file into buffer without decoding</span>
-<span class="linenos">42</span>        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">&quot;alien.png&quot;</span><span class="p">,</span> <span class="s2">&quot;rb&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
-<span class="linenos">43</span>            <span class="n">alien</span> <span class="o">=</span> <span class="n">file</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+<span class="linenos">22</span><span class="n">LOGO_WIDTH</span> <span class="o">=</span> <span class="mi">30</span>
+<span class="linenos">23</span><span class="n">LOGO_HEIGHT</span> <span class="o">=</span> <span class="mi">30</span>
+<span class="linenos">24</span>
+<span class="linenos">25</span>
+<span class="linenos">26</span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+<span class="linenos">27</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos">28</span><span class="sd">    Bounce a png around the display.</span>
+<span class="linenos">29</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos">30</span>
+<span class="linenos">31</span>    <span class="k">try</span><span class="p">:</span>
+<span class="linenos">32</span>        <span class="n">tft</span> <span class="o">=</span> <span class="n">tft_config</span><span class="o">.</span><span class="n">config</span><span class="p">(</span><span class="n">tft_config</span><span class="o">.</span><span class="n">WIDE</span><span class="p">)</span>
+<span class="linenos">33</span>
+<span class="linenos">34</span>        <span class="c1"># enable display and clear screen</span>
+<span class="linenos">35</span>        <span class="n">tft</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>
+<span class="linenos">36</span>        <span class="n">width</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">width</span><span class="p">()</span>
+<span class="linenos">37</span>        <span class="n">height</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">height</span><span class="p">()</span>
+<span class="linenos">38</span>        <span class="n">col</span> <span class="o">=</span> <span class="n">width</span> <span class="o">//</span> <span class="mi">2</span> <span class="o">-</span> <span class="n">LOGO_WIDTH</span> <span class="o">//</span> <span class="mi">2</span>
+<span class="linenos">39</span>        <span class="n">row</span> <span class="o">=</span> <span class="n">height</span> <span class="o">//</span> <span class="mi">2</span> <span class="o">-</span> <span class="n">LOGO_HEIGHT</span> <span class="o">//</span> <span class="mi">2</span>
+<span class="linenos">40</span>        <span class="n">xd</span> <span class="o">=</span> <span class="mi">3</span>
+<span class="linenos">41</span>        <span class="n">yd</span> <span class="o">=</span> <span class="mi">2</span>
+<span class="linenos">42</span>
+<span class="linenos">43</span>        <span class="n">ticks</span> <span class="o">=</span> <span class="mi">1000</span> <span class="o">//</span> <span class="mi">45</span>
 <span class="linenos">44</span>
-<span class="linenos">45</span>        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-<span class="linenos">46</span>            <span class="n">last</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">ticks_ms</span><span class="p">()</span>
-<span class="linenos">47</span>            <span class="n">tft</span><span class="o">.</span><span class="n">png</span><span class="p">(</span><span class="n">alien</span><span class="p">,</span> <span class="n">col</span><span class="p">,</span> <span class="n">row</span><span class="p">)</span>
-<span class="linenos">48</span>            <span class="n">tft</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-<span class="linenos">49</span>            <span class="n">tft</span><span class="o">.</span><span class="n">clear</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-<span class="linenos">50</span>
-<span class="linenos">51</span>            <span class="c1"># Update the position to bounce the bitmap around the screen</span>
-<span class="linenos">52</span>            <span class="n">col</span> <span class="o">+=</span> <span class="n">xd</span>
-<span class="linenos">53</span>            <span class="k">if</span> <span class="n">col</span> <span class="o">&lt;=</span> <span class="o">-</span><span class="n">LOGO_WIDTH</span> <span class="o">-</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">col</span> <span class="o">&gt;</span> <span class="n">width</span><span class="p">:</span>
-<span class="linenos">54</span>                <span class="n">xd</span> <span class="o">=</span> <span class="o">-</span><span class="n">xd</span>
-<span class="linenos">55</span>
-<span class="linenos">56</span>            <span class="n">row</span> <span class="o">+=</span> <span class="n">yd</span>
-<span class="linenos">57</span>            <span class="k">if</span> <span class="n">row</span> <span class="o">&lt;=</span> <span class="o">-</span><span class="n">LOGO_HEIGHT</span> <span class="o">-</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">row</span> <span class="o">&gt;</span> <span class="n">height</span><span class="p">:</span>
-<span class="linenos">58</span>                <span class="n">yd</span> <span class="o">=</span> <span class="o">-</span><span class="n">yd</span>
+<span class="linenos">45</span>        <span class="c1"># read jpg file into buffer without decoding</span>
+<span class="linenos">46</span>        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">&quot;alien.png&quot;</span><span class="p">,</span> <span class="s2">&quot;rb&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
+<span class="linenos">47</span>            <span class="n">alien</span> <span class="o">=</span> <span class="n">file</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+<span class="linenos">48</span>
+<span class="linenos">49</span>        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+<span class="linenos">50</span>            <span class="n">last</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">ticks_ms</span><span class="p">()</span>
+<span class="linenos">51</span>            <span class="n">tft</span><span class="o">.</span><span class="n">png</span><span class="p">(</span><span class="n">alien</span><span class="p">,</span> <span class="n">col</span><span class="p">,</span> <span class="n">row</span><span class="p">)</span>
+<span class="linenos">52</span>            <span class="n">tft</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="linenos">53</span>            <span class="n">tft</span><span class="o">.</span><span class="n">clear</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="linenos">54</span>
+<span class="linenos">55</span>            <span class="c1"># Update the position to bounce the bitmap around the screen</span>
+<span class="linenos">56</span>            <span class="n">col</span> <span class="o">+=</span> <span class="n">xd</span>
+<span class="linenos">57</span>            <span class="k">if</span> <span class="n">col</span> <span class="o">&lt;=</span> <span class="o">-</span><span class="n">LOGO_WIDTH</span> <span class="o">-</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">col</span> <span class="o">&gt;</span> <span class="n">width</span><span class="p">:</span>
+<span class="linenos">58</span>                <span class="n">xd</span> <span class="o">=</span> <span class="o">-</span><span class="n">xd</span>
 <span class="linenos">59</span>
-<span class="linenos">60</span>            <span class="k">if</span> <span class="n">time</span><span class="o">.</span><span class="n">ticks_ms</span><span class="p">()</span> <span class="o">-</span> <span class="n">last</span> <span class="o">&lt;</span> <span class="n">ticks</span><span class="p">:</span>
-<span class="linenos">61</span>                <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="n">ticks</span> <span class="o">-</span> <span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">ticks_ms</span><span class="p">()</span> <span class="o">-</span> <span class="n">last</span><span class="p">))</span>
-<span class="linenos">62</span>
-<span class="linenos">63</span>    <span class="k">finally</span><span class="p">:</span>
-<span class="linenos">64</span>        <span class="n">tft</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>
-<span class="linenos">65</span>
+<span class="linenos">60</span>            <span class="n">row</span> <span class="o">+=</span> <span class="n">yd</span>
+<span class="linenos">61</span>            <span class="k">if</span> <span class="n">row</span> <span class="o">&lt;=</span> <span class="o">-</span><span class="n">LOGO_HEIGHT</span> <span class="o">-</span> <span class="mi">1</span> <span class="ow">or</span> <span class="n">row</span> <span class="o">&gt;</span> <span class="n">height</span><span class="p">:</span>
+<span class="linenos">62</span>                <span class="n">yd</span> <span class="o">=</span> <span class="o">-</span><span class="n">yd</span>
+<span class="linenos">63</span>
+<span class="linenos">64</span>            <span class="k">if</span> <span class="n">time</span><span class="o">.</span><span class="n">ticks_ms</span><span class="p">()</span> <span class="o">-</span> <span class="n">last</span> <span class="o">&lt;</span> <span class="n">ticks</span><span class="p">:</span>
+<span class="linenos">65</span>                <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="n">ticks</span> <span class="o">-</span> <span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">ticks_ms</span><span class="p">()</span> <span class="o">-</span> <span class="n">last</span><span class="p">))</span>
 <span class="linenos">66</span>
-<span class="linenos">67</span><span class="n">main</span><span class="p">()</span>
+<span class="linenos">67</span>    <span class="k">finally</span><span class="p">:</span>
+<span class="linenos">68</span>        <span class="n">tft</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>
+<span class="linenos">69</span>
+<span class="linenos">70</span>
+<span class="linenos">71</span><span class="n">main</span><span class="p">()</span>
 </pre></div>
 </div>
 </section>

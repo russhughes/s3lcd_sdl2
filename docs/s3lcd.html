@@ -6,9 +6,10 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>S3LCD Class Methods &mdash; s3lcd 0.1.0 documentation</title>
+  <title>S3LCD Class Methods &mdash; S3LCD_SDL2 0.1.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
@@ -16,11 +17,13 @@
       <script src="_static/documentation_options.js?v=01f34227"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=f281be69"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="Example Programs" href="examples.html" />
-    <link rel="prev" title="Building the firmware" href="building.html" /> 
+    <link rel="prev" title="Building the Executable" href="building.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -32,7 +35,7 @@
           
           
           <a href="index.html" class="icon icon-home">
-            s3lcd
+            S3LCD_SDL2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
@@ -43,9 +46,14 @@
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="index.html">S3LCD_SDL2 MicroPython driver</a></li>
-<li class="toctree-l1"><a class="reference internal" href="building.html">Building the firmware</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="building.html#clone-the-repositories">Clone the Repositories</a></li>
+<li class="toctree-l1"><a class="reference internal" href="index.html">S3LCD_SDL2 MicroPython Windows Port</a></li>
+<li class="toctree-l1"><a class="reference internal" href="building.html">Building the Executable</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="building.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l2"><a class="reference internal" href="building.html#building-using-the-visual-studio-developer-command-prompt">Building using the Visual Studio Developer Command Prompt</a></li>
+<li class="toctree-l2"><a class="reference internal" href="building.html#clone-the-repository">Clone the Repository</a></li>
+<li class="toctree-l2"><a class="reference internal" href="building.html#compile-the-cross-compiler">Compile the cross compiler</a></li>
+<li class="toctree-l2"><a class="reference internal" href="building.html#compile-micropython">Compile MicroPython</a></li>
+<li class="toctree-l2"><a class="reference internal" href="building.html#quick-test">Quick Test</a></li>
 </ul>
 </li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">S3LCD Class Methods</a><ul>
@@ -92,11 +100,8 @@
 </li>
 <li class="toctree-l1"><a class="reference internal" href="examples.html">Example Programs</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="examples.html#configuration-modules">Configuration modules</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="configs/window_320x240_config.html">window_320x240</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="configs/window_320x240_config.html#tft-configs-window-320x240-tft-config-py">tft_configs/window_320x240/tft_config.py</a></li>
-<li class="toctree-l4"><a class="reference internal" href="configs/window_320x240_config.html#tft-configs-window-320x240-tft-buttons-py">tft_configs/window_320x240/tft_buttons.py</a></li>
-</ul>
-</li>
+<li class="toctree-l3"><a class="reference internal" href="examples.html#lib-tft-config-py">lib/tft_config.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples.html#lib-tft-buttons-py">lib/tft_buttons.py</a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="examples.html#examples">Examples</a><ul>
@@ -160,7 +165,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #2980B9" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="index.html">s3lcd</a>
+          <a href="index.html">S3LCD_SDL2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -1254,7 +1259,7 @@ the line in the frame buffer that will be the first line shown after the TFA.</p
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="building.html" class="btn btn-neutral float-left" title="Building the firmware" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="building.html" class="btn btn-neutral float-left" title="Building the Executable" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="examples.html" class="btn btn-neutral float-right" title="Example Programs" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 

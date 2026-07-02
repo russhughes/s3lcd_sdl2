@@ -1,31 +1,75 @@
-Building the firmware
-=====================
+Building the Executable
+=======================
 
 See the MicroPython `Getting Started <https://docs.micropython.org/en/latest/develop/gettingstarted.html>`_
 for more detailed information on building the MicroPython firmware.
 
+Prerequisites
+-------------
 
-Clone the Repositories
-----------------------
+- git
+- Python3
+- Visual Studio and the C++ toolset.
+  I used Microsoft Visual Studio Community 2022 (64-bit) and the Desktop development with C++ workload.
+- SDL2 development libraries installed in ``C:\\SDL2``
+
+
+Building using the Visual Studio Developer Command Prompt
+---------------------------------------------------------
+
+Open the ``micropython.vcxproj`` project file in the ``ports/windows`` directory, and then open the Developer Command Prompt for Visual Studio using Tools → Command Line → Developer Command Prompt.
+
+You can also run the `VsDevCmd.bat` script from a regular command window to set up the build environment.
 
 .. code-block:: console
 
-   $ git clone git@github.com:micropython/micropython.git
-   $ git clone https://github.com/russhughes/s3lcd_sdl2.git
+   > cmd.exe /k "%ProgramFiles%\Microsoft Visual Studio\2022\Community\Common7\Tools\VsDevCmd.bat"
 
-Compile the cross compiler if you haven't already
+.. note::
+
+   The following command must be run in the Visual Studio Developer Command Prompt
+
+Clone the Repository
+--------------------
+
+.. code-block:: console
+   :linenos:
+
+   git clone https://github.com/russhughes/micropython_windows_s3lcd.git
+   cd micropython_windows_s3lcd
+   git submodule update --init lib/micropython-lib
+   git submodule update --init ports\windows\s3lcd_sdl2
+
+Compile the cross compiler
+--------------------------
 
 .. code-block:: console
 
-   $ make -C micropython/mpy-cross
+   msbuild mpy-cross\mpy-cross.vcxproj /p:Configuration=Release
 
-Change to the ESP32 port directory, and build the firmware
+Compile MicroPython
+-------------------
+
+.. code-block:: console
+   :linenos:
+
+   cd ports\windows
+   build.bat
+
+The executable ``micropython.exe`` will be in the ``build-dev`` directory.
+
+Quick Test
+----------
+
+Set the MICROPYPATH environment variable so the MicroPython executable can find frozen and the configuration modules in the s3lcd_sdl2\lib directory.
 
 .. code-block:: console
 
-   $ cd micropython/ports/unix
+   set MICROPYPATH=.frozen;s3lcd_sdl2\lib
 
-   $ make \
-       USER_C_MODULES=USER_C_MODULES=/path/to/s3lcd_sdl2/ \
-       FROZEN_MANIFEST=/path/to/s3lcd_sdl2/manifest.py \
-       clean submodules all
+Run one of the sample programs
+
+.. code-block:: console
+
+   build-dev\micropython.exe f:\micropython\ports\windows\s3lcd_sdl2\examples\hello.py
+

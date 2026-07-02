@@ -6,9 +6,10 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>watch.py &mdash; s3lcd 0.1.0 documentation</title>
+  <title>watch.py &mdash; S3LCD_SDL2 0.1.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
 
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
@@ -16,6 +17,8 @@
       <script src="../_static/documentation_options.js?v=01f34227"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -32,7 +35,7 @@
           
           
           <a href="../index.html" class="icon icon-home">
-            s3lcd
+            S3LCD_SDL2
           </a>
 <div role="search">
   <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
@@ -43,9 +46,14 @@
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
               <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../index.html">S3LCD_SDL2 MicroPython driver</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../building.html">Building the firmware</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../building.html#clone-the-repositories">Clone the Repositories</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../index.html">S3LCD_SDL2 MicroPython Windows Port</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../building.html">Building the Executable</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../building.html#prerequisites">Prerequisites</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../building.html#building-using-the-visual-studio-developer-command-prompt">Building using the Visual Studio Developer Command Prompt</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../building.html#clone-the-repository">Clone the Repository</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../building.html#compile-the-cross-compiler">Compile the cross compiler</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../building.html#compile-micropython">Compile MicroPython</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../building.html#quick-test">Quick Test</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../s3lcd.html">S3LCD Class Methods</a><ul>
@@ -92,11 +100,8 @@
 </li>
 <li class="toctree-l1 current"><a class="reference internal" href="../examples.html">Example Programs</a><ul class="current">
 <li class="toctree-l2"><a class="reference internal" href="../examples.html#configuration-modules">Configuration modules</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../configs/window_320x240_config.html">window_320x240</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../configs/window_320x240_config.html#tft-configs-window-320x240-tft-config-py">tft_configs/window_320x240/tft_config.py</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../configs/window_320x240_config.html#tft-configs-window-320x240-tft-buttons-py">tft_configs/window_320x240/tft_buttons.py</a></li>
-</ul>
-</li>
+<li class="toctree-l3"><a class="reference internal" href="../examples.html#lib-tft-config-py">lib/tft_config.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../examples.html#lib-tft-buttons-py">lib/tft_buttons.py</a></li>
 </ul>
 </li>
 <li class="toctree-l2 current"><a class="reference internal" href="../examples.html#examples">Examples</a><ul class="current">
@@ -160,7 +165,7 @@
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu"  style="background: #2980B9" >
           <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="../index.html">s3lcd</a>
+          <a href="../index.html">S3LCD_SDL2</a>
       </nav>
 
       <div class="wy-nav-content">
@@ -204,118 +209,121 @@ script for creating a face image for a given sized display.</p>
 <span class="linenos"> 15</span><span class="kn">import</span><span class="w"> </span><span class="nn">s3lcd</span>
 <span class="linenos"> 16</span><span class="kn">import</span><span class="w"> </span><span class="nn">tft_config</span>
 <span class="linenos"> 17</span>
-<span class="linenos"> 18</span>
-<span class="linenos"> 19</span><span class="n">tft</span> <span class="o">=</span> <span class="n">tft_config</span><span class="o">.</span><span class="n">config</span><span class="p">(</span><span class="n">tft_config</span><span class="o">.</span><span class="n">WIDE</span><span class="p">)</span>
-<span class="linenos"> 20</span>
+<span class="linenos"> 18</span><span class="c1"># Change directory to the one containing this file so we can import</span>
+<span class="linenos"> 19</span><span class="c1"># modules and read files living next to this one.</span>
+<span class="linenos"> 20</span><span class="n">tft_config</span><span class="o">.</span><span class="n">cd_to_path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span>
 <span class="linenos"> 21</span>
-<span class="linenos"> 22</span><span class="k">def</span><span class="w"> </span><span class="nf">hand_polygon</span><span class="p">(</span><span class="n">length</span><span class="p">,</span> <span class="n">radius</span><span class="p">):</span>
-<span class="linenos"> 23</span>    <span class="k">return</span> <span class="p">[</span>
-<span class="linenos"> 24</span>        <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
-<span class="linenos"> 25</span>        <span class="p">(</span><span class="o">-</span><span class="n">radius</span><span class="p">,</span> <span class="n">radius</span><span class="p">),</span>
-<span class="linenos"> 26</span>        <span class="p">(</span><span class="o">-</span><span class="n">radius</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">length</span> <span class="o">*</span> <span class="mf">0.3</span><span class="p">)),</span>
-<span class="linenos"> 27</span>        <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">length</span><span class="p">),</span>
-<span class="linenos"> 28</span>        <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">length</span><span class="p">),</span>
-<span class="linenos"> 29</span>        <span class="p">(</span><span class="n">radius</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">length</span> <span class="o">*</span> <span class="mf">0.3</span><span class="p">)),</span>
-<span class="linenos"> 30</span>        <span class="p">(</span><span class="n">radius</span><span class="p">,</span> <span class="n">radius</span><span class="p">),</span>
-<span class="linenos"> 31</span>        <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
-<span class="linenos"> 32</span>    <span class="p">]</span>
-<span class="linenos"> 33</span>
-<span class="linenos"> 34</span>
-<span class="linenos"> 35</span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
-<span class="linenos"> 36</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="linenos"> 37</span><span class="sd">    Draw analog watch face and update time</span>
-<span class="linenos"> 38</span><span class="sd">    &quot;&quot;&quot;</span>
-<span class="linenos"> 39</span>
-<span class="linenos"> 40</span>    <span class="k">try</span><span class="p">:</span>
-<span class="linenos"> 41</span>        <span class="c1"># enable display</span>
-<span class="linenos"> 42</span>        <span class="n">tft</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>
-<span class="linenos"> 43</span>        <span class="n">width</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">width</span><span class="p">()</span>
-<span class="linenos"> 44</span>        <span class="n">height</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">height</span><span class="p">()</span>
-<span class="linenos"> 45</span>        <span class="n">radius</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">)</span>  <span class="c1"># face is the smaller of the two</span>
-<span class="linenos"> 46</span>        <span class="n">ofs_x</span> <span class="o">=</span> <span class="p">(</span><span class="n">width</span> <span class="o">-</span> <span class="n">radius</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>  <span class="c1"># offset from the left to center the face</span>
-<span class="linenos"> 47</span>        <span class="n">ofs_y</span> <span class="o">=</span> <span class="p">(</span><span class="n">height</span> <span class="o">-</span> <span class="n">radius</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>  <span class="c1"># offset from the top to center the face</span>
-<span class="linenos"> 48</span>        <span class="n">center_x</span> <span class="o">=</span> <span class="n">radius</span> <span class="o">//</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">ofs_x</span> <span class="o">-</span> <span class="mi">1</span>  <span class="c1"># center of the face horizontally</span>
-<span class="linenos"> 49</span>        <span class="n">center_y</span> <span class="o">=</span> <span class="n">radius</span> <span class="o">//</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">ofs_y</span> <span class="o">-</span> <span class="mi">1</span>  <span class="c1"># center of the face vertically</span>
-<span class="linenos"> 50</span>
-<span class="linenos"> 51</span>        <span class="c1"># load and decode the watch face background</span>
-<span class="linenos"> 52</span>        <span class="n">face_file</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;face_</span><span class="si">{</span><span class="n">width</span><span class="si">}</span><span class="s2">x</span><span class="si">{</span><span class="n">height</span><span class="si">}</span><span class="s2">.jpg&quot;</span>
-<span class="linenos"> 53</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Loading </span><span class="si">{</span><span class="n">face_file</span><span class="si">}</span><span class="s2">...&quot;</span><span class="p">)</span>
-<span class="linenos"> 54</span>        <span class="n">face</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">jpg_decode</span><span class="p">(</span><span class="n">face_file</span><span class="p">)</span>
-<span class="linenos"> 55</span>
-<span class="linenos"> 56</span>        <span class="c1"># create the polygons for the hour, minute and second hands</span>
-<span class="linenos"> 57</span>        <span class="c1"># polygons must be closed convex polygons or bad things(tm) happen.</span>
+<span class="linenos"> 22</span><span class="n">tft</span> <span class="o">=</span> <span class="n">tft_config</span><span class="o">.</span><span class="n">config</span><span class="p">(</span><span class="n">tft_config</span><span class="o">.</span><span class="n">WIDE</span><span class="p">)</span>
+<span class="linenos"> 23</span>
+<span class="linenos"> 24</span>
+<span class="linenos"> 25</span><span class="k">def</span><span class="w"> </span><span class="nf">hand_polygon</span><span class="p">(</span><span class="n">length</span><span class="p">,</span> <span class="n">radius</span><span class="p">):</span>
+<span class="linenos"> 26</span>    <span class="k">return</span> <span class="p">[</span>
+<span class="linenos"> 27</span>        <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+<span class="linenos"> 28</span>        <span class="p">(</span><span class="o">-</span><span class="n">radius</span><span class="p">,</span> <span class="n">radius</span><span class="p">),</span>
+<span class="linenos"> 29</span>        <span class="p">(</span><span class="o">-</span><span class="n">radius</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">length</span> <span class="o">*</span> <span class="mf">0.3</span><span class="p">)),</span>
+<span class="linenos"> 30</span>        <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">length</span><span class="p">),</span>
+<span class="linenos"> 31</span>        <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">length</span><span class="p">),</span>
+<span class="linenos"> 32</span>        <span class="p">(</span><span class="n">radius</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">length</span> <span class="o">*</span> <span class="mf">0.3</span><span class="p">)),</span>
+<span class="linenos"> 33</span>        <span class="p">(</span><span class="n">radius</span><span class="p">,</span> <span class="n">radius</span><span class="p">),</span>
+<span class="linenos"> 34</span>        <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span>
+<span class="linenos"> 35</span>    <span class="p">]</span>
+<span class="linenos"> 36</span>
+<span class="linenos"> 37</span>
+<span class="linenos"> 38</span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+<span class="linenos"> 39</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 40</span><span class="sd">    Draw analog watch face and update time</span>
+<span class="linenos"> 41</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 42</span>
+<span class="linenos"> 43</span>    <span class="k">try</span><span class="p">:</span>
+<span class="linenos"> 44</span>        <span class="c1"># enable display</span>
+<span class="linenos"> 45</span>        <span class="n">tft</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>
+<span class="linenos"> 46</span>        <span class="n">width</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">width</span><span class="p">()</span>
+<span class="linenos"> 47</span>        <span class="n">height</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">height</span><span class="p">()</span>
+<span class="linenos"> 48</span>        <span class="n">radius</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">)</span>  <span class="c1"># face is the smaller of the two</span>
+<span class="linenos"> 49</span>        <span class="n">ofs_x</span> <span class="o">=</span> <span class="p">(</span><span class="n">width</span> <span class="o">-</span> <span class="n">radius</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>  <span class="c1"># offset from the left to center the face</span>
+<span class="linenos"> 50</span>        <span class="n">ofs_y</span> <span class="o">=</span> <span class="p">(</span><span class="n">height</span> <span class="o">-</span> <span class="n">radius</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>  <span class="c1"># offset from the top to center the face</span>
+<span class="linenos"> 51</span>        <span class="n">center_x</span> <span class="o">=</span> <span class="n">radius</span> <span class="o">//</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">ofs_x</span> <span class="o">-</span> <span class="mi">1</span>  <span class="c1"># center of the face horizontally</span>
+<span class="linenos"> 52</span>        <span class="n">center_y</span> <span class="o">=</span> <span class="n">radius</span> <span class="o">//</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">ofs_y</span> <span class="o">-</span> <span class="mi">1</span>  <span class="c1"># center of the face vertically</span>
+<span class="linenos"> 53</span>
+<span class="linenos"> 54</span>        <span class="c1"># load and decode the watch face background</span>
+<span class="linenos"> 55</span>        <span class="n">face_file</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;face_</span><span class="si">{</span><span class="n">width</span><span class="si">}</span><span class="s2">x</span><span class="si">{</span><span class="n">height</span><span class="si">}</span><span class="s2">.jpg&quot;</span>
+<span class="linenos"> 56</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Loading </span><span class="si">{</span><span class="n">face_file</span><span class="si">}</span><span class="s2">...&quot;</span><span class="p">)</span>
+<span class="linenos"> 57</span>        <span class="n">face</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">jpg_decode</span><span class="p">(</span><span class="n">face_file</span><span class="p">)</span>
 <span class="linenos"> 58</span>
-<span class="linenos"> 59</span>        <span class="n">second_len</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">radius</span> <span class="o">*</span> <span class="mf">0.65</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
-<span class="linenos"> 60</span>        <span class="n">second_poly</span> <span class="o">=</span> <span class="n">hand_polygon</span><span class="p">(</span><span class="n">second_len</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="linenos"> 59</span>        <span class="c1"># create the polygons for the hour, minute and second hands</span>
+<span class="linenos"> 60</span>        <span class="c1"># polygons must be closed convex polygons or bad things(tm) happen.</span>
 <span class="linenos"> 61</span>
-<span class="linenos"> 62</span>        <span class="n">minute_len</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">radius</span> <span class="o">*</span> <span class="mf">0.6</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
-<span class="linenos"> 63</span>        <span class="n">minute_poly</span> <span class="o">=</span> <span class="n">hand_polygon</span><span class="p">(</span><span class="n">minute_len</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="linenos"> 62</span>        <span class="n">second_len</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">radius</span> <span class="o">*</span> <span class="mf">0.65</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
+<span class="linenos"> 63</span>        <span class="n">second_poly</span> <span class="o">=</span> <span class="n">hand_polygon</span><span class="p">(</span><span class="n">second_len</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 <span class="linenos"> 64</span>
-<span class="linenos"> 65</span>        <span class="n">hour_len</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">radius</span> <span class="o">*</span> <span class="mf">0.5</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
-<span class="linenos"> 66</span>        <span class="n">hour_poly</span> <span class="o">=</span> <span class="n">hand_polygon</span><span class="p">(</span><span class="n">hour_len</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="linenos"> 65</span>        <span class="n">minute_len</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">radius</span> <span class="o">*</span> <span class="mf">0.6</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
+<span class="linenos"> 66</span>        <span class="n">minute_poly</span> <span class="o">=</span> <span class="n">hand_polygon</span><span class="p">(</span><span class="n">minute_len</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 <span class="linenos"> 67</span>
-<span class="linenos"> 68</span>        <span class="c1"># constants for calculating hand angles.</span>
-<span class="linenos"> 69</span>        <span class="n">pi_div_6</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">6</span>
-<span class="linenos"> 70</span>        <span class="n">pi_div_30</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">30</span>
-<span class="linenos"> 71</span>        <span class="n">pi_div_360</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">360</span>
-<span class="linenos"> 72</span>        <span class="n">pi_div_1800</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">1800</span>
-<span class="linenos"> 73</span>        <span class="n">pi_div_2160</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2160</span>
-<span class="linenos"> 74</span>
-<span class="linenos"> 75</span>        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-<span class="linenos"> 76</span>            <span class="c1"># draw the watch face</span>
-<span class="linenos"> 77</span>            <span class="n">tft</span><span class="o">.</span><span class="n">bitmap</span><span class="p">(</span><span class="n">face</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
-<span class="linenos"> 78</span>
-<span class="linenos"> 79</span>            <span class="c1"># save the current time in seconds so we can determine when</span>
-<span class="linenos"> 80</span>            <span class="c1"># when to update the display.</span>
-<span class="linenos"> 81</span>            <span class="n">last</span> <span class="o">=</span> <span class="n">utime</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
-<span class="linenos"> 82</span>
-<span class="linenos"> 83</span>            <span class="c1"># get the current hour, minute and second</span>
-<span class="linenos"> 84</span>            <span class="n">hour</span><span class="p">,</span> <span class="n">minute</span><span class="p">,</span> <span class="n">second</span> <span class="o">=</span> <span class="n">utime</span><span class="o">.</span><span class="n">localtime</span><span class="p">()[</span><span class="mi">3</span><span class="p">:</span><span class="mi">6</span><span class="p">]</span>
+<span class="linenos"> 68</span>        <span class="n">hour_len</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">radius</span> <span class="o">*</span> <span class="mf">0.5</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
+<span class="linenos"> 69</span>        <span class="n">hour_poly</span> <span class="o">=</span> <span class="n">hand_polygon</span><span class="p">(</span><span class="n">hour_len</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="linenos"> 70</span>
+<span class="linenos"> 71</span>        <span class="c1"># constants for calculating hand angles.</span>
+<span class="linenos"> 72</span>        <span class="n">pi_div_6</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">6</span>
+<span class="linenos"> 73</span>        <span class="n">pi_div_30</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">30</span>
+<span class="linenos"> 74</span>        <span class="n">pi_div_360</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">360</span>
+<span class="linenos"> 75</span>        <span class="n">pi_div_1800</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">1800</span>
+<span class="linenos"> 76</span>        <span class="n">pi_div_2160</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2160</span>
+<span class="linenos"> 77</span>
+<span class="linenos"> 78</span>        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+<span class="linenos"> 79</span>            <span class="c1"># draw the watch face</span>
+<span class="linenos"> 80</span>            <span class="n">tft</span><span class="o">.</span><span class="n">bitmap</span><span class="p">(</span><span class="n">face</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="linenos"> 81</span>
+<span class="linenos"> 82</span>            <span class="c1"># save the current time in seconds so we can determine when</span>
+<span class="linenos"> 83</span>            <span class="c1"># when to update the display.</span>
+<span class="linenos"> 84</span>            <span class="n">last</span> <span class="o">=</span> <span class="n">utime</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
 <span class="linenos"> 85</span>
-<span class="linenos"> 86</span>            <span class="c1"># constrain hours to 12 hour time</span>
-<span class="linenos"> 87</span>            <span class="n">hour</span> <span class="o">%=</span> <span class="mi">12</span>
+<span class="linenos"> 86</span>            <span class="c1"># get the current hour, minute and second</span>
+<span class="linenos"> 87</span>            <span class="n">hour</span><span class="p">,</span> <span class="n">minute</span><span class="p">,</span> <span class="n">second</span> <span class="o">=</span> <span class="n">utime</span><span class="o">.</span><span class="n">localtime</span><span class="p">()[</span><span class="mi">3</span><span class="p">:</span><span class="mi">6</span><span class="p">]</span>
 <span class="linenos"> 88</span>
-<span class="linenos"> 89</span>            <span class="c1"># calculate the angle of the hour hand in radians</span>
-<span class="linenos"> 90</span>            <span class="n">hour_ang</span> <span class="o">=</span> <span class="p">(</span>
-<span class="linenos"> 91</span>                <span class="p">(</span><span class="n">hour</span> <span class="o">*</span> <span class="n">pi_div_6</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="n">minute</span> <span class="o">*</span> <span class="n">pi_div_360</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="n">second</span> <span class="o">*</span> <span class="n">pi_div_2160</span><span class="p">)</span>
-<span class="linenos"> 92</span>            <span class="p">)</span> <span class="o">+</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span>
-<span class="linenos"> 93</span>
-<span class="linenos"> 94</span>            <span class="c1"># calculate the angle of the minute hand in radians</span>
-<span class="linenos"> 95</span>            <span class="n">minute_ang</span> <span class="o">=</span> <span class="p">(</span><span class="n">minute</span> <span class="o">*</span> <span class="n">pi_div_30</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="n">second</span> <span class="o">*</span> <span class="n">pi_div_1800</span><span class="p">)</span> <span class="o">+</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span>
+<span class="linenos"> 89</span>            <span class="c1"># constrain hours to 12 hour time</span>
+<span class="linenos"> 90</span>            <span class="n">hour</span> <span class="o">%=</span> <span class="mi">12</span>
+<span class="linenos"> 91</span>
+<span class="linenos"> 92</span>            <span class="c1"># calculate the angle of the hour hand in radians</span>
+<span class="linenos"> 93</span>            <span class="n">hour_ang</span> <span class="o">=</span> <span class="p">(</span>
+<span class="linenos"> 94</span>                <span class="p">(</span><span class="n">hour</span> <span class="o">*</span> <span class="n">pi_div_6</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="n">minute</span> <span class="o">*</span> <span class="n">pi_div_360</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="n">second</span> <span class="o">*</span> <span class="n">pi_div_2160</span><span class="p">)</span>
+<span class="linenos"> 95</span>            <span class="p">)</span> <span class="o">+</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span>
 <span class="linenos"> 96</span>
-<span class="linenos"> 97</span>            <span class="c1"># calculate the angle of the second hand on radians</span>
-<span class="linenos"> 98</span>            <span class="n">second_ang</span> <span class="o">=</span> <span class="n">second</span> <span class="o">*</span> <span class="n">pi_div_30</span> <span class="o">-</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span>
+<span class="linenos"> 97</span>            <span class="c1"># calculate the angle of the minute hand in radians</span>
+<span class="linenos"> 98</span>            <span class="n">minute_ang</span> <span class="o">=</span> <span class="p">(</span><span class="n">minute</span> <span class="o">*</span> <span class="n">pi_div_30</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="n">second</span> <span class="o">*</span> <span class="n">pi_div_1800</span><span class="p">)</span> <span class="o">+</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span>
 <span class="linenos"> 99</span>
-<span class="linenos">100</span>            <span class="c1"># draw and fill the hour hand polygon rotated to hour_ang</span>
-<span class="linenos">101</span>            <span class="n">tft</span><span class="o">.</span><span class="n">fill_polygon</span><span class="p">(</span><span class="n">hour_poly</span><span class="p">,</span> <span class="n">center_x</span><span class="p">,</span> <span class="n">center_y</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">BLACK</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="n">hour_ang</span><span class="p">)</span>
+<span class="linenos">100</span>            <span class="c1"># calculate the angle of the second hand on radians</span>
+<span class="linenos">101</span>            <span class="n">second_ang</span> <span class="o">=</span> <span class="n">second</span> <span class="o">*</span> <span class="n">pi_div_30</span> <span class="o">-</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span>
 <span class="linenos">102</span>
-<span class="linenos">103</span>            <span class="c1"># draw and fill the minute hand polygon rotated to minute_ang</span>
-<span class="linenos">104</span>            <span class="n">tft</span><span class="o">.</span><span class="n">fill_polygon</span><span class="p">(</span>
-<span class="linenos">105</span>                <span class="n">minute_poly</span><span class="p">,</span> <span class="n">center_x</span><span class="p">,</span> <span class="n">center_y</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">BLACK</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="n">minute_ang</span>
-<span class="linenos">106</span>            <span class="p">)</span>
-<span class="linenos">107</span>
-<span class="linenos">108</span>            <span class="c1"># draw and fill the second hand polygon rotated to second_ang</span>
-<span class="linenos">109</span>            <span class="n">tft</span><span class="o">.</span><span class="n">fill_polygon</span><span class="p">(</span>
-<span class="linenos">110</span>                <span class="n">second_poly</span><span class="p">,</span> <span class="n">center_x</span><span class="p">,</span> <span class="n">center_y</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">RED</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="n">second_ang</span>
-<span class="linenos">111</span>            <span class="p">)</span>
-<span class="linenos">112</span>
-<span class="linenos">113</span>            <span class="c1"># draw the hub again to cover up the second hand</span>
-<span class="linenos">114</span>            <span class="n">tft</span><span class="o">.</span><span class="n">fill_circle</span><span class="p">(</span><span class="n">center_x</span><span class="p">,</span> <span class="n">center_y</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">BLACK</span><span class="p">)</span>
+<span class="linenos">103</span>            <span class="c1"># draw and fill the hour hand polygon rotated to hour_ang</span>
+<span class="linenos">104</span>            <span class="n">tft</span><span class="o">.</span><span class="n">fill_polygon</span><span class="p">(</span><span class="n">hour_poly</span><span class="p">,</span> <span class="n">center_x</span><span class="p">,</span> <span class="n">center_y</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">BLACK</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="n">hour_ang</span><span class="p">)</span>
+<span class="linenos">105</span>
+<span class="linenos">106</span>            <span class="c1"># draw and fill the minute hand polygon rotated to minute_ang</span>
+<span class="linenos">107</span>            <span class="n">tft</span><span class="o">.</span><span class="n">fill_polygon</span><span class="p">(</span>
+<span class="linenos">108</span>                <span class="n">minute_poly</span><span class="p">,</span> <span class="n">center_x</span><span class="p">,</span> <span class="n">center_y</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">BLACK</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="n">minute_ang</span>
+<span class="linenos">109</span>            <span class="p">)</span>
+<span class="linenos">110</span>
+<span class="linenos">111</span>            <span class="c1"># draw and fill the second hand polygon rotated to second_ang</span>
+<span class="linenos">112</span>            <span class="n">tft</span><span class="o">.</span><span class="n">fill_polygon</span><span class="p">(</span>
+<span class="linenos">113</span>                <span class="n">second_poly</span><span class="p">,</span> <span class="n">center_x</span><span class="p">,</span> <span class="n">center_y</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">RED</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="n">second_ang</span>
+<span class="linenos">114</span>            <span class="p">)</span>
 <span class="linenos">115</span>
-<span class="linenos">116</span>            <span class="c1"># update the display</span>
-<span class="linenos">117</span>            <span class="n">tft</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-<span class="linenos">118</span>            <span class="k">while</span> <span class="n">tft</span><span class="o">.</span><span class="n">poll_event</span><span class="p">():</span>
-<span class="linenos">119</span>                <span class="k">pass</span>
-<span class="linenos">120</span>
-<span class="linenos">121</span>            <span class="c1"># wait until the current second changes</span>
-<span class="linenos">122</span>            <span class="k">while</span> <span class="n">last</span> <span class="o">==</span> <span class="n">utime</span><span class="o">.</span><span class="n">time</span><span class="p">():</span>
-<span class="linenos">123</span>                <span class="n">utime</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span>
-<span class="linenos">124</span>
-<span class="linenos">125</span>    <span class="k">finally</span><span class="p">:</span>
-<span class="linenos">126</span>        <span class="n">tft</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>
+<span class="linenos">116</span>            <span class="c1"># draw the hub again to cover up the second hand</span>
+<span class="linenos">117</span>            <span class="n">tft</span><span class="o">.</span><span class="n">fill_circle</span><span class="p">(</span><span class="n">center_x</span><span class="p">,</span> <span class="n">center_y</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">BLACK</span><span class="p">)</span>
+<span class="linenos">118</span>
+<span class="linenos">119</span>            <span class="c1"># update the display</span>
+<span class="linenos">120</span>            <span class="n">tft</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="linenos">121</span>            <span class="k">while</span> <span class="n">tft</span><span class="o">.</span><span class="n">poll_event</span><span class="p">():</span>
+<span class="linenos">122</span>                <span class="k">pass</span>
+<span class="linenos">123</span>
+<span class="linenos">124</span>            <span class="c1"># wait until the current second changes</span>
+<span class="linenos">125</span>            <span class="k">while</span> <span class="n">last</span> <span class="o">==</span> <span class="n">utime</span><span class="o">.</span><span class="n">time</span><span class="p">():</span>
+<span class="linenos">126</span>                <span class="n">utime</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span>
 <span class="linenos">127</span>
-<span class="linenos">128</span>
-<span class="linenos">129</span><span class="n">main</span><span class="p">()</span>
+<span class="linenos">128</span>    <span class="k">finally</span><span class="p">:</span>
+<span class="linenos">129</span>        <span class="n">tft</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>
+<span class="linenos">130</span>
+<span class="linenos">131</span>
+<span class="linenos">132</span><span class="n">main</span><span class="p">()</span>
 </pre></div>
 </div>
 </section>
