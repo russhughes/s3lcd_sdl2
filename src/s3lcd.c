@@ -1079,7 +1079,6 @@ static mp_obj_t s3lcd_text(size_t n_args, const mp_obj_t *args) {
     while (source_len--) {
         chr = *source++;
         if (chr >= first && chr <= last) {
-            uint16_t buf_idx = 0;
             uint16_t chr_idx = (chr - first) * (height * wide);
             for (uint8_t line = 0; line < height; line++) {
                 uint16_t *b = self->frame_buffer + x0 + (y0 + line) * self->width;
@@ -1104,7 +1103,6 @@ static mp_obj_t s3lcd_text(size_t n_args, const mp_obj_t *args) {
                             }
                         }
                         b++;
-                        buf_idx++;
                     }
                     chr_idx++;
                 }
