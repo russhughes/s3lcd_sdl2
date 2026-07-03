@@ -35,7 +35,7 @@ You can also run the `VsDevCmd.bat` script from a regular command window to set 
 
 .. code-block:: console
 
-   > cmd.exe /k "%ProgramFiles%\Microsoft Visual Studio\2022\Community\Common7\Tools\VsDevCmd.bat"
+   > "%ProgramFiles%\Microsoft Visual Studio\2022\Community\Common7\Tools\VsDevCmd.bat"
 
 .. note::
 

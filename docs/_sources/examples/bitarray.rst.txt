@@ -1,5 +1,10 @@
 .. _bitarray:
 
+.. figure:: ../_static/bitarray.gif
+   :align: center
+ 
+| 
+ 
 bitarray.py
 ===========
 

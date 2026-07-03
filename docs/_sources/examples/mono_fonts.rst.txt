@@ -1,5 +1,10 @@
 .. _mono_fonts:
 
+.. figure:: ../_static/mono_fonts.gif
+   :align: center
+ 
+| 
+ 
 mono_fonts.py
 =============
 

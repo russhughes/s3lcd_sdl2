@@ -1,5 +1,10 @@
 .. _png_bounce:
 
+.. figure:: ../_static/png_bounce.gif
+   :align: center
+ 
+| 
+ 
 png_bounce.py
 =============
 

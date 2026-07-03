@@ -1,5 +1,10 @@
 .. _watch:
 
+.. figure:: ../_static/watch.gif
+   :align: center
+ 
+| 
+ 
 watch.py
 ========
 

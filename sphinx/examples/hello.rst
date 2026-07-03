@@ -1,5 +1,10 @@
 .. _hello:
 
+.. figure:: ../_static/hello.gif
+   :align: center
+ 
+| 
+ 
 hello.py
 ========
 

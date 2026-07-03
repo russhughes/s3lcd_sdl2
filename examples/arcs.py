@@ -2,9 +2,6 @@
 arcs.py
 =======
 
-.. figure:: /_static/arcs.png
-  :align: center
-
   Arcs and Filled Arcs
 
 Draw Arcs and Filled Arcs on the display.
@@ -118,7 +115,12 @@ def main():
                     1,
                     s3lcd.WHITE,
                 )
-                delay_ms = tft.show(_FRAME_TIME, "arcs")
+
+                # tft.show() is called after drawing all the arcs to update the display
+                # if passed a FRAME_TIME is will return the number of ms to sleep to
+                # maintain the given framerate.
+
+                delay_ms = tft.show(_FRAME_TIME)
                 time.sleep_ms(delay_ms)
 
             # The start angle for the next arc is the end angle of the current arc

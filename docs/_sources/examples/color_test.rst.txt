@@ -1,5 +1,10 @@
 .. _color_test:
 
+.. figure:: ../_static/color_test.gif
+   :align: center
+ 
+| 
+ 
 color_test.py
 =============
 

@@ -1,10 +1,12 @@
 .. _arcs:
 
+.. figure:: ../_static/arcs.gif
+   :align: center
+ 
+| 
+ 
 arcs.py
 =======
-
-.. figure:: /_static/arcs.png
-  :align: center
 
   Arcs and Filled Arcs
 

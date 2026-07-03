@@ -1,5 +1,10 @@
 .. _feathers:
 
+.. figure:: ../_static/feathers.gif
+   :align: center
+ 
+| 
+ 
 feathers.py
 ===========
 

@@ -1,5 +1,10 @@
 .. _blit_bounce:
 
+.. figure:: ../_static/blit_bounce.gif
+   :align: center
+ 
+| 
+ 
 blit_bounce.py
 ==============
 

@@ -1,5 +1,10 @@
 .. _png_write:
 
+.. figure:: ../_static/png_write.gif
+   :align: center
+ 
+| 
+ 
 png_write.py
 ============
 

@@ -1,5 +1,10 @@
 .. _alien:
 
+.. figure:: ../_static/alien.gif
+   :align: center
+ 
+| 
+ 
 alien.py
 ========
 

@@ -188,12 +188,19 @@ function update_examples() {
 
     for file_name in $EXAMPLES; do
         EXAMPLE=$(basename "${file_name}")
+        BASE=$(basename "${file_name%.py}")
         RST_FILE="examples/${EXAMPLE%.py}.rst"
         echo "Processing ${RST_FILE} to create ${RST_FILE}"
+        echo "### $BASE"
         get_docstring "../examples/${file_name}"
         {
             echo ".. _${EXAMPLE%.py}:"
             echo ""
+            echo ".. figure:: ../_static/${BASE}.gif"
+            echo "   :align: center"
+            echo " "
+            echo "| "
+            echo " "
             echo "${docstring}"
             echo ""
             echo ".. literalinclude:: ../../examples/${file_name}"

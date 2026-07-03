@@ -1,5 +1,10 @@
 .. _chango:
 
+.. figure:: ../_static/chango.gif
+   :align: center
+ 
+| 
+ 
 chango.py
 =========
 

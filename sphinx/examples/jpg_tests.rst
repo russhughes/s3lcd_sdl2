@@ -1,5 +1,10 @@
 .. _jpg_tests:
 
+.. figure:: ../_static/jpg_tests.gif
+   :align: center
+ 
+| 
+ 
 jpg_tests.py
 ============
 

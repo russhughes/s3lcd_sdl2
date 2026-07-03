@@ -1,5 +1,10 @@
 .. _scroll:
 
+.. figure:: ../_static/scroll.gif
+   :align: center
+ 
+| 
+ 
 scroll.py
 =========
 

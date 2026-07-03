@@ -1,5 +1,10 @@
 .. _proverbs:
 
+.. figure:: ../_static/proverbs.gif
+   :align: center
+ 
+| 
+ 
 proverbs.py
 ===========
 

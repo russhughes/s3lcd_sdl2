@@ -1,5 +1,10 @@
 .. _jpg_bounce:
 
+.. figure:: ../_static/jpg_bounce.gif
+   :align: center
+ 
+| 
+ 
 bounce_jpg.py
 =============
 

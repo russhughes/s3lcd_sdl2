@@ -1,5 +1,10 @@
 .. _noto_fonts:
 
+.. figure:: ../_static/noto_fonts.gif
+   :align: center
+ 
+| 
+ 
 noto_fonts.py
 =============
 

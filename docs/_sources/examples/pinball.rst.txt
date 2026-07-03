@@ -1,5 +1,10 @@
 .. _pinball:
 
+.. figure:: ../_static/pinball.gif
+   :align: center
+ 
+| 
+ 
 pinball.py
 ==========
 

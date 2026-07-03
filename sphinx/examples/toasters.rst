@@ -1,5 +1,10 @@
 .. _toasters:
 
+.. figure:: ../_static/toasters.gif
+   :align: center
+ 
+| 
+ 
 toasters.py
 ===========
 

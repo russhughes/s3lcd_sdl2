@@ -1,5 +1,10 @@
 .. _hershey:
 
+.. figure:: ../_static/hershey.gif
+   :align: center
+ 
+| 
+ 
 hershey.py
 ==========
 

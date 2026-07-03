@@ -1,5 +1,10 @@
 .. _roids:
 
+.. figure:: ../_static/roids.gif
+   :align: center
+ 
+| 
+ 
 roids.py
 ========
 

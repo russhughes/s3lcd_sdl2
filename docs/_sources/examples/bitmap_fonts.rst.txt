@@ -1,5 +1,10 @@
 .. _bitmap_fonts:
 
+.. figure:: ../_static/bitmap_fonts.gif
+   :align: center
+ 
+| 
+ 
 fonts.py
 ========
 

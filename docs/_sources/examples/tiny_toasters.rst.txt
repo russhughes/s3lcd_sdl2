@@ -1,5 +1,10 @@
 .. _tiny_toasters:
 
+.. figure:: ../_static/tiny_toasters.gif
+   :align: center
+ 
+| 
+ 
 tiny_toasters.py
 ================
 
