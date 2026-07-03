@@ -178,14 +178,10 @@ void pngle_reset(pngle_t *pngle)
 	pngle->error = "No error";
 
 	if (pngle->scanline_ringbuf) PNGLE_FREE(pngle->scanline_ringbuf);
-	pngle->self->scanline_ringbuf = NULL;  // Release for MicroPython GC
 	if (pngle->palette) PNGLE_FREE(pngle->palette);
-	pngle->self->palette = NULL;  // Release for MicroPython GC
 	if (pngle->trans_palette) PNGLE_FREE(pngle->trans_palette);
-	pngle->self->trans_palette = NULL;  // Release for MicroPython GC
 #ifndef PNGLE_NO_GAMMA_CORRECTION
 	if (pngle->gamma_table) PNGLE_FREE(pngle->gamma_table);
-	pngle->self->gamma_table = NULL;  // Release for MicroPython GC
 #endif
 
 	pngle->scanline_ringbuf = NULL;
@@ -196,7 +192,7 @@ void pngle_reset(pngle_t *pngle)
 #endif
 
 	pngle->channels = 0; // indicates IHDR hasn't been processed yet
-	pngle->next_out = NULL; // indicates IDAT hasn't been processed yet
+	pngle->next_out = NULL; // indicates IDAT hasn't been processed yet;
 
 	// clear them just in case...
 	memset(&pngle->hdr, 0, sizeof(pngle->hdr));
@@ -210,8 +206,7 @@ pngle_t *pngle_new(s3lcd_obj_t *self)
 {
 	pngle_t *pngle = (pngle_t *)PNGLE_CALLOC(1, sizeof(pngle_t), "pngle_t");
 	if (!pngle) return NULL;
-
-	pngle->self = self;		// save reference back to MicroPython Object
+	memset(pngle, 0, sizeof(pngle_t));
 	pngle_reset(pngle);
 
 	return pngle;
@@ -362,7 +357,6 @@ static int pngle_draw_pixels(pngle_t *pngle, size_t scanline_ringbuf_xidx)
 				}
 			}
 #endif
-
 			pngle->draw_callback(pngle, pngle->drawing_x, pngle->drawing_y
 				, MIN(interlace_div_x[pngle->interlace_pass] - interlace_off_x[pngle->interlace_pass], pngle->hdr.width  - pngle->drawing_x)
 				, MIN(interlace_div_y[pngle->interlace_pass] - interlace_off_y[pngle->interlace_pass], pngle->hdr.height - pngle->drawing_y)
@@ -397,10 +391,8 @@ static int set_interlace_pass(pngle_t *pngle, uint_fast8_t pass)
 	pngle->scanline_ringbuf_size = scanline_stride + bytes_per_pixel * 2; // 2 rooms for c/x and a
 
 	if (pngle->scanline_ringbuf) PNGLE_FREE(pngle->scanline_ringbuf);
-	pngle->self->scanline_ringbuf = NULL;  // Release for MicroPython GC
 
 	if ((pngle->scanline_ringbuf = PNGLE_CALLOC(pngle->scanline_ringbuf_size, 1, "scanline ringbuf")) == NULL) return PNGLE_ERROR("Insufficient memory");
-	pngle->self->scanline_ringbuf = pngle->scanline_ringbuf;  // Protect from MicroPython GC
 
 	pngle->drawing_x = interlace_off_x[pngle->interlace_pass];
 	pngle->drawing_y = interlace_off_y[pngle->interlace_pass];
@@ -426,7 +418,6 @@ static int setup_gamma_table(pngle_t *pngle, uint32_t png_gamma)
 
 	pngle->gamma_table = PNGLE_CALLOC(1, maxval + 1, "gamma table");
 	if (!pngle->gamma_table) return PNGLE_ERROR("Insufficient memory");
-	pngle->self->gamma_table = pngle->gamma_table;  // Protect from MicroPython GC
 
 	for (int i = 0; i < maxval + 1; i++) {
 		pngle->gamma_table[i] = (uint8_t)floor(pow(i / (double)maxval, 100000.0 / png_gamma / pngle->display_gamma) * 255.0 + 0.5);
@@ -483,7 +474,6 @@ static int pngle_on_data(pngle_t *pngle, const uint8_t *p, int len)
 		size_t cidx =  pngle->scanline_ringbuf_cidx;
 		size_t bidx = (pngle->scanline_ringbuf_cidx                                + bytes_per_pixel) % pngle->scanline_ringbuf_size;
 		size_t aidx = (pngle->scanline_ringbuf_cidx + pngle->scanline_ringbuf_size - bytes_per_pixel) % pngle->scanline_ringbuf_size;
-		// debug_printf("[pngle] cidx = %zd, bidx = %zd, aidx = %zd\n", cidx, bidx, aidx);
 
 		uint8_t c = pngle->scanline_ringbuf[cidx]; // left-up
 		uint8_t b = pngle->scanline_ringbuf[bidx]; // up
@@ -761,7 +751,6 @@ static int pngle_feed_internal(pngle_t *pngle, const uint8_t *buf, size_t len)
 			if (pngle->chunk_remain % 3) return PNGLE_ERROR("Invalid PLTE chunk size");
 			if (pngle->chunk_remain / 3 > MIN(256, (1UL << pngle->hdr.depth))) return PNGLE_ERROR("Too many palettes in PLTE");
 			if ((pngle->palette = PNGLE_CALLOC(pngle->chunk_remain / 3, 3, "palette")) == NULL) return PNGLE_ERROR("Insufficient memory");
-			pngle->self->palette = pngle->palette;  // Protect from MicroPython GC
 
 			pngle->n_palettes = 0;
 			break;

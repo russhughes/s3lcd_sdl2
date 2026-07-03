@@ -1798,12 +1798,31 @@ void pngle_on_draw(pngle_t *pngle, uint32_t x, uint32_t y, uint32_t w, uint32_t 
     PNG_USER_DATA *user_data = pngle_get_user_data(pngle);
     s3lcd_obj_t *self = user_data->self;
 
-    if (x + user_data->left >= self->width || y + user_data->top >= self->height) {
+    // Calculate the starting position on the screen (clamping to non-negative values)
+    int x_start_screen = (int)(x + user_data->left);
+    int y_start_screen = (int)(y + user_data->top);
+
+    // If the start point is entirely outside the display, skip.
+    if (x_start_screen >= self->width || y_start_screen >= self->height) {
         return;
     }
 
-    uint16_t color = (color565(rgba[0], rgba[1], rgba[2]));
-    _fill_rect(self, x + user_data->left, y + user_data->top, w, h, color, rgba[3]);
+    // Calculate effective width and height that are visible on screen, clamped by self dimensions.
+    uint32_t effective_w = w;
+    if (x_start_screen + w > self->width) {
+        effective_w = self->width - x_start_screen;
+    }
+
+    uint32_t effective_h = h;
+    if (y_start_screen + h > self->height) {
+        effective_h = self->height - y_start_screen;
+    }
+
+    // Only draw if the calculated dimensions are positive
+    if (effective_w > 0 && effective_h > 0) {
+        uint16_t color = (color565(rgba[0], rgba[1], rgba[2]));
+        _fill_rect(self, x_start_screen, y_start_screen, effective_w, effective_h, color, rgba[3]);
+    }
 }
 
 /// #### .png(filename, x, y)
@@ -1814,13 +1833,15 @@ void pngle_on_draw(pngle_t *pngle, uint32_t x, uint32_t y, uint32_t w, uint32_t 
 ///         * ``x``: the x coordinate to draw the image
 ///         * ``y``: the y coordinate to draw the image
 
+#define PNG_BUFFER_SIZE 32768
+
 static mp_obj_t s3lcd_png(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
 
     mp_int_t x = mp_obj_get_int(args[2]);
     mp_int_t y = mp_obj_get_int(args[3]);
 
-    char *buf = (char *)self->dma_buffer;           // Reuse the dma_buffer
+    char buf[PNG_BUFFER_SIZE];
     int len, remain = 0;
 
     PNG_USER_DATA user_data = {
@@ -1842,10 +1863,14 @@ static mp_obj_t s3lcd_png(size_t n_args, const mp_obj_t *args) {
         }
     } else {
         const char *filename = mp_obj_str_get_str(args[1]);
-        self->fp = mp_open(filename, "rb");
-        while ((len = mp_readinto(self->fp, buf + remain, self->dma_buffer_size - remain)) > 0) {
+        FILE *fp = fopen(filename, "rb");
+        if (!fp) {
+            mp_raise_msg_varg(&mp_type_RuntimeError, MP_ERROR_TEXT("cannot open file: %s"), filename);
+        }
+        while ((len = (int)fread(buf + remain, 1, PNG_BUFFER_SIZE - remain, fp)) > 0) {
             int fed = pngle_feed(pngle, buf, remain + len);
             if (fed < 0) {
+                fclose(fp);
                 mp_raise_msg_varg(&mp_type_RuntimeError, MP_ERROR_TEXT("png decompress failed: %s"), pngle_error(pngle));
             }
             remain = remain + len - fed;
@@ -1853,7 +1878,7 @@ static mp_obj_t s3lcd_png(size_t n_args, const mp_obj_t *args) {
                 memmove(buf, buf + fed, remain);
             }
         }
-        mp_close(self->fp);
+        fclose(fp);
     }
     pngle_destroy(pngle);
     self->work = NULL;
@@ -1905,7 +1930,6 @@ static mp_obj_t s3lcd_png_write(size_t n_args, const mp_obj_t *args) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(args[0]);
     const char *filename = mp_obj_str_get_str(args[1]);
     int data_size = 0;
-    int work_buffer_size = self->width * 3 * 2;
     int rc;
 
     if (n_args == 2 || n_args == 6) {
@@ -1923,7 +1947,7 @@ static mp_obj_t s3lcd_png_write(size_t n_args, const mp_obj_t *args) {
             }
             self->work = pPNG;
 
-            self->work_buffer = (uint16_t *)malloc(work_buffer_size);
+            self->work_buffer = (uint16_t *)malloc(PNG_BUFFER_SIZE);
             if (self->work_buffer == NULL) {
                 mp_raise_msg(&mp_type_RuntimeError, MP_ERROR_TEXT("memory allocation failed"));
             }
@@ -2989,6 +3013,10 @@ mp_obj_t s3lcd_make_new(const mp_obj_type_t *type,
     self->auto_poll_events = true;
     self->screen_shot_counter = 0;
     self->last_show_ms = 0;
+    self->scanline_ringbuf = NULL;
+    self->palette = NULL;
+    self->trans_palette = NULL;
+    self->gamma_table = NULL;
 
     self->frame_buffer_size = self->width * self->height * 2;
     self->frame_buffer = malloc(self->frame_buffer_size);
