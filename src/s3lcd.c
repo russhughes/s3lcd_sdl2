@@ -32,6 +32,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
+#include <ctype.h>
 
 #ifdef NO_QSTR
 
@@ -50,6 +51,8 @@ typedef struct SDL_Renderer SDL_Renderer;
 #include "py/runtime.h"
 #include "py/builtin.h"
 #include "py/mphal.h"
+#include "py/mperrno.h"
+#include "extmod/virtpin.h" // Contains mp_pin_p_t definitions
 
 #include "mpfile.h"
 #include "s3lcd.h"
@@ -84,6 +87,17 @@ typedef struct SDL_Renderer SDL_Renderer;
 // 565 to RGBA lookup table (65536 entries)
 static uint32_t rgb565_to_rgba[65536];
 static bool lookup_table_initialized = false;
+
+// Global count of pins that have active key or mouse bindings.
+static int s3lcd_active_pin_bind_count = 0;
+
+// Mouse motion capture (kept even when motion events are dropped)
+static int s3lcd_mouse_x = 0;               // Current x position of the mouse
+static int s3lcd_mouse_y = 0;               // Current y position of the mouse
+static uint32_t s3lcd_mouse_buttons = 0;    // Current state of mouse buttons
+
+// Global count of pins that have active key or mouse bindings.
+// When zero, we can avoid heavy event draining in show().
 
 static void init_rgb565_lookup_table(void) {
     if (lookup_table_initialized) {
@@ -2530,9 +2544,19 @@ static mp_obj_t s3lcd_show(size_t n_args, const mp_obj_t *args) {
 
     if (self->auto_poll_events) {
         SDL_Event event;
+
         while (SDL_PollEvent(&event)) {
-            if (event.type == SDL_QUIT) {
-                mp_raise_msg(&mp_type_SystemExit, MP_ERROR_TEXT("Window closed"));
+            switch (event.type) {
+                case SDL_MOUSEMOTION:
+                    s3lcd_mouse_buttons = SDL_GetMouseState(&s3lcd_mouse_x, &s3lcd_mouse_y);
+                    break;
+
+                case SDL_QUIT:
+                    mp_raise_msg(&mp_type_SystemExit, MP_ERROR_TEXT("Window closed"));
+                    break;
+
+                default:
+                    break;
             }
         }
     }
@@ -2616,23 +2640,6 @@ static mp_obj_t s3lcd_poll_event(size_t n_args, const mp_obj_t *args) {
 
         switch (event.type) {
             case SDL_KEYDOWN:
-                if (event.key.keysym.sym == SDLK_ESCAPE) {
-                    static int shot = 0;
-                    SDL_Surface *sshot = SDL_CreateRGBSurface(0, self->width, self->height, 32, 0, 0, 0, 0);
-                    if (sshot) {
-                        SDL_RenderReadPixels(self->renderer, NULL, SDL_PIXELFORMAT_ARGB8888, sshot->pixels, sshot->pitch);
-                        char *filename = malloc(32);
-                        if (filename) {
-                            snprintf(filename, 32, "screenshot%03d.bmp", shot++);
-                            SDL_SaveBMP(sshot, filename);
-                            free(filename);
-                        }
-                        SDL_FreeSurface(sshot);
-                    }
-                    break;
-                }
-            /* fall through */
-
             case SDL_KEYUP:
 
                 ///       - SDL_KEYDOWN or SDL_KEYUP
@@ -2874,6 +2881,23 @@ static mp_obj_t s3lcd_deinit(size_t n_args, const mp_obj_t *args) {
 }
 static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_deinit_obj, 1, 1, s3lcd_deinit);
 
+    // Scancode helper
+    static mp_obj_t s3lcd_scancode_from_name(mp_obj_t name_in) {
+        const char *s = mp_obj_str_get_str(name_in);
+        int sc = SDL_GetScancodeFromName(s);
+        return mp_obj_new_int(sc);
+    }
+    static MP_DEFINE_CONST_FUN_OBJ_1(s3lcd_scancode_from_name_obj, s3lcd_scancode_from_name);
+
+    static mp_obj_t s3lcd_get_mouse(mp_obj_t self_in) {
+        (void)self_in;
+        mp_obj_t items[2];
+        items[0] = mp_obj_new_int(s3lcd_mouse_x);
+        items[1] = mp_obj_new_int(s3lcd_mouse_y);
+        return mp_obj_new_tuple(2, items);
+    }
+    static MP_DEFINE_CONST_FUN_OBJ_1(s3lcd_get_mouse_obj, s3lcd_get_mouse);
+
 //
 // Helper function to get the currently running script name
 //
@@ -2943,9 +2967,13 @@ static const mp_rom_map_elem_t s3lcd_locals_dict_table[] = {
     {MP_ROM_QSTR(MP_QSTR_vscrdef), MP_ROM_PTR(&s3lcd_vscrdef_obj)},
     {MP_ROM_QSTR(MP_QSTR_vscsad), MP_ROM_PTR(&s3lcd_vscsad_obj)},
     {MP_ROM_QSTR(MP_QSTR_deinit), MP_ROM_PTR(&s3lcd_deinit_obj)},
+    {MP_ROM_QSTR(MP_QSTR_scancode_from_name), MP_ROM_PTR(&s3lcd_scancode_from_name_obj)},
+    {MP_ROM_QSTR(MP_QSTR_get_mouse), MP_ROM_PTR(&s3lcd_get_mouse_obj)},
+
 };
 static MP_DEFINE_CONST_DICT(s3lcd_locals_dict, s3lcd_locals_dict_table);
 /* methods end */
+
 
 MP_DEFINE_CONST_OBJ_TYPE(
     s3lcd_type,
@@ -2955,7 +2983,8 @@ MP_DEFINE_CONST_OBJ_TYPE(
     make_new, s3lcd_make_new,
     locals_dict, &s3lcd_locals_dict);
 
-mp_obj_t s3lcd_make_new(const mp_obj_type_t *type,
+mp_obj_t s3lcd_make_new(
+    const mp_obj_type_t *type,
     size_t n_args,
     size_t n_kw,
     const mp_obj_t *all_args) {
@@ -3024,6 +3053,8 @@ mp_obj_t s3lcd_make_new(const mp_obj_type_t *type,
         mp_raise_msg_varg(&mp_type_RuntimeError, MP_ERROR_TEXT("SDL_Init error: %s\n"), SDL_GetError());
     }
 
+    SDL_SetRelativeMouseMode(SDL_TRUE);
+
     self->win = SDL_CreateWindow(
         self->title,
         self->x,
@@ -3061,6 +3092,202 @@ mp_obj_t s3lcd_make_new(const mp_obj_type_t *type,
 
     return MP_OBJ_FROM_PTR(self);
 }
+
+    // Forward declare the pin ioctl function so the protocol struct can reference it.
+    mp_uint_t sdl_pin_ioctl(mp_obj_t self_in, mp_uint_t request, mp_uint_t arg, int *errcode);
+
+    // Pin protocol
+    const mp_pin_p_t sdl_pin_p = {
+        .ioctl = sdl_pin_ioctl,
+    };
+
+    const mp_obj_type_t mp_sdl_pin_type;
+
+    // --- Pin methods --------------------------------------------------------
+
+    static mp_obj_t mp_sdl_pin_value(size_t n_args, const mp_obj_t *args) {
+        if (n_args == 2) {
+            int v = mp_obj_get_int(args[1]);
+            (void)v;
+            return mp_const_none;
+        }
+        int err = 0;
+        mp_uint_t res = sdl_pin_ioctl(args[0], MP_PIN_READ, 0, &err);
+        return mp_obj_new_int((int)res);
+    }
+    static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(mp_sdl_pin_value_obj, 1, 2, mp_sdl_pin_value);
+
+    static mp_obj_t mp_sdl_pin_init(size_t n_args, const mp_obj_t *pos_args, mp_map_t *kw) {
+        mp_sdl_pin_obj_t *self = MP_OBJ_TO_PTR(pos_args[0]);
+
+        // positional: pos_args[1] may be mode, pos_args[2] may be pull
+        if (n_args > 2) {
+            // pos_args includes self at index 0
+            self->pull = mp_obj_get_int(pos_args[2]);
+            return mp_const_none;
+        }
+
+        // keywords: look up 'pull' in kw map if provided
+        if (kw != NULL) {
+            mp_map_elem_t *elem = mp_map_lookup(kw, MP_OBJ_NEW_QSTR(MP_QSTR_pull), MP_MAP_LOOKUP);
+            if (elem != NULL && elem->value != MP_OBJ_NULL) {
+                self->pull = mp_obj_get_int(elem->value);
+            }
+        }
+
+        return mp_const_none;
+    }
+    static MP_DEFINE_CONST_FUN_OBJ_KW(mp_sdl_pin_init_obj, 1, mp_sdl_pin_init);
+
+    static mp_obj_t mp_sdl_pin_deinit(mp_obj_t self_in) {
+        (void)self_in;
+        return mp_const_none;
+    }
+    static MP_DEFINE_CONST_FUN_OBJ_1(mp_sdl_pin_deinit_obj, mp_sdl_pin_deinit);
+
+    static mp_obj_t mp_sdl_pin_bind_key(mp_obj_t self_in, mp_obj_t key_obj) {
+        mp_sdl_pin_obj_t *self = MP_OBJ_TO_PTR(self_in);
+        SDL_Scancode new_sc = SDL_SCANCODE_UNKNOWN;
+        if (mp_obj_is_str(key_obj)) {
+            const char *s = mp_obj_str_get_str(key_obj);
+            new_sc = SDL_GetScancodeFromName(s);
+            if (new_sc == SDL_SCANCODE_UNKNOWN) {
+                // Try interpreting as a key name to get a keycode, then scancode
+                SDL_Keycode kc = SDL_GetKeyFromName(s);
+                if (kc != SDLK_UNKNOWN) {
+                    new_sc = SDL_GetScancodeFromKey(kc);
+                }
+            }
+            if (new_sc == SDL_SCANCODE_UNKNOWN) {
+                // Try normalized form (capitalize first letter, rest lowercase)
+                size_t len = strlen(s);
+                if (len > 0 && len < 64) {
+                    char tmp[64];
+                    tmp[0] = toupper((unsigned char)s[0]);
+                    for (size_t i = 1; i < len && i < sizeof(tmp)-1; ++i) tmp[i] = tolower((unsigned char)s[i]);
+                    tmp[len] = '\0';
+                    new_sc = SDL_GetScancodeFromName(tmp);
+                    if (new_sc == SDL_SCANCODE_UNKNOWN) {
+                        SDL_Keycode kc2 = SDL_GetKeyFromName(tmp);
+                        if (kc2 != SDLK_UNKNOWN) new_sc = SDL_GetScancodeFromKey(kc2);
+                    }
+                }
+            }
+        } else {
+            new_sc = (SDL_Scancode)mp_obj_get_int(key_obj);
+        }
+        // update global active bind count
+        if (self->key_bind == SDL_SCANCODE_UNKNOWN && new_sc != SDL_SCANCODE_UNKNOWN) {
+            s3lcd_active_pin_bind_count++;
+        } else if (self->key_bind != SDL_SCANCODE_UNKNOWN && new_sc == SDL_SCANCODE_UNKNOWN) {
+            if (s3lcd_active_pin_bind_count > 0) s3lcd_active_pin_bind_count--;
+        }
+        self->key_bind = new_sc;
+        return mp_const_none;
+    }
+    static MP_DEFINE_CONST_FUN_OBJ_2(mp_sdl_pin_bind_key_obj, mp_sdl_pin_bind_key);
+
+    static mp_obj_t mp_sdl_pin_bind_mouse(mp_obj_t self_in, mp_obj_t btn_obj) {
+        mp_sdl_pin_obj_t *self = MP_OBJ_TO_PTR(self_in);
+        int new_btn = mp_obj_get_int(btn_obj);
+        if (self->mouse_bind == 0 && new_btn != 0) {
+            s3lcd_active_pin_bind_count++;
+        } else if (self->mouse_bind != 0 && new_btn == 0) {
+            if (s3lcd_active_pin_bind_count > 0) s3lcd_active_pin_bind_count--;
+        }
+        self->mouse_bind = new_btn;
+        return mp_const_none;
+    }
+    static MP_DEFINE_CONST_FUN_OBJ_2(mp_sdl_pin_bind_mouse_obj, mp_sdl_pin_bind_mouse);
+
+    static mp_obj_t mp_sdl_pin_set_pull(mp_obj_t self_in, mp_obj_t pull_obj) {
+        mp_sdl_pin_obj_t *self = MP_OBJ_TO_PTR(self_in);
+        self->pull = mp_obj_get_int(pull_obj);
+        return mp_const_none;
+    }
+    static MP_DEFINE_CONST_FUN_OBJ_2(mp_sdl_pin_set_pull_obj, mp_sdl_pin_set_pull);
+
+    static mp_obj_t mp_sdl_pin_info(mp_obj_t self_in) {
+        mp_sdl_pin_obj_t *self = MP_OBJ_TO_PTR(self_in);
+        mp_obj_t items[3];
+        items[0] = mp_obj_new_int(self->pull);
+        items[1] = mp_obj_new_int((int)self->key_bind);
+        items[2] = mp_obj_new_int(self->mouse_bind);
+        return mp_obj_new_tuple(3, items);
+    }
+    static MP_DEFINE_CONST_FUN_OBJ_1(mp_sdl_pin_info_obj, mp_sdl_pin_info);
+
+//
+// make_new for SdlPin
+//
+// Pin(0, s3lcd.Pin.IN, s3lcd.Pin.PULL_UP)
+//
+//   Pin number
+//   Pin mode Pin.IN -- Input mode only for now
+//   Pull configuration Pin.PULL_UP, Pin.PULL_DOWN
+
+mp_obj_t mp_sdl_pin_make_new(
+    const mp_obj_type_t *type,
+    size_t n_args,
+    size_t n_kw,
+    const mp_obj_t *all_args) {
+    enum {
+        ARG_id, ARG_mode, ARG_pull, ARG_value, ARG_alt
+    };
+    static const mp_arg_t allowed_args[] = {
+        {MP_QSTR_id,    MP_ARG_INT,                  {.u_int = 0 }},
+        {MP_QSTR_mode,  MP_ARG_OBJ,                  {.u_int = 0 }},
+        {MP_QSTR_pull,  MP_ARG_OBJ,                  {.u_int = 0 }},
+        {MP_QSTR_value, MP_ARG_KW_ONLY | MP_ARG_INT, {.u_int = 0 }},
+        {MP_QSTR_alt,   MP_ARG_KW_ONLY | MP_ARG_INT, {.u_int = 0}},
+    };
+
+    mp_arg_val_t args[MP_ARRAY_SIZE(allowed_args)];
+    mp_arg_parse_all_kw_array(n_args, n_kw, all_args, MP_ARRAY_SIZE(allowed_args), allowed_args, args);
+
+    mp_sdl_pin_obj_t *self = m_new_obj(mp_sdl_pin_obj_t);
+    self->base.type = &mp_sdl_pin_type;
+    self->pin_id = args[ARG_id].u_int;
+    self->key_bind = SDL_SCANCODE_UNKNOWN;
+    self->mouse_bind = 0;
+    self->pull = args[ARG_pull].u_int;
+    return MP_OBJ_FROM_PTR(self);
+}
+
+//
+// Print implementation for SdlPin
+//
+
+void mp_sdl_pin_print(mp_print_t *print, mp_obj_t self_in, mp_print_kind_t kind) {
+    (void)kind;
+    mp_sdl_pin_obj_t *self = MP_OBJ_TO_PTR(self_in);
+    mp_printf(print, "SdlPin(pin_id=%d, key_bind=%d, mouse_bind=%d, pull=%d)", self->pin_id, self->key_bind, self->mouse_bind, self->pull);
+}
+
+static const mp_rom_map_elem_t mp_sdl_pin_locals_dict_table[] = {
+    { MP_ROM_QSTR(MP_QSTR_value), MP_ROM_PTR(&mp_sdl_pin_value_obj) },
+    { MP_ROM_QSTR(MP_QSTR_init), MP_ROM_PTR(&mp_sdl_pin_init_obj) },
+    { MP_ROM_QSTR(MP_QSTR_deinit), MP_ROM_PTR(&mp_sdl_pin_deinit_obj) },
+    { MP_ROM_QSTR(MP_QSTR_bind_key), MP_ROM_PTR(&mp_sdl_pin_bind_key_obj) },
+    { MP_ROM_QSTR(MP_QSTR_bind_mouse), MP_ROM_PTR(&mp_sdl_pin_bind_mouse_obj) },
+    { MP_ROM_QSTR(MP_QSTR_set_pull), MP_ROM_PTR(&mp_sdl_pin_set_pull_obj) },
+    { MP_ROM_QSTR(MP_QSTR_info), MP_ROM_PTR(&mp_sdl_pin_info_obj) },
+    { MP_ROM_QSTR(MP_QSTR_IN), MP_ROM_INT(0) },
+    { MP_ROM_QSTR(MP_QSTR_OUT), MP_ROM_INT(1) },
+    { MP_ROM_QSTR(MP_QSTR_PULL_NONE), MP_ROM_INT(0) },
+    { MP_ROM_QSTR(MP_QSTR_PULL_UP), MP_ROM_INT(1) },
+    { MP_ROM_QSTR(MP_QSTR_PULL_DOWN), MP_ROM_INT(2) },
+};
+static MP_DEFINE_CONST_DICT(mp_sdl_pin_locals_dict, mp_sdl_pin_locals_dict_table);
+
+MP_DEFINE_CONST_OBJ_TYPE(
+    mp_sdl_pin_type,
+    MP_QSTR_SdlPin,
+    MP_TYPE_FLAG_NONE,
+    print, mp_sdl_pin_print,
+    make_new, mp_sdl_pin_make_new,
+    protocol, &sdl_pin_p,
+    locals_dict, &mp_sdl_pin_locals_dict);
 
 static const mp_rom_map_elem_t s3lcd_module_globals_table[] = {
     {MP_ROM_QSTR(MP_QSTR___name__), MP_OBJ_NEW_QSTR(MP_QSTR_s3lcd)},
@@ -3145,6 +3372,7 @@ static const mp_rom_map_elem_t s3lcd_module_globals_table[] = {
     {MP_ROM_QSTR(MP_QSTR_MAGENTA), MP_ROM_INT(MAGENTA)},
     {MP_ROM_QSTR(MP_QSTR_YELLOW), MP_ROM_INT(YELLOW)},
     {MP_ROM_QSTR(MP_QSTR_WHITE), MP_ROM_INT(WHITE)},
+    {MP_ROM_QSTR(MP_QSTR_Pin), (mp_obj_t)&mp_sdl_pin_type},
     {MP_ROM_QSTR(MP_QSTR_TRANSPARENT), MP_ROM_INT(-1)},
     {MP_ROM_QSTR(MP_QSTR_WRAP), MP_ROM_INT(OPTIONS_WRAP)},
     {MP_ROM_QSTR(MP_QSTR_WRAP_H), MP_ROM_INT(OPTIONS_WRAP_H)},
@@ -3159,3 +3387,56 @@ const mp_obj_module_t mp_module_s3lcd = {
 };
 
 MP_REGISTER_MODULE(MP_QSTR_s3lcd, mp_module_s3lcd);
+
+//
+// Pin ioctl implementation
+//
+
+mp_uint_t sdl_pin_ioctl(mp_obj_t self_in, mp_uint_t request, mp_uint_t arg, int *errcode) {
+    mp_sdl_pin_obj_t *self = MP_OBJ_TO_PTR(self_in);
+
+    switch (request) {
+        case MP_PIN_READ: {
+            // Check if mapped to a keyboard key
+            if (self->key_bind != SDL_SCANCODE_UNKNOWN) {
+                const Uint8 *state = SDL_GetKeyboardState(NULL);
+                int down = state[self->key_bind] ? 1 : 0; // 1 if key is held down
+                // If a pull-up is configured, default is 1 and press yields 0
+                if (self->pull == 3) { // PULL_UP
+                    return down ? 0 : 1;
+                } else if (self->pull == 4) { // PULL_DOWN
+                    return down ? 1 : 0;
+                }
+                // No pull configured: pressed -> 1
+                return down ? 1 : 0;
+            }
+
+            // Check if mapped to a mouse button
+            if (self->mouse_bind != 0) {
+                Uint32 mouse_state = SDL_GetMouseState(NULL, NULL);
+                int down = (mouse_state & SDL_BUTTON(self->mouse_bind)) ? 1 : 0;
+                if (self->pull == 3) { // PULL_UP
+                    return down ? 0 : 1;
+                } else if (self->pull == 4) { // PULL_DOWN
+                    return down ? 1 : 0;
+                }
+                return down ? 1 : 0;
+            }
+
+            // No binding: return default based on pull
+            if (self->pull == 3) { // PULL_UP -> default high
+                return 1;
+            } else if (self->pull == 4) { // PULL_DOWN -> default low
+                return 0;
+            }
+            return 0;
+        }
+
+        case MP_PIN_WRITE:
+            return 0;
+
+        default:
+            *errcode = MP_EINVAL;
+            return -1;
+    }
+}

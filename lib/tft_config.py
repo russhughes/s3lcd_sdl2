@@ -49,11 +49,11 @@ def config(rotation=0, width=320, height=240, options=0):
     """
     if rotation == WIDE:
         width, height = 320, 240
-        x_scale, y_scale = 2, 2
+        x_scale, y_scale = 1, 1
 
     elif rotation == TALL:
         width, height = 240, 320
-        x_scale, y_scale = 2, 2
+        x_scale, y_scale = 1, 1
 
     return s3lcd.Display(width, height, x_scale=x_scale, y_scale=y_scale, options=options)
 

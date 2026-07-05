@@ -138,4 +138,16 @@ mp_obj_t s3lcd_make_new(const mp_obj_type_t *type, size_t n_args, size_t n_kw, c
 extern void draw_pixel(s3lcd_obj_t *self, int16_t x, int16_t y, uint16_t color, uint8_t alpha);
 extern void fast_hline(s3lcd_obj_t *self, int16_t x, int16_t y, int16_t w, uint16_t color, uint8_t alpha);
 
-#endif // __ST7796_H__
+// Custom Virtual Pin Object
+typedef struct _mp_sdl_pin_obj_t {
+    mp_obj_base_t base;
+    int pin_id;             // Track which virtual pin this is (e.g., Pin 0, Pin 1)
+    SDL_Scancode key_bind;  // The keyboard key tied to this pin
+    int mouse_bind;         // Alternatively, a mouse button (e.g., SDL_BUTTON_LEFT)
+    int pull;               // Pull configuration: 0 = none, 3 = PULL_UP, 4 = PULL_DOWN
+} mp_sdl_pin_obj_t;
+
+// Bind the ioctl function to the MicroPython Pin Protocol
+extern const mp_pin_p_t sdl_pin_p;
+
+#endif // __S3LCD_H__
