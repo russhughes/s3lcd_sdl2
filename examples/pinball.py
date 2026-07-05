@@ -63,7 +63,7 @@ from micropython import const
 #   Adjust these constants to change the game play
 #
 
-FLIPPER_SPEED = const(12)  # flipper speed
+FLIPPER_SPEED = const(18)  # flipper speed
 GRAVITY = -0.8  # gravity (negative y direction)
 
 # If the ball passes thru your flippers you may need to chage
