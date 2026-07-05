@@ -36,16 +36,6 @@
 #include "miniz.h"
 #include "pngle.h"
 
-#include "py/obj.h"
-#include "py/objstr.h"
-#include "py/objmodule.h"
-#include "py/runtime.h"
-#include "py/builtin.h"
-#include "py/mphal.h"
-#include "mpfile.h"
-
-#include "s3lcd.h"
-
 #ifndef MIN
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #endif

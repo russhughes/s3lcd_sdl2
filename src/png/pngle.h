@@ -27,6 +27,16 @@
 
 #include <stdint.h>
 
+#include "py/obj.h"
+#include "py/objstr.h"
+#include "py/objmodule.h"
+#include "py/runtime.h"
+#include "py/builtin.h"
+#include "py/mphal.h"
+#include "mpfile.h"
+
+#include "s3lcd.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -42,7 +52,9 @@ typedef void (*pngle_done_callback_t)(pngle_t *pngle);
 // ----------------
 // Basic interfaces
 // ----------------
-pngle_t *pngle_new();
+// pngle_t *pngle_new();
+pngle_t *pngle_new(s3lcd_obj_t *self);
+
 void pngle_destroy(pngle_t *pngle);
 void pngle_reset(pngle_t *pngle); // clear its internal state (not applied to pngle_set_* functions)
 const char *pngle_error(pngle_t *pngle);
