@@ -3053,7 +3053,7 @@ mp_obj_t s3lcd_make_new(
         mp_raise_msg_varg(&mp_type_RuntimeError, MP_ERROR_TEXT("SDL_Init error: %s\n"), SDL_GetError());
     }
 
-    SDL_SetRelativeMouseMode(SDL_TRUE);
+    SDL_SetRelativeMouseMode(SDL_FALSE);
 
     self->win = SDL_CreateWindow(
         self->title,
@@ -3063,6 +3063,7 @@ mp_obj_t s3lcd_make_new(
         self->height * self->y_scale,
         self->window_flags);
 
+    SDL_ShowCursor(SDL_ENABLE);
     SDL_ShowWindow(self->win);
     SDL_RestoreWindow(self->win);
     SDL_RaiseWindow(self->win);
