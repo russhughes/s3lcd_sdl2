@@ -7,6 +7,7 @@ paint.py
 """
 
 # pylint: disable=import-error
+from micropython import const
 import tft_config
 import s3lcd
 
