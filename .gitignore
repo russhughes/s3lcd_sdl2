@@ -4,6 +4,7 @@ __pycache__
 sphinx/build
 sphinx/_build
 sphinx/_static/BAK
+typing
 *~
 *.pyc
 *.o
