@@ -46,7 +46,6 @@ def main():
 
         while True:
             for rotation in range(4):
-                now = time.ticks_ms()
                 tft.rotation(rotation)
                 tft.fill(0)
                 col_max = tft.width() - font.WIDTH * 6
@@ -71,8 +70,6 @@ def main():
                     )
 
                     tft.show()
-
-                # print(time.ticks_ms() - now, "ms")
 
     finally:
         tft_config.deinit(tft)

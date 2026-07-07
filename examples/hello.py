@@ -79,7 +79,6 @@ def main():
                 col_max = tft.width() - font.WIDTH * 6
                 row_max = tft.height() - font.HEIGHT
 
-                now = time.ticks_ms()
                 for i in range(50):
                     wheel = (wheel + 43) % 255
                     opacity = i * 255 // 10

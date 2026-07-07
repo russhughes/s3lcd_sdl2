@@ -19,6 +19,7 @@ tft_config.cd_to_path(__file__)
 gc.enable()
 gc.collect()
 
+FRAME_TIME = 20  # ms
 LOGO_WIDTH = 64
 LOGO_HEIGHT = 64
 
@@ -41,13 +42,13 @@ def main():
         yd = 2
 
         bitmap, bitmap_width, bitmap_height = tft.jpg_decode("logo-64x64.jpg")
-        ticks = 1000 // 45
 
         while True:
-            last = time.ticks_ms()
             tft.clear(0)
             tft.blit_buffer(bitmap, col, row, bitmap_width, bitmap_height)
-            tft.show()
+
+            # show and delay to get a consistent frame rate
+            time.sleep_ms(tft.show(FRAME_TIME))
 
             # Update the position to bounce the bitmap around the screen
             col += xd
@@ -57,9 +58,6 @@ def main():
             row += yd
             if row <= -LOGO_HEIGHT - 1 or row > height:
                 yd = -yd
-
-            if time.ticks_ms() - last < ticks:
-                time.sleep_ms(ticks - (time.ticks_ms() - last))
 
     finally:
         tft.deinit()
