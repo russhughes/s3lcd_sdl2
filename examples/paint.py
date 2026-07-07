@@ -11,18 +11,17 @@ from micropython import const
 import tft_config
 import s3lcd
 
-# pylint: disable=undefined-variable
-BLACK = const(0x0000)
-BLUE = const(0x001F)
-RED = const(0xF800)
-GREEN = const(0x07E0)
-CYAN = const(0x07FF)
-MAGENTA = const(0xF81F)
-YELLOW = const(0xFFE0)
-WHITE = const(0xFFFF)
-
 # color swatches
-COLORS = [BLACK, BLUE, RED, GREEN, CYAN, MAGENTA, YELLOW, WHITE]
+COLORS = [
+    s3lcd.BLACK,
+    s3lcd.BLUE,
+    s3lcd.RED,
+    s3lcd.GREEN,
+    s3lcd.CYAN,
+    s3lcd.MAGENTA,
+    s3lcd.YELLOW,
+    s3lcd.WHITE,
+]
 
 tft = tft_config.config(tft_config.WIDE)
 
@@ -55,7 +54,7 @@ def highlight_swatch(display, index, color, sw_w, sw_h, sw_y):
     border = max(2, min(sw_w, sw_h) // 8)
     if border * 2 >= sw_w or border * 2 >= sw_h:
         border = 1
-    display.fill_rect(x, sw_y, sw_w, sw_h, WHITE)
+    display.fill_rect(x, sw_y, sw_w, sw_h, s3lcd.WHITE)
     display.fill_rect(
         x + border, sw_y + border, sw_w - 2 * border, sw_h - 2 * border, color
     )
@@ -78,7 +77,7 @@ def main():
     tft.init()
     width = tft.width()
     height = tft.height()
-    tft.fill(BLACK)
+    tft.fill(s3lcd.BLACK)
 
     sw_count, sw_w, sw_h, sw_y = compute_swatches(width, height, COLORS)
     draw_swatches(tft, COLORS, sw_w, sw_h, sw_y)
