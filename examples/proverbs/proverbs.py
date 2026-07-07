@@ -2,37 +2,35 @@
 proverbs.py
 ===========
 
-    Displays what I hope are chinese proverbs in simplified chinese to test UTF-8
-    font support.
+    Display what I hope are proverbs in simplified Chinese to test
+    UTF-8 font support.
 
 """
 
-import utime
+import time
+
+import notosanssc as font
 import s3lcd
 import tft_config
-import notosanssc as font
+
 
 # Change directory to the one containing this file so we can import
 # modules and read files living next to this one.
 tft_config.cd_to_path(__file__)
 
-tft = tft_config.config(tft_config.WIDE)
 
-
-def cycle(p):
-    """return the next item in a list"""
-    try:
-        len(p)
-    except TypeError:
-        cache = []
-        for i in p:
-            yield i
-            cache.append(i)
-
-        p = cache
-    while p:
-        yield from p
-
+PROVERBS = (
+    "一口吃不成胖子",
+    "万事起头难",
+    "熟能生巧",
+    "冰冻三尺，非一日之寒",
+    "三个臭皮匠，胜过诸葛亮",
+    "今日事，今日毕",
+    "师父领进门，修行在个人",
+    "欲速则不达",
+    "百闻不如一见",
+    "不入虎穴，焉得虎子",
+)
 
 COLORS = (
     s3lcd.RED,
@@ -44,56 +42,68 @@ COLORS = (
     s3lcd.WHITE,
 )
 
-COLOR = cycle(COLORS)
+
+def cycle(items):
+    """
+    Yield items from a sequence repeatedly.
+    """
+
+    while True:
+        for item in items:
+            yield item
+
+
+def draw_centered_lines(tft, lines, color):
+    """
+    Draw multiple lines centered on the display.
+    """
+
+    line_height = font.HEIGHT + 8
+    half_height = tft.height() // 2
+    half_width = tft.width() // 2
+    half_lines_height = len(lines) * line_height // 2
+
+    for index, line in enumerate(lines):
+        half_line_width = tft.write_len(font, line) // 2
+
+        tft.write(
+            font,
+            line,
+            half_width - half_line_width,
+            half_height - half_lines_height + index * line_height,
+            color,
+        )
 
 
 def main():
+    """
+    Display simplified Chinese proverbs using a UTF-8 font.
+    """
 
-    proverbs = [
-        "一口吃不成胖子",
-        "万事起头难",
-        "熟能生巧",
-        "冰冻三尺，非一日之寒",
-        "三个臭皮匠，胜过诸葛亮",
-        "今日事，今日毕",
-        "师父领进门，修行在个人",
-        "欲速则不达",
-        "百闻不如一见",
-        "不入虎穴，焉得虎子",
-    ]
+    tft = None
+    colors = cycle(COLORS)
 
     try:
-        # initialize display
-        tft.init()
-        line_height = font.HEIGHT + 8
-        half_height = tft.height() // 2
-        half_width = tft.width() // 2
+        tft = tft_config.config(tft_config.WIDE)
 
+        # Initialize display.
+        tft.init()
         tft.fill(s3lcd.BLACK)
 
         while True:
-            for proverb in proverbs:
+            for proverb in PROVERBS:
                 proverb_lines = proverb.split("，")
-                half_lines_height = len(proverb_lines) * line_height // 2
+                color = next(colors)
 
                 tft.fill(s3lcd.BLACK)
-                color = next(COLOR)
-
-                for count, proverb_line in enumerate(proverb_lines):
-                    half_length = tft.write_len(font, proverb_line) // 2
-
-                    tft.write(
-                        font,
-                        proverb_line,
-                        half_width - half_length,
-                        half_height - half_lines_height + count * line_height,
-                        color,
-                    )
+                draw_centered_lines(tft, proverb_lines, color)
                 tft.show()
-                utime.sleep(5)
+
+                time.sleep(5)
 
     finally:
-        tft.deinit()
+        if tft is not None:
+            tft.deinit()
 
 
 main()
