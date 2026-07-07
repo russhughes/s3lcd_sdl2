@@ -8,7 +8,7 @@
 jpg_tests.py
 ============
 
-    Randomly draw MicroPython logo on the display using various methods.
+    Randomly draw MicroPython logos on the display using various methods.
 
 .. literalinclude:: ../../examples/jpg_tests/jpg_tests.py
    :language: python

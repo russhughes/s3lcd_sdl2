@@ -130,6 +130,7 @@
 <li class="toctree-l3"><a class="reference internal" href="font_decode.html">font_decode.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="hello.html">hello.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="hershey.html">hershey.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="in_the_ceiling.html">in_the_ceiling.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="jpg_bounce.html">bounce_jpg.py</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">logo.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="jpg_tests.html">jpg_tests.py</a></li>
@@ -144,7 +145,6 @@
 <li class="toctree-l3"><a class="reference internal" href="scroll.html">scroll.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="tiny_hello.html">tiny_hello.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="tiny_toasters.html">tiny_toasters.py</a></li>
-<li class="toctree-l3"><a class="reference internal" href="toasters.html">toasters.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="watch.html">watch.py</a></li>
 </ul>
 </li>
@@ -217,31 +217,31 @@
 <span class="linenos"> 5</span><span class="sd">    Draw the MicroPython Logo.</span>
 <span class="linenos"> 6</span>
 <span class="linenos"> 7</span><span class="sd">&quot;&quot;&quot;</span>
-<span class="linenos"> 8</span>
-<span class="linenos"> 9</span><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+<span class="linenos"> 8</span><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="linenos"> 9</span>
 <span class="linenos">10</span><span class="kn">import</span><span class="w"> </span><span class="nn">tft_config</span>
 <span class="linenos">11</span>
 <span class="linenos">12</span><span class="c1"># Change directory to the one containing this file so we can import</span>
 <span class="linenos">13</span><span class="c1"># modules and read files living next to this one.</span>
 <span class="linenos">14</span><span class="n">tft_config</span><span class="o">.</span><span class="n">cd_to_path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span>
 <span class="linenos">15</span>
-<span class="linenos">16</span><span class="n">tft</span> <span class="o">=</span> <span class="n">tft_config</span><span class="o">.</span><span class="n">config</span><span class="p">(</span><span class="n">tft_config</span><span class="o">.</span><span class="n">WIDE</span><span class="p">)</span>
-<span class="linenos">17</span>
-<span class="linenos">18</span>
-<span class="linenos">19</span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
-<span class="linenos">20</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="linenos">21</span><span class="sd">    Decode and draw jpg on display</span>
-<span class="linenos">22</span><span class="sd">    &quot;&quot;&quot;</span>
-<span class="linenos">23</span>
-<span class="linenos">24</span>    <span class="k">try</span><span class="p">:</span>
-<span class="linenos">25</span>        <span class="n">tft</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>
-<span class="linenos">26</span>        <span class="n">width</span><span class="o">=</span><span class="n">tft</span><span class="o">.</span><span class="n">width</span><span class="p">()</span>
-<span class="linenos">27</span>        <span class="n">height</span><span class="o">=</span><span class="n">tft</span><span class="o">.</span><span class="n">height</span><span class="p">()</span>
-<span class="linenos">28</span>
-<span class="linenos">29</span>        <span class="n">image</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">&#39;logo-</span><span class="si">{</span><span class="n">width</span><span class="si">}</span><span class="s1">x</span><span class="si">{</span><span class="n">height</span><span class="si">}</span><span class="s1">.jpg&#39;</span>
-<span class="linenos">30</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Loading </span><span class="si">{</span><span class="n">image</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<span class="linenos">31</span>        <span class="n">tft</span><span class="o">.</span><span class="n">jpg</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
-<span class="linenos">32</span>        <span class="n">tft</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="linenos">16</span>
+<span class="linenos">17</span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+<span class="linenos">18</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos">19</span><span class="sd">    Decode and draw jpg on display</span>
+<span class="linenos">20</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos">21</span>
+<span class="linenos">22</span>    <span class="k">try</span><span class="p">:</span>
+<span class="linenos">23</span>        <span class="n">tft</span> <span class="o">=</span> <span class="n">tft_config</span><span class="o">.</span><span class="n">config</span><span class="p">(</span><span class="n">tft_config</span><span class="o">.</span><span class="n">WIDE</span><span class="p">)</span>
+<span class="linenos">24</span>        <span class="n">tft</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>
+<span class="linenos">25</span>        <span class="n">width</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">width</span><span class="p">()</span>
+<span class="linenos">26</span>        <span class="n">height</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">height</span><span class="p">()</span>
+<span class="linenos">27</span>
+<span class="linenos">28</span>        <span class="n">image</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;logo-</span><span class="si">{</span><span class="n">width</span><span class="si">}</span><span class="s2">x</span><span class="si">{</span><span class="n">height</span><span class="si">}</span><span class="s2">.jpg&quot;</span>
+<span class="linenos">29</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Loading </span><span class="si">{</span><span class="n">image</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="linenos">30</span>        <span class="n">tft</span><span class="o">.</span><span class="n">jpg</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="linenos">31</span>        <span class="n">tft</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="linenos">32</span>        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
 <span class="linenos">33</span>
 <span class="linenos">34</span>    <span class="k">finally</span><span class="p">:</span>
 <span class="linenos">35</span>        <span class="n">tft</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>

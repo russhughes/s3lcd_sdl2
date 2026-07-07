@@ -8,9 +8,9 @@
 arcs.py
 =======
 
-  Arcs and Filled Arcs
+    Arcs and filled arcs.
 
-Draw Arcs and Filled Arcs on the display.
+    Draw colored filled arcs and white outline arcs on the display.
 
 .. literalinclude:: ../../examples/arcs.py
    :language: python

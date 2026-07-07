@@ -172,8 +172,6 @@ write a string or character to the display.
 
 .. method:: bitmap(bitmap, x, y, alpha)
 
-Draw a bitmap at x, y, clipping any part that falls outside the display. Negative
-x and y positions are allowed.
 
     * **Required Parameters:**
         * ``bitmap``: a tuple of (width, height, data)
@@ -188,9 +186,6 @@ x and y positions are allowed.
 .. method:: bitmap2(bitmap, x, y, alpha, index)
 
 bitmap: a bitmap module created by imgtobitmap.py utility
-
-Draw a bitmap module at x, y, clipping any part that falls outside the display.
-Negative x and y positions are allowed.
 
     * **Required Parameters:**
         * ``x``: x position

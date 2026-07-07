@@ -130,6 +130,7 @@
 <li class="toctree-l3"><a class="reference internal" href="font_decode.html">font_decode.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="hello.html">hello.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="hershey.html">hershey.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="in_the_ceiling.html">in_the_ceiling.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="jpg_bounce.html">bounce_jpg.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="jpg_logo.html">logo.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="jpg_tests.html">jpg_tests.py</a></li>
@@ -144,7 +145,6 @@
 <li class="toctree-l3"><a class="reference internal" href="scroll.html">scroll.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="tiny_hello.html">tiny_hello.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="tiny_toasters.html">tiny_toasters.py</a></li>
-<li class="toctree-l3"><a class="reference internal" href="toasters.html">toasters.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="watch.html">watch.py</a></li>
 </ul>
 </li>
@@ -208,139 +208,179 @@
 <section id="arcs-py">
 <h1>arcs.py<a class="headerlink" href="#arcs-py" title="Link to this heading"></a></h1>
 <blockquote>
-<div><p>Arcs and Filled Arcs</p>
+<div><p>Arcs and filled arcs.</p>
+<p>Draw colored filled arcs and white outline arcs on the display.</p>
 </div></blockquote>
-<p>Draw Arcs and Filled Arcs on the display.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos">  1</span><span class="sd">&quot;&quot;&quot;</span>
 <span class="linenos">  2</span><span class="sd">arcs.py</span>
 <span class="linenos">  3</span><span class="sd">=======</span>
 <span class="linenos">  4</span>
-<span class="linenos">  5</span><span class="sd">  Arcs and Filled Arcs</span>
+<span class="linenos">  5</span><span class="sd">    Arcs and filled arcs.</span>
 <span class="linenos">  6</span>
-<span class="linenos">  7</span><span class="sd">Draw Arcs and Filled Arcs on the display.</span>
-<span class="linenos">  8</span><span class="sd">&quot;&quot;&quot;</span>
-<span class="linenos">  9</span>
-<span class="linenos"> 10</span><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
-<span class="linenos"> 11</span><span class="kn">import</span><span class="w"> </span><span class="nn">s3lcd</span>
-<span class="linenos"> 12</span><span class="kn">import</span><span class="w"> </span><span class="nn">tft_config</span>
-<span class="linenos"> 13</span>
-<span class="linenos"> 14</span><span class="kn">from</span><span class="w"> </span><span class="nn">micropython</span><span class="w"> </span><span class="kn">import</span> <span class="n">const</span>
+<span class="linenos">  7</span><span class="sd">    Draw colored filled arcs and white outline arcs on the display.</span>
+<span class="linenos">  8</span>
+<span class="linenos">  9</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 10</span>
+<span class="linenos"> 11</span><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="linenos"> 12</span>
+<span class="linenos"> 13</span><span class="kn">import</span><span class="w"> </span><span class="nn">s3lcd</span>
+<span class="linenos"> 14</span><span class="kn">import</span><span class="w"> </span><span class="nn">tft_config</span>
 <span class="linenos"> 15</span>
-<span class="linenos"> 16</span><span class="c1"># Constants</span>
-<span class="linenos"> 17</span><span class="n">_FPS</span> <span class="o">=</span> <span class="n">const</span><span class="p">(</span><span class="mi">30</span><span class="p">)</span>              <span class="c1"># Frames per second</span>
-<span class="linenos"> 18</span><span class="n">_FRAME_TIME</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1000</span> <span class="o">//</span> <span class="n">_FPS</span><span class="p">)</span>  <span class="c1"># Frame time in milliseconds</span>
-<span class="linenos"> 19</span><span class="n">_STEP_SIZE</span> <span class="o">=</span> <span class="n">const</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>         <span class="c1"># Step size for the color wheel</span>
-<span class="linenos"> 20</span><span class="n">_SEGMENT_SIZE</span> <span class="o">=</span> <span class="n">const</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>      <span class="c1"># Step size for the arcs</span>
-<span class="linenos"> 21</span><span class="n">_MIN_FRACTION</span> <span class="o">=</span> <span class="n">const</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span>     <span class="c1"># Minimum fraction of the display&#39;s height</span>
-<span class="linenos"> 22</span><span class="n">_MAX_FRACTION</span> <span class="o">=</span> <span class="n">const</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>    <span class="c1"># Maximum fraction of the display&#39;s height</span>
-<span class="linenos"> 23</span><span class="n">_FRACTION_STEP</span> <span class="o">=</span> <span class="n">const</span><span class="p">(</span><span class="mi">33</span><span class="p">)</span>    <span class="c1"># Step size for the radii</span>
-<span class="linenos"> 24</span><span class="n">_MAX_ANGLE</span> <span class="o">=</span> <span class="n">const</span><span class="p">(</span><span class="mi">361</span><span class="p">)</span>       <span class="c1"># Maximum angle for the arcs</span>
+<span class="linenos"> 16</span><span class="kn">from</span><span class="w"> </span><span class="nn">micropython</span><span class="w"> </span><span class="kn">import</span> <span class="n">const</span>
+<span class="linenos"> 17</span>
+<span class="linenos"> 18</span>
+<span class="linenos"> 19</span><span class="n">_FPS</span> <span class="o">=</span> <span class="n">const</span><span class="p">(</span><span class="mi">30</span><span class="p">)</span>
+<span class="linenos"> 20</span><span class="n">_FRAME_TIME</span> <span class="o">=</span> <span class="n">const</span><span class="p">(</span><span class="mi">1000</span> <span class="o">//</span> <span class="n">_FPS</span><span class="p">)</span>
+<span class="linenos"> 21</span>
+<span class="linenos"> 22</span><span class="n">_COLOR_STEP</span> <span class="o">=</span> <span class="n">const</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="linenos"> 23</span><span class="n">_ARC_STEP</span> <span class="o">=</span> <span class="n">const</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+<span class="linenos"> 24</span><span class="n">_SEGMENT_SIZE</span> <span class="o">=</span> <span class="n">const</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
 <span class="linenos"> 25</span>
-<span class="linenos"> 26</span>
-<span class="linenos"> 27</span><span class="k">def</span><span class="w"> </span><span class="nf">color_wheel</span><span class="p">(</span><span class="n">step</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
-<span class="linenos"> 28</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;Generator that yields a 565 color from the color wheel&quot;&quot;&quot;</span>
-<span class="linenos"> 29</span>    <span class="n">position</span> <span class="o">=</span> <span class="mi">0</span>
-<span class="linenos"> 30</span>    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-<span class="linenos"> 31</span>        <span class="c1"># Adjust the position within the range [0, 255)</span>
-<span class="linenos"> 32</span>        <span class="n">adjusted_position</span> <span class="o">=</span> <span class="p">(</span><span class="mi">255</span> <span class="o">-</span> <span class="n">position</span><span class="p">)</span> <span class="o">%</span> <span class="mi">255</span>
-<span class="linenos"> 33</span>
-<span class="linenos"> 34</span>        <span class="c1"># Calculate the RGB values based on the adjusted position</span>
-<span class="linenos"> 35</span>        <span class="k">if</span> <span class="n">adjusted_position</span> <span class="o">&lt;</span> <span class="mi">85</span><span class="p">:</span>
-<span class="linenos"> 36</span>            <span class="n">r</span><span class="p">,</span> <span class="n">g</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="mi">255</span> <span class="o">-</span> <span class="n">adjusted_position</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">adjusted_position</span> <span class="o">*</span> <span class="mi">3</span>
-<span class="linenos"> 37</span>        <span class="k">elif</span> <span class="n">adjusted_position</span> <span class="o">&lt;</span> <span class="mi">170</span><span class="p">:</span>
-<span class="linenos"> 38</span>            <span class="n">adjusted_position</span> <span class="o">-=</span> <span class="mi">85</span>
-<span class="linenos"> 39</span>            <span class="n">r</span><span class="p">,</span> <span class="n">g</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">adjusted_position</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">255</span> <span class="o">-</span> <span class="n">adjusted_position</span> <span class="o">*</span> <span class="mi">3</span>
-<span class="linenos"> 40</span>        <span class="k">else</span><span class="p">:</span>
-<span class="linenos"> 41</span>            <span class="n">adjusted_position</span> <span class="o">-=</span> <span class="mi">170</span>
-<span class="linenos"> 42</span>            <span class="n">r</span><span class="p">,</span> <span class="n">g</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">adjusted_position</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">255</span> <span class="o">-</span> <span class="n">adjusted_position</span> <span class="o">*</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">0</span>
-<span class="linenos"> 43</span>
-<span class="linenos"> 44</span>        <span class="c1"># Yield the next color in the wheel</span>
-<span class="linenos"> 45</span>        <span class="k">yield</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">color565</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">g</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
-<span class="linenos"> 46</span>
-<span class="linenos"> 47</span>        <span class="c1"># Move to the next position in the wheel</span>
-<span class="linenos"> 48</span>        <span class="n">position</span> <span class="o">=</span> <span class="p">(</span><span class="n">position</span> <span class="o">+</span> <span class="n">step</span><span class="p">)</span> <span class="o">%</span> <span class="mi">255</span>
-<span class="linenos"> 49</span>
-<span class="linenos"> 50</span>
-<span class="linenos"> 51</span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
-<span class="linenos"> 52</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="linenos"> 53</span><span class="sd">    This function initializes the display and draws a series of colored arcs in a continuous loop.</span>
-<span class="linenos"> 54</span><span class="sd">    &quot;&quot;&quot;</span>
-<span class="linenos"> 55</span>
-<span class="linenos"> 56</span>    <span class="c1"># Initialize the TFT display and fill it with black color</span>
-<span class="linenos"> 57</span>    <span class="n">tft</span> <span class="o">=</span> <span class="n">tft_config</span><span class="o">.</span><span class="n">config</span><span class="p">(</span><span class="n">tft_config</span><span class="o">.</span><span class="n">WIDE</span><span class="p">)</span>
-<span class="linenos"> 58</span>    <span class="n">tft</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>
-<span class="linenos"> 59</span>    <span class="n">tft</span><span class="o">.</span><span class="n">fill</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-<span class="linenos"> 60</span>
-<span class="linenos"> 61</span>    <span class="c1"># Get the width and height of the display</span>
-<span class="linenos"> 62</span>    <span class="n">width</span><span class="p">,</span> <span class="n">height</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">width</span><span class="p">(),</span> <span class="n">tft</span><span class="o">.</span><span class="n">height</span><span class="p">()</span>
+<span class="linenos"> 26</span><span class="n">_MIN_FRACTION</span> <span class="o">=</span> <span class="n">const</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span>
+<span class="linenos"> 27</span><span class="n">_MAX_FRACTION</span> <span class="o">=</span> <span class="n">const</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
+<span class="linenos"> 28</span><span class="n">_FRACTION_STEP</span> <span class="o">=</span> <span class="n">const</span><span class="p">(</span><span class="mi">33</span><span class="p">)</span>
+<span class="linenos"> 29</span>
+<span class="linenos"> 30</span><span class="n">_MAX_ANGLE</span> <span class="o">=</span> <span class="n">const</span><span class="p">(</span><span class="mi">361</span><span class="p">)</span>
+<span class="linenos"> 31</span>
+<span class="linenos"> 32</span>
+<span class="linenos"> 33</span><span class="k">def</span><span class="w"> </span><span class="nf">color_wheel</span><span class="p">(</span><span class="n">step</span><span class="o">=</span><span class="n">_COLOR_STEP</span><span class="p">):</span>
+<span class="linenos"> 34</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 35</span><span class="sd">    Yield RGB565 colors from a color wheel.</span>
+<span class="linenos"> 36</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 37</span>
+<span class="linenos"> 38</span>    <span class="n">position</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="linenos"> 39</span>
+<span class="linenos"> 40</span>    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+<span class="linenos"> 41</span>        <span class="n">pos</span> <span class="o">=</span> <span class="p">(</span><span class="mi">255</span> <span class="o">-</span> <span class="n">position</span><span class="p">)</span> <span class="o">%</span> <span class="mi">255</span>
+<span class="linenos"> 42</span>
+<span class="linenos"> 43</span>        <span class="k">if</span> <span class="n">pos</span> <span class="o">&lt;</span> <span class="mi">85</span><span class="p">:</span>
+<span class="linenos"> 44</span>            <span class="n">red</span> <span class="o">=</span> <span class="mi">255</span> <span class="o">-</span> <span class="n">pos</span> <span class="o">*</span> <span class="mi">3</span>
+<span class="linenos"> 45</span>            <span class="n">green</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="linenos"> 46</span>            <span class="n">blue</span> <span class="o">=</span> <span class="n">pos</span> <span class="o">*</span> <span class="mi">3</span>
+<span class="linenos"> 47</span>
+<span class="linenos"> 48</span>        <span class="k">elif</span> <span class="n">pos</span> <span class="o">&lt;</span> <span class="mi">170</span><span class="p">:</span>
+<span class="linenos"> 49</span>            <span class="n">pos</span> <span class="o">-=</span> <span class="mi">85</span>
+<span class="linenos"> 50</span>            <span class="n">red</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="linenos"> 51</span>            <span class="n">green</span> <span class="o">=</span> <span class="n">pos</span> <span class="o">*</span> <span class="mi">3</span>
+<span class="linenos"> 52</span>            <span class="n">blue</span> <span class="o">=</span> <span class="mi">255</span> <span class="o">-</span> <span class="n">pos</span> <span class="o">*</span> <span class="mi">3</span>
+<span class="linenos"> 53</span>
+<span class="linenos"> 54</span>        <span class="k">else</span><span class="p">:</span>
+<span class="linenos"> 55</span>            <span class="n">pos</span> <span class="o">-=</span> <span class="mi">170</span>
+<span class="linenos"> 56</span>            <span class="n">red</span> <span class="o">=</span> <span class="n">pos</span> <span class="o">*</span> <span class="mi">3</span>
+<span class="linenos"> 57</span>            <span class="n">green</span> <span class="o">=</span> <span class="mi">255</span> <span class="o">-</span> <span class="n">pos</span> <span class="o">*</span> <span class="mi">3</span>
+<span class="linenos"> 58</span>            <span class="n">blue</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="linenos"> 59</span>
+<span class="linenos"> 60</span>        <span class="k">yield</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">color565</span><span class="p">(</span><span class="n">red</span><span class="p">,</span> <span class="n">green</span><span class="p">,</span> <span class="n">blue</span><span class="p">)</span>
+<span class="linenos"> 61</span>
+<span class="linenos"> 62</span>        <span class="n">position</span> <span class="o">=</span> <span class="p">(</span><span class="n">position</span> <span class="o">+</span> <span class="n">step</span><span class="p">)</span> <span class="o">%</span> <span class="mi">255</span>
 <span class="linenos"> 63</span>
-<span class="linenos"> 64</span>    <span class="c1"># Calculate the center of the display</span>
-<span class="linenos"> 65</span>    <span class="n">center_x</span><span class="p">,</span> <span class="n">center_y</span> <span class="o">=</span> <span class="n">width</span> <span class="o">//</span> <span class="mi">2</span><span class="p">,</span> <span class="n">height</span> <span class="o">//</span> <span class="mi">2</span>
-<span class="linenos"> 66</span>
-<span class="linenos"> 67</span>    <span class="c1"># The arcs radii are equal to the half of the display&#39;s smaller dimension</span>
-<span class="linenos"> 68</span>    <span class="n">radius_x</span> <span class="o">=</span> <span class="n">radius_y</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">center_x</span><span class="p">,</span> <span class="n">center_y</span><span class="p">)</span> <span class="o">-</span><span class="mi">1</span>
+<span class="linenos"> 64</span>
+<span class="linenos"> 65</span><span class="k">def</span><span class="w"> </span><span class="nf">poll_events</span><span class="p">(</span><span class="n">tft</span><span class="p">):</span>
+<span class="linenos"> 66</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 67</span><span class="sd">    Return False if the SDL window was closed.</span>
+<span class="linenos"> 68</span><span class="sd">    &quot;&quot;&quot;</span>
 <span class="linenos"> 69</span>
-<span class="linenos"> 70</span>    <span class="c1"># Create a color wheel generator</span>
-<span class="linenos"> 71</span>    <span class="n">wheel</span> <span class="o">=</span> <span class="n">color_wheel</span><span class="p">()</span>
+<span class="linenos"> 70</span>    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+<span class="linenos"> 71</span>        <span class="n">event</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">poll_event</span><span class="p">()</span>
 <span class="linenos"> 72</span>
-<span class="linenos"> 73</span>    <span class="c1"># Get the current time in milliseconds</span>
-<span class="linenos"> 74</span>    <span class="n">last_frame_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">ticks_ms</span><span class="p">()</span>
+<span class="linenos"> 73</span>        <span class="k">if</span> <span class="ow">not</span> <span class="n">event</span><span class="p">:</span>
+<span class="linenos"> 74</span>            <span class="k">return</span> <span class="kc">True</span>
 <span class="linenos"> 75</span>
-<span class="linenos"> 76</span>    <span class="c1"># Enter an infinite loop</span>
-<span class="linenos"> 77</span>    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+<span class="linenos"> 76</span>        <span class="k">if</span> <span class="n">event</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">SDL_QUIT</span><span class="p">:</span>
+<span class="linenos"> 77</span>            <span class="k">return</span> <span class="kc">False</span>
 <span class="linenos"> 78</span>
-<span class="linenos"> 79</span>        <span class="c1"># The start angle for the arcs</span>
-<span class="linenos"> 80</span>        <span class="n">start_angle</span> <span class="o">=</span> <span class="mi">0</span>
-<span class="linenos"> 81</span>
-<span class="linenos"> 82</span>        <span class="c1"># Draw a series of arcs with increasing start and end angles</span>
-<span class="linenos"> 83</span>        <span class="k">for</span> <span class="n">end_angle</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">_MAX_ANGLE</span><span class="p">,</span> <span class="n">_STEP_SIZE</span><span class="p">):</span>
-<span class="linenos"> 84</span>            <span class="c1"># Draw a filled arc with a color from the color wheel</span>
-<span class="linenos"> 85</span>            <span class="n">tft</span><span class="o">.</span><span class="n">fill_arc</span><span class="p">(</span>
-<span class="linenos"> 86</span>                <span class="n">center_x</span><span class="p">,</span>
-<span class="linenos"> 87</span>                <span class="n">center_y</span><span class="p">,</span>
-<span class="linenos"> 88</span>                <span class="n">start_angle</span><span class="p">,</span>
-<span class="linenos"> 89</span>                <span class="n">end_angle</span><span class="p">,</span>
-<span class="linenos"> 90</span>                <span class="n">_SEGMENT_SIZE</span><span class="p">,</span>
-<span class="linenos"> 91</span>                <span class="n">radius_x</span><span class="p">,</span>
-<span class="linenos"> 92</span>                <span class="n">radius_y</span><span class="p">,</span>
-<span class="linenos"> 93</span>                <span class="nb">next</span><span class="p">(</span><span class="n">wheel</span><span class="p">),</span>
-<span class="linenos"> 94</span>            <span class="p">)</span>
+<span class="linenos"> 79</span>
+<span class="linenos"> 80</span><span class="k">def</span><span class="w"> </span><span class="nf">arc_radii</span><span class="p">(</span><span class="n">center_y</span><span class="p">):</span>
+<span class="linenos"> 81</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 82</span><span class="sd">    Return the radii used for the white outline arcs.</span>
+<span class="linenos"> 83</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 84</span>
+<span class="linenos"> 85</span>    <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span>
+<span class="linenos"> 86</span>        <span class="nb">int</span><span class="p">(</span><span class="n">fraction</span> <span class="o">*</span> <span class="n">center_y</span> <span class="o">/</span> <span class="mi">100</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span>
+<span class="linenos"> 87</span>        <span class="k">for</span> <span class="n">fraction</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">_MIN_FRACTION</span><span class="p">,</span> <span class="n">_MAX_FRACTION</span><span class="p">,</span> <span class="n">_FRACTION_STEP</span><span class="p">)</span>
+<span class="linenos"> 88</span>    <span class="p">)</span>
+<span class="linenos"> 89</span>
+<span class="linenos"> 90</span>
+<span class="linenos"> 91</span><span class="k">def</span><span class="w"> </span><span class="nf">draw_outline_arcs</span><span class="p">(</span><span class="n">tft</span><span class="p">,</span> <span class="n">center_x</span><span class="p">,</span> <span class="n">center_y</span><span class="p">,</span> <span class="n">start_angle</span><span class="p">,</span> <span class="n">end_angle</span><span class="p">,</span> <span class="n">radii</span><span class="p">):</span>
+<span class="linenos"> 92</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 93</span><span class="sd">    Draw the white outline arcs for one arc segment.</span>
+<span class="linenos"> 94</span><span class="sd">    &quot;&quot;&quot;</span>
 <span class="linenos"> 95</span>
-<span class="linenos"> 96</span>            <span class="c1"># Poll for any events and exit if the user closes the window</span>
-<span class="linenos"> 97</span>            <span class="k">while</span> <span class="n">event</span> <span class="o">:=</span> <span class="n">tft</span><span class="o">.</span><span class="n">poll_event</span><span class="p">():</span>
-<span class="linenos"> 98</span>                <span class="k">if</span> <span class="n">event</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">SDL_QUIT</span><span class="p">:</span>
-<span class="linenos"> 99</span>                    <span class="k">return</span>
-<span class="linenos">100</span>
-<span class="linenos">101</span>            <span class="c1"># Draw a series of white arcs with with increasing radii</span>
-<span class="linenos">102</span>            <span class="k">for</span> <span class="n">fraction</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">_MIN_FRACTION</span><span class="p">,</span> <span class="n">_MAX_FRACTION</span><span class="p">,</span> <span class="n">_FRACTION_STEP</span><span class="p">):</span>
-<span class="linenos">103</span>                <span class="c1"># Calculate the radius based on the fraction of the display&#39;s height</span>
-<span class="linenos">104</span>                <span class="n">radius</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">fraction</span> <span class="o">*</span> <span class="n">center_y</span> <span class="o">/</span> <span class="mi">100</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span>
-<span class="linenos">105</span>
-<span class="linenos">106</span>                <span class="c1"># Draw a white arc</span>
-<span class="linenos">107</span>                <span class="n">tft</span><span class="o">.</span><span class="n">arc</span><span class="p">(</span>
-<span class="linenos">108</span>                    <span class="n">center_x</span><span class="p">,</span>
-<span class="linenos">109</span>                    <span class="n">center_y</span><span class="p">,</span>
-<span class="linenos">110</span>                    <span class="n">start_angle</span><span class="p">,</span>
-<span class="linenos">111</span>                    <span class="n">end_angle</span><span class="p">,</span>
-<span class="linenos">112</span>                    <span class="n">_SEGMENT_SIZE</span><span class="p">,</span>
-<span class="linenos">113</span>                    <span class="n">radius</span><span class="p">,</span>
-<span class="linenos">114</span>                    <span class="n">radius</span><span class="p">,</span>
-<span class="linenos">115</span>                    <span class="mi">1</span><span class="p">,</span>
-<span class="linenos">116</span>                    <span class="n">s3lcd</span><span class="o">.</span><span class="n">WHITE</span><span class="p">,</span>
-<span class="linenos">117</span>                <span class="p">)</span>
-<span class="linenos">118</span>
-<span class="linenos">119</span>                <span class="c1"># tft.show() is called after drawing all the arcs to update the display</span>
-<span class="linenos">120</span>                <span class="c1"># if passed a FRAME_TIME is will return the number of ms to sleep to</span>
-<span class="linenos">121</span>                <span class="c1"># maintain the given framerate.</span>
-<span class="linenos">122</span>
-<span class="linenos">123</span>                <span class="n">delay_ms</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">_FRAME_TIME</span><span class="p">)</span>
-<span class="linenos">124</span>                <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="n">delay_ms</span><span class="p">)</span>
-<span class="linenos">125</span>
-<span class="linenos">126</span>            <span class="c1"># The start angle for the next arc is the end angle of the current arc</span>
-<span class="linenos">127</span>            <span class="n">start_angle</span> <span class="o">=</span> <span class="n">end_angle</span>
-<span class="linenos">128</span>
-<span class="linenos">129</span><span class="c1"># Call the main function</span>
-<span class="linenos">130</span><span class="n">main</span><span class="p">()</span>
+<span class="linenos"> 96</span>    <span class="k">for</span> <span class="n">radius</span> <span class="ow">in</span> <span class="n">radii</span><span class="p">:</span>
+<span class="linenos"> 97</span>        <span class="n">tft</span><span class="o">.</span><span class="n">arc</span><span class="p">(</span>
+<span class="linenos"> 98</span>            <span class="n">center_x</span><span class="p">,</span>
+<span class="linenos"> 99</span>            <span class="n">center_y</span><span class="p">,</span>
+<span class="linenos">100</span>            <span class="n">start_angle</span><span class="p">,</span>
+<span class="linenos">101</span>            <span class="n">end_angle</span><span class="p">,</span>
+<span class="linenos">102</span>            <span class="n">_SEGMENT_SIZE</span><span class="p">,</span>
+<span class="linenos">103</span>            <span class="n">radius</span><span class="p">,</span>
+<span class="linenos">104</span>            <span class="n">radius</span><span class="p">,</span>
+<span class="linenos">105</span>            <span class="mi">1</span><span class="p">,</span>
+<span class="linenos">106</span>            <span class="n">s3lcd</span><span class="o">.</span><span class="n">WHITE</span><span class="p">,</span>
+<span class="linenos">107</span>        <span class="p">)</span>
+<span class="linenos">108</span>
+<span class="linenos">109</span>
+<span class="linenos">110</span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+<span class="linenos">111</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos">112</span><span class="sd">    Draw animated arcs continuously.</span>
+<span class="linenos">113</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos">114</span>
+<span class="linenos">115</span>    <span class="n">tft</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="linenos">116</span>
+<span class="linenos">117</span>    <span class="k">try</span><span class="p">:</span>
+<span class="linenos">118</span>        <span class="n">tft</span> <span class="o">=</span> <span class="n">tft_config</span><span class="o">.</span><span class="n">config</span><span class="p">(</span><span class="n">tft_config</span><span class="o">.</span><span class="n">WIDE</span><span class="p">)</span>
+<span class="linenos">119</span>        <span class="n">tft</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>
+<span class="linenos">120</span>        <span class="n">tft</span><span class="o">.</span><span class="n">fill</span><span class="p">(</span><span class="n">s3lcd</span><span class="o">.</span><span class="n">BLACK</span><span class="p">)</span>
+<span class="linenos">121</span>
+<span class="linenos">122</span>        <span class="n">width</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">width</span><span class="p">()</span>
+<span class="linenos">123</span>        <span class="n">height</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">height</span><span class="p">()</span>
+<span class="linenos">124</span>
+<span class="linenos">125</span>        <span class="n">center_x</span> <span class="o">=</span> <span class="n">width</span> <span class="o">//</span> <span class="mi">2</span>
+<span class="linenos">126</span>        <span class="n">center_y</span> <span class="o">=</span> <span class="n">height</span> <span class="o">//</span> <span class="mi">2</span>
+<span class="linenos">127</span>
+<span class="linenos">128</span>        <span class="n">radius</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">center_x</span><span class="p">,</span> <span class="n">center_y</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+<span class="linenos">129</span>        <span class="n">radii</span> <span class="o">=</span> <span class="n">arc_radii</span><span class="p">(</span><span class="n">center_y</span><span class="p">)</span>
+<span class="linenos">130</span>
+<span class="linenos">131</span>        <span class="n">wheel</span> <span class="o">=</span> <span class="n">color_wheel</span><span class="p">()</span>
+<span class="linenos">132</span>
+<span class="linenos">133</span>        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+<span class="linenos">134</span>            <span class="n">start_angle</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="linenos">135</span>
+<span class="linenos">136</span>            <span class="k">for</span> <span class="n">end_angle</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">_MAX_ANGLE</span><span class="p">,</span> <span class="n">_ARC_STEP</span><span class="p">):</span>
+<span class="linenos">137</span>                <span class="n">tft</span><span class="o">.</span><span class="n">fill_arc</span><span class="p">(</span>
+<span class="linenos">138</span>                    <span class="n">center_x</span><span class="p">,</span>
+<span class="linenos">139</span>                    <span class="n">center_y</span><span class="p">,</span>
+<span class="linenos">140</span>                    <span class="n">start_angle</span><span class="p">,</span>
+<span class="linenos">141</span>                    <span class="n">end_angle</span><span class="p">,</span>
+<span class="linenos">142</span>                    <span class="n">_SEGMENT_SIZE</span><span class="p">,</span>
+<span class="linenos">143</span>                    <span class="n">radius</span><span class="p">,</span>
+<span class="linenos">144</span>                    <span class="n">radius</span><span class="p">,</span>
+<span class="linenos">145</span>                    <span class="nb">next</span><span class="p">(</span><span class="n">wheel</span><span class="p">),</span>
+<span class="linenos">146</span>                <span class="p">)</span>
+<span class="linenos">147</span>
+<span class="linenos">148</span>                <span class="n">draw_outline_arcs</span><span class="p">(</span>
+<span class="linenos">149</span>                    <span class="n">tft</span><span class="p">,</span>
+<span class="linenos">150</span>                    <span class="n">center_x</span><span class="p">,</span>
+<span class="linenos">151</span>                    <span class="n">center_y</span><span class="p">,</span>
+<span class="linenos">152</span>                    <span class="n">start_angle</span><span class="p">,</span>
+<span class="linenos">153</span>                    <span class="n">end_angle</span><span class="p">,</span>
+<span class="linenos">154</span>                    <span class="n">radii</span><span class="p">,</span>
+<span class="linenos">155</span>                <span class="p">)</span>
+<span class="linenos">156</span>
+<span class="linenos">157</span>                <span class="k">if</span> <span class="ow">not</span> <span class="n">poll_events</span><span class="p">(</span><span class="n">tft</span><span class="p">):</span>
+<span class="linenos">158</span>                    <span class="k">return</span>
+<span class="linenos">159</span>
+<span class="linenos">160</span>                <span class="n">delay_ms</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">_FRAME_TIME</span><span class="p">)</span>
+<span class="linenos">161</span>                <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="n">delay_ms</span><span class="p">)</span>
+<span class="linenos">162</span>
+<span class="linenos">163</span>                <span class="n">start_angle</span> <span class="o">=</span> <span class="n">end_angle</span>
+<span class="linenos">164</span>
+<span class="linenos">165</span>    <span class="k">finally</span><span class="p">:</span>
+<span class="linenos">166</span>        <span class="k">if</span> <span class="n">tft</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<span class="linenos">167</span>            <span class="n">tft</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>
+<span class="linenos">168</span>
+<span class="linenos">169</span>
+<span class="linenos">170</span><span class="n">main</span><span class="p">()</span>
 </pre></div>
 </div>
 </section>

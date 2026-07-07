@@ -162,6 +162,7 @@ feathers.py
 font_decode.py
 hello.py
 hershey.py
+in_the_ceiling/in_the_ceiling.py
 jpg_tests/jpg_bounce.py
 jpg_tests/jpg_logo.py
 jpg_tests/jpg_tests.py
@@ -178,7 +179,7 @@ roids.py
 scroll.py
 tiny_hello.py
 tiny_toasters/tiny_toasters.py
-toasters/toasters.py
+
 watch/watch.py
 EOF
 )

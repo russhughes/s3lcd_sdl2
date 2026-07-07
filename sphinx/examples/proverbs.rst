@@ -8,8 +8,8 @@
 proverbs.py
 ===========
 
-    Displays what I hope are chinese proverbs in simplified chinese to test UTF-8
-    font support.
+    Display what I hope are proverbs in simplified Chinese to test
+    UTF-8 font support.
 
 .. literalinclude:: ../../examples/proverbs/proverbs.py
    :language: python

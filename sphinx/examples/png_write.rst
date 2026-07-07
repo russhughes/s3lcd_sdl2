@@ -8,7 +8,8 @@
 png_write.py
 ============
 
-    Writes "Hello!" in the center of the display and saves the framebuffer to a png file.
+    Write "Hello!" in the center of the display and save the framebuffer
+    to a PNG file.
 
 .. literalinclude:: ../../examples/png_tests/png_write.py
    :language: python

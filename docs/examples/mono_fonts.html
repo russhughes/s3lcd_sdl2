@@ -130,6 +130,7 @@
 <li class="toctree-l3"><a class="reference internal" href="font_decode.html">font_decode.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="hello.html">hello.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="hershey.html">hershey.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="in_the_ceiling.html">in_the_ceiling.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="jpg_bounce.html">bounce_jpg.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="jpg_logo.html">logo.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="jpg_tests.html">jpg_tests.py</a></li>
@@ -144,7 +145,6 @@
 <li class="toctree-l3"><a class="reference internal" href="scroll.html">scroll.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="tiny_hello.html">tiny_hello.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="tiny_toasters.html">tiny_toasters.py</a></li>
-<li class="toctree-l3"><a class="reference internal" href="toasters.html">toasters.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="watch.html">watch.py</a></li>
 </ul>
 </li>
@@ -208,71 +208,90 @@
 <section id="mono-fonts-py">
 <h1>mono_fonts.py<a class="headerlink" href="#mono-fonts-py" title="Link to this heading"></a></h1>
 <blockquote>
-<div><p>test for monofont2bitmap converter and bitmap method. This is the older method of converting
-monofonts to bitmaps.  See the newer method in prop_fonts/chango.py that works with
-mono and proportional fonts using the write method.</p>
+<div><p>Test the monofont2bitmap converter and bitmap method.</p>
+<p>This is the older method of converting monospaced fonts to bitmaps.
+See the newer method in prop_fonts/chango.py that works with
+monospaced and proportional fonts using the write method.</p>
 </div></blockquote>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="sd">&quot;&quot;&quot;</span>
 <span class="linenos"> 2</span><span class="sd">mono_fonts.py</span>
 <span class="linenos"> 3</span><span class="sd">=============</span>
 <span class="linenos"> 4</span>
-<span class="linenos"> 5</span><span class="sd">    test for monofont2bitmap converter and bitmap method. This is the older method of converting</span>
-<span class="linenos"> 6</span><span class="sd">    monofonts to bitmaps.  See the newer method in prop_fonts/chango.py that works with</span>
-<span class="linenos"> 7</span><span class="sd">    mono and proportional fonts using the write method.</span>
-<span class="linenos"> 8</span>
-<span class="linenos"> 9</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 5</span><span class="sd">    Test the monofont2bitmap converter and bitmap method.</span>
+<span class="linenos"> 6</span>
+<span class="linenos"> 7</span><span class="sd">    This is the older method of converting monospaced fonts to bitmaps.</span>
+<span class="linenos"> 8</span><span class="sd">    See the newer method in prop_fonts/chango.py that works with</span>
+<span class="linenos"> 9</span><span class="sd">    monospaced and proportional fonts using the write method.</span>
 <span class="linenos">10</span>
-<span class="linenos">11</span><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
-<span class="linenos">12</span><span class="kn">import</span><span class="w"> </span><span class="nn">s3lcd</span>
-<span class="linenos">13</span><span class="kn">import</span><span class="w"> </span><span class="nn">tft_config</span>
+<span class="linenos">11</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos">12</span>
+<span class="linenos">13</span><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="linenos">14</span>
-<span class="linenos">15</span><span class="c1"># Change directory to the one containing this file so we can import</span>
-<span class="linenos">16</span><span class="c1"># modules and read files living next to this one.</span>
-<span class="linenos">17</span><span class="n">tft_config</span><span class="o">.</span><span class="n">cd_to_path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span>
+<span class="linenos">15</span><span class="kn">import</span><span class="w"> </span><span class="nn">s3lcd</span>
+<span class="linenos">16</span><span class="kn">import</span><span class="w"> </span><span class="nn">tft_config</span>
+<span class="linenos">17</span>
 <span class="linenos">18</span>
-<span class="linenos">19</span><span class="kn">import</span><span class="w"> </span><span class="nn">inconsolata_16</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">font_16</span>
-<span class="linenos">20</span><span class="kn">import</span><span class="w"> </span><span class="nn">inconsolata_32</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">font_32</span>
-<span class="linenos">21</span><span class="kn">import</span><span class="w"> </span><span class="nn">inconsolata_64</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">font_64</span>
+<span class="linenos">19</span><span class="c1"># Change directory to the one containing this file so we can import</span>
+<span class="linenos">20</span><span class="c1"># modules and read files living next to this one.</span>
+<span class="linenos">21</span><span class="n">tft_config</span><span class="o">.</span><span class="n">cd_to_path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span>
 <span class="linenos">22</span>
-<span class="linenos">23</span><span class="n">tft</span> <span class="o">=</span> <span class="n">tft_config</span><span class="o">.</span><span class="n">config</span><span class="p">(</span><span class="n">tft_config</span><span class="o">.</span><span class="n">WIDE</span><span class="p">)</span>
-<span class="linenos">24</span>
-<span class="linenos">25</span>
-<span class="linenos">26</span><span class="k">def</span><span class="w"> </span><span class="nf">display_font</span><span class="p">(</span><span class="n">font</span><span class="p">,</span> <span class="n">fast</span><span class="p">):</span>
-<span class="linenos">27</span>    <span class="n">tft</span><span class="o">.</span><span class="n">fill</span><span class="p">(</span><span class="n">s3lcd</span><span class="o">.</span><span class="n">BLUE</span><span class="p">)</span>
-<span class="linenos">28</span>    <span class="n">column</span> <span class="o">=</span> <span class="mi">0</span>
-<span class="linenos">29</span>    <span class="n">row</span> <span class="o">=</span> <span class="mi">0</span>
-<span class="linenos">30</span>    <span class="k">for</span> <span class="n">char</span> <span class="ow">in</span> <span class="n">font</span><span class="o">.</span><span class="n">MAP</span><span class="p">:</span>
-<span class="linenos">31</span>        <span class="n">tft</span><span class="o">.</span><span class="n">bitmap</span><span class="p">(</span><span class="n">font</span><span class="p">,</span> <span class="n">column</span><span class="p">,</span> <span class="n">row</span><span class="p">,</span> <span class="n">font</span><span class="o">.</span><span class="n">MAP</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">char</span><span class="p">))</span>
-<span class="linenos">32</span>        <span class="n">tft</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-<span class="linenos">33</span>        <span class="n">column</span> <span class="o">+=</span> <span class="n">font</span><span class="o">.</span><span class="n">WIDTH</span>
-<span class="linenos">34</span>        <span class="k">if</span> <span class="n">column</span> <span class="o">&gt;=</span> <span class="n">tft</span><span class="o">.</span><span class="n">width</span><span class="p">()</span> <span class="o">-</span> <span class="n">font</span><span class="o">.</span><span class="n">WIDTH</span><span class="p">:</span>
-<span class="linenos">35</span>            <span class="n">row</span> <span class="o">+=</span> <span class="n">font</span><span class="o">.</span><span class="n">HEIGHT</span>
-<span class="linenos">36</span>            <span class="n">column</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="linenos">23</span><span class="kn">import</span><span class="w"> </span><span class="nn">inconsolata_16</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">font_16</span>
+<span class="linenos">24</span><span class="kn">import</span><span class="w"> </span><span class="nn">inconsolata_32</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">font_32</span>
+<span class="linenos">25</span><span class="kn">import</span><span class="w"> </span><span class="nn">inconsolata_64</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">font_64</span>
+<span class="linenos">26</span>
+<span class="linenos">27</span>
+<span class="linenos">28</span><span class="k">def</span><span class="w"> </span><span class="nf">display_font</span><span class="p">(</span><span class="n">tft</span><span class="p">,</span> <span class="n">font</span><span class="p">,</span> <span class="n">fast</span><span class="p">):</span>
+<span class="linenos">29</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos">30</span><span class="sd">    Display all characters from a monospaced bitmap font.</span>
+<span class="linenos">31</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos">32</span>
+<span class="linenos">33</span>    <span class="n">tft</span><span class="o">.</span><span class="n">fill</span><span class="p">(</span><span class="n">s3lcd</span><span class="o">.</span><span class="n">BLUE</span><span class="p">)</span>
+<span class="linenos">34</span>
+<span class="linenos">35</span>    <span class="n">column</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="linenos">36</span>    <span class="n">row</span> <span class="o">=</span> <span class="mi">0</span>
 <span class="linenos">37</span>
-<span class="linenos">38</span>            <span class="k">if</span> <span class="n">row</span> <span class="o">&gt;</span> <span class="n">tft</span><span class="o">.</span><span class="n">height</span><span class="p">()</span> <span class="o">-</span> <span class="n">font</span><span class="o">.</span><span class="n">HEIGHT</span><span class="p">:</span>
-<span class="linenos">39</span>                <span class="n">row</span> <span class="o">=</span> <span class="mi">0</span>
-<span class="linenos">40</span>
-<span class="linenos">41</span>        <span class="k">if</span> <span class="ow">not</span> <span class="n">fast</span><span class="p">:</span>
-<span class="linenos">42</span>            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.05</span><span class="p">)</span>
+<span class="linenos">38</span>    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">font</span><span class="o">.</span><span class="n">MAP</span><span class="p">):</span>
+<span class="linenos">39</span>        <span class="n">tft</span><span class="o">.</span><span class="n">bitmap</span><span class="p">(</span><span class="n">font</span><span class="p">,</span> <span class="n">column</span><span class="p">,</span> <span class="n">row</span><span class="p">,</span> <span class="n">index</span><span class="p">)</span>
+<span class="linenos">40</span>        <span class="n">tft</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="linenos">41</span>
+<span class="linenos">42</span>        <span class="n">column</span> <span class="o">+=</span> <span class="n">font</span><span class="o">.</span><span class="n">WIDTH</span>
 <span class="linenos">43</span>
-<span class="linenos">44</span>
-<span class="linenos">45</span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
-<span class="linenos">46</span>    <span class="n">fast</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="linenos">44</span>        <span class="k">if</span> <span class="n">column</span> <span class="o">&gt;=</span> <span class="n">tft</span><span class="o">.</span><span class="n">width</span><span class="p">()</span> <span class="o">-</span> <span class="n">font</span><span class="o">.</span><span class="n">WIDTH</span><span class="p">:</span>
+<span class="linenos">45</span>            <span class="n">row</span> <span class="o">+=</span> <span class="n">font</span><span class="o">.</span><span class="n">HEIGHT</span>
+<span class="linenos">46</span>            <span class="n">column</span> <span class="o">=</span> <span class="mi">0</span>
 <span class="linenos">47</span>
-<span class="linenos">48</span>    <span class="k">try</span><span class="p">:</span>
-<span class="linenos">49</span>        <span class="n">tft</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>
-<span class="linenos">50</span>
-<span class="linenos">51</span>        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-<span class="linenos">52</span>            <span class="k">for</span> <span class="n">font</span> <span class="ow">in</span> <span class="p">[</span><span class="n">font_16</span><span class="p">,</span> <span class="n">font_32</span><span class="p">,</span> <span class="n">font_64</span><span class="p">]:</span>
-<span class="linenos">53</span>                <span class="n">display_font</span><span class="p">(</span><span class="n">font</span><span class="p">,</span> <span class="n">fast</span><span class="p">)</span>
+<span class="linenos">48</span>            <span class="k">if</span> <span class="n">row</span> <span class="o">&gt;</span> <span class="n">tft</span><span class="o">.</span><span class="n">height</span><span class="p">()</span> <span class="o">-</span> <span class="n">font</span><span class="o">.</span><span class="n">HEIGHT</span><span class="p">:</span>
+<span class="linenos">49</span>                <span class="n">row</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="linenos">50</span>                <span class="n">tft</span><span class="o">.</span><span class="n">fill</span><span class="p">(</span><span class="n">s3lcd</span><span class="o">.</span><span class="n">BLUE</span><span class="p">)</span>
+<span class="linenos">51</span>
+<span class="linenos">52</span>        <span class="k">if</span> <span class="ow">not</span> <span class="n">fast</span><span class="p">:</span>
+<span class="linenos">53</span>            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.05</span><span class="p">)</span>
 <span class="linenos">54</span>
-<span class="linenos">55</span>            <span class="n">fast</span> <span class="o">=</span> <span class="ow">not</span> <span class="n">fast</span>
-<span class="linenos">56</span>
-<span class="linenos">57</span>    <span class="k">finally</span><span class="p">:</span>
-<span class="linenos">58</span>        <span class="n">tft</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>
-<span class="linenos">59</span>
+<span class="linenos">55</span>
+<span class="linenos">56</span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+<span class="linenos">57</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos">58</span><span class="sd">    Display the Inconsolata test fonts, alternating slow and fast modes.</span>
+<span class="linenos">59</span><span class="sd">    &quot;&quot;&quot;</span>
 <span class="linenos">60</span>
-<span class="linenos">61</span><span class="n">main</span><span class="p">()</span>
+<span class="linenos">61</span>    <span class="n">tft</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="linenos">62</span>    <span class="n">fast</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="linenos">63</span>
+<span class="linenos">64</span>    <span class="k">try</span><span class="p">:</span>
+<span class="linenos">65</span>        <span class="n">tft</span> <span class="o">=</span> <span class="n">tft_config</span><span class="o">.</span><span class="n">config</span><span class="p">(</span><span class="n">tft_config</span><span class="o">.</span><span class="n">WIDE</span><span class="p">)</span>
+<span class="linenos">66</span>        <span class="n">tft</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>
+<span class="linenos">67</span>
+<span class="linenos">68</span>        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+<span class="linenos">69</span>            <span class="k">for</span> <span class="n">font</span> <span class="ow">in</span> <span class="p">(</span><span class="n">font_16</span><span class="p">,</span> <span class="n">font_32</span><span class="p">,</span> <span class="n">font_64</span><span class="p">):</span>
+<span class="linenos">70</span>                <span class="n">display_font</span><span class="p">(</span><span class="n">tft</span><span class="p">,</span> <span class="n">font</span><span class="p">,</span> <span class="n">fast</span><span class="p">)</span>
+<span class="linenos">71</span>
+<span class="linenos">72</span>            <span class="n">fast</span> <span class="o">=</span> <span class="ow">not</span> <span class="n">fast</span>
+<span class="linenos">73</span>
+<span class="linenos">74</span>    <span class="k">finally</span><span class="p">:</span>
+<span class="linenos">75</span>        <span class="k">if</span> <span class="n">tft</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<span class="linenos">76</span>            <span class="n">tft</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>
+<span class="linenos">77</span>
+<span class="linenos">78</span>
+<span class="linenos">79</span><span class="n">main</span><span class="p">()</span>
 </pre></div>
 </div>
 </section>

@@ -23,7 +23,7 @@
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
     <link rel="next" title="Fonts" href="../fonts.html" />
-    <link rel="prev" title="toasters.py" href="toasters.html" /> 
+    <link rel="prev" title="tiny_toasters.py" href="tiny_toasters.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -130,6 +130,7 @@
 <li class="toctree-l3"><a class="reference internal" href="font_decode.html">font_decode.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="hello.html">hello.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="hershey.html">hershey.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="in_the_ceiling.html">in_the_ceiling.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="jpg_bounce.html">bounce_jpg.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="jpg_logo.html">logo.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="jpg_tests.html">jpg_tests.py</a></li>
@@ -144,7 +145,6 @@
 <li class="toctree-l3"><a class="reference internal" href="scroll.html">scroll.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="tiny_hello.html">tiny_hello.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="tiny_toasters.html">tiny_toasters.py</a></li>
-<li class="toctree-l3"><a class="reference internal" href="toasters.html">toasters.py</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">watch.py</a></li>
 </ul>
 </li>
@@ -312,7 +312,7 @@ script for creating a face image for a given sized display.</p>
 <span class="linenos"> 97</span>            <span class="c1"># calculate the angle of the minute hand in radians</span>
 <span class="linenos"> 98</span>            <span class="n">minute_ang</span> <span class="o">=</span> <span class="p">(</span><span class="n">minute</span> <span class="o">*</span> <span class="n">pi_div_30</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="n">second</span> <span class="o">*</span> <span class="n">pi_div_1800</span><span class="p">)</span> <span class="o">+</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span>
 <span class="linenos"> 99</span>
-<span class="linenos">100</span>            <span class="c1"># calculate the angle of the second hand on radians</span>
+<span class="linenos">100</span>            <span class="c1"># calculate the angle of the second hand in radians</span>
 <span class="linenos">101</span>            <span class="n">second_ang</span> <span class="o">=</span> <span class="n">second</span> <span class="o">*</span> <span class="n">pi_div_30</span> <span class="o">-</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span>
 <span class="linenos">102</span>
 <span class="linenos">103</span>            <span class="c1"># draw and fill the hour hand polygon rotated to hour_ang</span>
@@ -328,7 +328,7 @@ script for creating a face image for a given sized display.</p>
 <span class="linenos">113</span>                <span class="n">second_poly</span><span class="p">,</span> <span class="n">center_x</span><span class="p">,</span> <span class="n">center_y</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">RED</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="n">second_ang</span>
 <span class="linenos">114</span>            <span class="p">)</span>
 <span class="linenos">115</span>
-<span class="linenos">116</span>            <span class="c1"># draw the hub again to cover up the second hand</span>
+<span class="linenos">116</span>            <span class="c1"># draw the hub to cover up the second hand</span>
 <span class="linenos">117</span>            <span class="n">tft</span><span class="o">.</span><span class="n">fill_circle</span><span class="p">(</span><span class="n">center_x</span><span class="p">,</span> <span class="n">center_y</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">BLACK</span><span class="p">)</span>
 <span class="linenos">118</span>
 <span class="linenos">119</span>            <span class="c1"># update the display</span>
@@ -353,7 +353,7 @@ script for creating a face image for a given sized display.</p>
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="toasters.html" class="btn btn-neutral float-left" title="toasters.py" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="tiny_toasters.html" class="btn btn-neutral float-left" title="tiny_toasters.py" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
         <a href="../fonts.html" class="btn btn-neutral float-right" title="Fonts" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
