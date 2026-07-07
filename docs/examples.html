@@ -125,6 +125,7 @@
 <li class="toctree-l3"><a class="reference internal" href="examples/blit_bounce.html">blit_bounce.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="examples/chango.html">chango.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="examples/color_test.html">color_test.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples/draw.html">draw.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="examples/feathers.html">feathers.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="examples/font_decode.html">font_decode.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="examples/hello.html">hello.py</a></li>
@@ -134,6 +135,7 @@
 <li class="toctree-l3"><a class="reference internal" href="examples/jpg_tests.html">jpg_tests.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="examples/mono_fonts.html">mono_fonts.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="examples/noto_fonts.html">noto_fonts.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples/paint.html">paint.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="examples/pinball.html">pinball.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="examples/png_bounce.html">png_bounce.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="examples/png_write.html">png_write.py</a></li>
@@ -256,11 +258,11 @@
 <span class="linenos">49</span><span class="sd">    &quot;&quot;&quot;</span>
 <span class="linenos">50</span>    <span class="k">if</span> <span class="n">rotation</span> <span class="o">==</span> <span class="n">WIDE</span><span class="p">:</span>
 <span class="linenos">51</span>        <span class="n">width</span><span class="p">,</span> <span class="n">height</span> <span class="o">=</span> <span class="mi">320</span><span class="p">,</span> <span class="mi">240</span>
-<span class="linenos">52</span>        <span class="n">x_scale</span><span class="p">,</span> <span class="n">y_scale</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span>
+<span class="linenos">52</span>        <span class="n">x_scale</span><span class="p">,</span> <span class="n">y_scale</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span>
 <span class="linenos">53</span>
 <span class="linenos">54</span>    <span class="k">elif</span> <span class="n">rotation</span> <span class="o">==</span> <span class="n">TALL</span><span class="p">:</span>
 <span class="linenos">55</span>        <span class="n">width</span><span class="p">,</span> <span class="n">height</span> <span class="o">=</span> <span class="mi">240</span><span class="p">,</span> <span class="mi">320</span>
-<span class="linenos">56</span>        <span class="n">x_scale</span><span class="p">,</span> <span class="n">y_scale</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span>
+<span class="linenos">56</span>        <span class="n">x_scale</span><span class="p">,</span> <span class="n">y_scale</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span>
 <span class="linenos">57</span>
 <span class="linenos">58</span>    <span class="k">return</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">Display</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">x_scale</span><span class="o">=</span><span class="n">x_scale</span><span class="p">,</span> <span class="n">y_scale</span><span class="o">=</span><span class="n">y_scale</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="n">options</span><span class="p">)</span>
 <span class="linenos">59</span>
@@ -279,17 +281,23 @@
 <h3>lib/tft_buttons.py<a class="headerlink" href="#lib-tft-buttons-py" title="Link to this heading"></a></h3>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="sd">&quot;&quot;&quot; SDL2 buttons</span>
 <span class="linenos"> 2</span><span class="sd">&quot;&quot;&quot;</span>
-<span class="linenos"> 3</span>
-<span class="linenos"> 4</span><span class="k">class</span><span class="w"> </span><span class="nc">Buttons</span><span class="p">:</span>
-<span class="linenos"> 5</span>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="linenos"> 6</span>        <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s2">&quot;sdl2&quot;</span>
-<span class="linenos"> 7</span>        <span class="bp">self</span><span class="o">.</span><span class="n">left</span> <span class="o">=</span> <span class="mi">0</span>
-<span class="linenos"> 8</span>        <span class="bp">self</span><span class="o">.</span><span class="n">right</span> <span class="o">=</span> <span class="mi">0</span>
-<span class="linenos"> 9</span>
+<span class="linenos"> 3</span><span class="kn">import</span><span class="w"> </span><span class="nn">s3lcd</span>
+<span class="linenos"> 4</span>
+<span class="linenos"> 5</span><span class="k">class</span><span class="w"> </span><span class="nc">Buttons</span><span class="p">:</span>
+<span class="linenos"> 6</span>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="linenos"> 7</span>        <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s2">&quot;sdl2&quot;</span>
+<span class="linenos"> 8</span>        <span class="bp">self</span><span class="o">.</span><span class="n">left</span> <span class="o">=</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">Pin</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">Pin</span><span class="o">.</span><span class="n">IN</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">Pin</span><span class="o">.</span><span class="n">PULL_UP</span><span class="p">)</span>
+<span class="linenos"> 9</span>        <span class="bp">self</span><span class="o">.</span><span class="n">right</span> <span class="o">=</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">Pin</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">Pin</span><span class="o">.</span><span class="n">IN</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">Pin</span><span class="o">.</span><span class="n">PULL_UP</span><span class="p">)</span>
 <span class="linenos">10</span>        <span class="c1"># need more buttons for roids.py</span>
-<span class="linenos">11</span>        <span class="bp">self</span><span class="o">.</span><span class="n">fire</span> <span class="o">=</span> <span class="mi">0</span>
-<span class="linenos">12</span>        <span class="bp">self</span><span class="o">.</span><span class="n">thrust</span> <span class="o">=</span> <span class="mi">0</span>
-<span class="linenos">13</span>        <span class="bp">self</span><span class="o">.</span><span class="n">hyper</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="linenos">11</span>        <span class="bp">self</span><span class="o">.</span><span class="n">fire</span> <span class="o">=</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">Pin</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">Pin</span><span class="o">.</span><span class="n">IN</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">Pin</span><span class="o">.</span><span class="n">PULL_UP</span><span class="p">)</span>
+<span class="linenos">12</span>        <span class="bp">self</span><span class="o">.</span><span class="n">thrust</span> <span class="o">=</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">Pin</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">Pin</span><span class="o">.</span><span class="n">IN</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">Pin</span><span class="o">.</span><span class="n">PULL_UP</span><span class="p">)</span>
+<span class="linenos">13</span>        <span class="bp">self</span><span class="o">.</span><span class="n">hyper</span> <span class="o">=</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">Pin</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">Pin</span><span class="o">.</span><span class="n">IN</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">Pin</span><span class="o">.</span><span class="n">PULL_UP</span><span class="p">)</span>
+<span class="linenos">14</span>
+<span class="linenos">15</span>        <span class="bp">self</span><span class="o">.</span><span class="n">left</span><span class="o">.</span><span class="n">bind_key</span><span class="p">(</span><span class="s2">&quot;left&quot;</span><span class="p">)</span>
+<span class="linenos">16</span>        <span class="bp">self</span><span class="o">.</span><span class="n">right</span><span class="o">.</span><span class="n">bind_key</span><span class="p">(</span><span class="s2">&quot;right&quot;</span><span class="p">)</span>
+<span class="linenos">17</span>        <span class="bp">self</span><span class="o">.</span><span class="n">fire</span><span class="o">.</span><span class="n">bind_key</span><span class="p">(</span><span class="s2">&quot;space&quot;</span><span class="p">)</span>
+<span class="linenos">18</span>        <span class="bp">self</span><span class="o">.</span><span class="n">thrust</span><span class="o">.</span><span class="n">bind_key</span><span class="p">(</span><span class="s2">&quot;up&quot;</span><span class="p">)</span>
+<span class="linenos">19</span>        <span class="bp">self</span><span class="o">.</span><span class="n">hyper</span><span class="o">.</span><span class="n">bind_key</span><span class="p">(</span><span class="s2">&quot;tab&quot;</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>
@@ -305,6 +313,7 @@
 <li class="toctree-l1"><a class="reference internal" href="examples/blit_bounce.html">blit_bounce.py</a></li>
 <li class="toctree-l1"><a class="reference internal" href="examples/chango.html">chango.py</a></li>
 <li class="toctree-l1"><a class="reference internal" href="examples/color_test.html">color_test.py</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/draw.html">draw.py</a></li>
 <li class="toctree-l1"><a class="reference internal" href="examples/feathers.html">feathers.py</a></li>
 <li class="toctree-l1"><a class="reference internal" href="examples/font_decode.html">font_decode.py</a></li>
 <li class="toctree-l1"><a class="reference internal" href="examples/hello.html">hello.py</a></li>
@@ -314,6 +323,7 @@
 <li class="toctree-l1"><a class="reference internal" href="examples/jpg_tests.html">jpg_tests.py</a></li>
 <li class="toctree-l1"><a class="reference internal" href="examples/mono_fonts.html">mono_fonts.py</a></li>
 <li class="toctree-l1"><a class="reference internal" href="examples/noto_fonts.html">noto_fonts.py</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples/paint.html">paint.py</a></li>
 <li class="toctree-l1"><a class="reference internal" href="examples/pinball.html">pinball.py</a></li>
 <li class="toctree-l1"><a class="reference internal" href="examples/png_bounce.html">png_bounce.py</a></li>
 <li class="toctree-l1"><a class="reference internal" href="examples/png_write.html">png_write.py</a></li>

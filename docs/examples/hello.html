@@ -125,6 +125,7 @@
 <li class="toctree-l3"><a class="reference internal" href="blit_bounce.html">blit_bounce.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="chango.html">chango.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="color_test.html">color_test.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="draw.html">draw.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="feathers.html">feathers.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="font_decode.html">font_decode.py</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">hello.py</a></li>
@@ -134,6 +135,7 @@
 <li class="toctree-l3"><a class="reference internal" href="jpg_tests.html">jpg_tests.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="mono_fonts.html">mono_fonts.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="noto_fonts.html">noto_fonts.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="paint.html">paint.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pinball.html">pinball.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="png_bounce.html">png_bounce.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="png_write.html">png_write.py</a></li>
@@ -289,30 +291,29 @@
 <span class="linenos"> 79</span>                <span class="n">col_max</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">width</span><span class="p">()</span> <span class="o">-</span> <span class="n">font</span><span class="o">.</span><span class="n">WIDTH</span> <span class="o">*</span> <span class="mi">6</span>
 <span class="linenos"> 80</span>                <span class="n">row_max</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">height</span><span class="p">()</span> <span class="o">-</span> <span class="n">font</span><span class="o">.</span><span class="n">HEIGHT</span>
 <span class="linenos"> 81</span>
-<span class="linenos"> 82</span>                <span class="n">now</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">ticks_ms</span><span class="p">()</span>
-<span class="linenos"> 83</span>                <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">50</span><span class="p">):</span>
-<span class="linenos"> 84</span>                    <span class="n">wheel</span> <span class="o">=</span> <span class="p">(</span><span class="n">wheel</span> <span class="o">+</span> <span class="mi">43</span><span class="p">)</span> <span class="o">%</span> <span class="mi">255</span>
-<span class="linenos"> 85</span>                    <span class="n">opacity</span> <span class="o">=</span> <span class="n">i</span> <span class="o">*</span> <span class="mi">255</span> <span class="o">//</span> <span class="mi">10</span>
-<span class="linenos"> 86</span>
-<span class="linenos"> 87</span>                    <span class="n">tft</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
-<span class="linenos"> 88</span>                        <span class="n">font</span><span class="p">,</span>
-<span class="linenos"> 89</span>                        <span class="s2">&quot;Hello!&quot;</span><span class="p">,</span>
-<span class="linenos"> 90</span>                        <span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">col_max</span><span class="p">),</span>
-<span class="linenos"> 91</span>                        <span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">row_max</span><span class="p">),</span>
-<span class="linenos"> 92</span>                        <span class="n">color_wheel</span><span class="p">(</span><span class="n">wheel</span><span class="p">),</span>
-<span class="linenos"> 93</span>                        <span class="n">s3lcd</span><span class="o">.</span><span class="n">TRANSPARENT</span><span class="p">,</span>
-<span class="linenos"> 94</span>                        <span class="n">opacity</span><span class="p">,</span>
-<span class="linenos"> 95</span>                    <span class="p">)</span>
-<span class="linenos"> 96</span>
-<span class="linenos"> 97</span>                    <span class="n">tft</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-<span class="linenos"> 98</span>
-<span class="linenos"> 99</span>                <span class="c1"># print(time.ticks_ms() - now, &quot;ms&quot;)</span>
-<span class="linenos">100</span>
-<span class="linenos">101</span>    <span class="k">finally</span><span class="p">:</span>
-<span class="linenos">102</span>        <span class="n">tft_config</span><span class="o">.</span><span class="n">deinit</span><span class="p">(</span><span class="n">tft</span><span class="p">)</span>
+<span class="linenos"> 82</span>                <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">50</span><span class="p">):</span>
+<span class="linenos"> 83</span>                    <span class="n">wheel</span> <span class="o">=</span> <span class="p">(</span><span class="n">wheel</span> <span class="o">+</span> <span class="mi">43</span><span class="p">)</span> <span class="o">%</span> <span class="mi">255</span>
+<span class="linenos"> 84</span>                    <span class="n">opacity</span> <span class="o">=</span> <span class="n">i</span> <span class="o">*</span> <span class="mi">255</span> <span class="o">//</span> <span class="mi">10</span>
+<span class="linenos"> 85</span>
+<span class="linenos"> 86</span>                    <span class="n">tft</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
+<span class="linenos"> 87</span>                        <span class="n">font</span><span class="p">,</span>
+<span class="linenos"> 88</span>                        <span class="s2">&quot;Hello!&quot;</span><span class="p">,</span>
+<span class="linenos"> 89</span>                        <span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">col_max</span><span class="p">),</span>
+<span class="linenos"> 90</span>                        <span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">row_max</span><span class="p">),</span>
+<span class="linenos"> 91</span>                        <span class="n">color_wheel</span><span class="p">(</span><span class="n">wheel</span><span class="p">),</span>
+<span class="linenos"> 92</span>                        <span class="n">s3lcd</span><span class="o">.</span><span class="n">TRANSPARENT</span><span class="p">,</span>
+<span class="linenos"> 93</span>                        <span class="n">opacity</span><span class="p">,</span>
+<span class="linenos"> 94</span>                    <span class="p">)</span>
+<span class="linenos"> 95</span>
+<span class="linenos"> 96</span>                    <span class="n">tft</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="linenos"> 97</span>
+<span class="linenos"> 98</span>                <span class="c1"># print(time.ticks_ms() - now, &quot;ms&quot;)</span>
+<span class="linenos"> 99</span>
+<span class="linenos">100</span>    <span class="k">finally</span><span class="p">:</span>
+<span class="linenos">101</span>        <span class="n">tft_config</span><span class="o">.</span><span class="n">deinit</span><span class="p">(</span><span class="n">tft</span><span class="p">)</span>
+<span class="linenos">102</span>
 <span class="linenos">103</span>
-<span class="linenos">104</span>
-<span class="linenos">105</span><span class="n">main</span><span class="p">()</span>
+<span class="linenos">104</span><span class="n">main</span><span class="p">()</span>
 </pre></div>
 </div>
 </section>

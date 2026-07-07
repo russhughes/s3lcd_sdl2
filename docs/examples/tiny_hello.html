@@ -125,6 +125,7 @@
 <li class="toctree-l3"><a class="reference internal" href="blit_bounce.html">blit_bounce.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="chango.html">chango.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="color_test.html">color_test.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="draw.html">draw.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="feathers.html">feathers.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="font_decode.html">font_decode.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="hello.html">hello.py</a></li>
@@ -134,6 +135,7 @@
 <li class="toctree-l3"><a class="reference internal" href="jpg_tests.html">jpg_tests.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="mono_fonts.html">mono_fonts.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="noto_fonts.html">noto_fonts.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="paint.html">paint.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="pinball.html">pinball.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="png_bounce.html">png_bounce.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="png_write.html">png_write.py</a></li>
@@ -256,39 +258,36 @@
 <span class="linenos">46</span>
 <span class="linenos">47</span>        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
 <span class="linenos">48</span>            <span class="k">for</span> <span class="n">rotation</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span>
-<span class="linenos">49</span>                <span class="n">now</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">ticks_ms</span><span class="p">()</span>
-<span class="linenos">50</span>                <span class="n">tft</span><span class="o">.</span><span class="n">rotation</span><span class="p">(</span><span class="n">rotation</span><span class="p">)</span>
-<span class="linenos">51</span>                <span class="n">tft</span><span class="o">.</span><span class="n">fill</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
-<span class="linenos">52</span>                <span class="n">col_max</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">width</span><span class="p">()</span> <span class="o">-</span> <span class="n">font</span><span class="o">.</span><span class="n">WIDTH</span> <span class="o">*</span> <span class="mi">6</span>
-<span class="linenos">53</span>                <span class="n">row_max</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">height</span><span class="p">()</span> <span class="o">-</span> <span class="n">font</span><span class="o">.</span><span class="n">HEIGHT</span>
-<span class="linenos">54</span>
-<span class="linenos">55</span>                <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">128</span><span class="p">):</span>
-<span class="linenos">56</span>                    <span class="n">tft</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
-<span class="linenos">57</span>                        <span class="n">font</span><span class="p">,</span>
-<span class="linenos">58</span>                        <span class="s2">&quot;Hello!&quot;</span><span class="p">,</span>
-<span class="linenos">59</span>                        <span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">col_max</span><span class="p">),</span>
-<span class="linenos">60</span>                        <span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">row_max</span><span class="p">),</span>
-<span class="linenos">61</span>                        <span class="n">s3lcd</span><span class="o">.</span><span class="n">color565</span><span class="p">(</span>
+<span class="linenos">49</span>                <span class="n">tft</span><span class="o">.</span><span class="n">rotation</span><span class="p">(</span><span class="n">rotation</span><span class="p">)</span>
+<span class="linenos">50</span>                <span class="n">tft</span><span class="o">.</span><span class="n">fill</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="linenos">51</span>                <span class="n">col_max</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">width</span><span class="p">()</span> <span class="o">-</span> <span class="n">font</span><span class="o">.</span><span class="n">WIDTH</span> <span class="o">*</span> <span class="mi">6</span>
+<span class="linenos">52</span>                <span class="n">row_max</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">height</span><span class="p">()</span> <span class="o">-</span> <span class="n">font</span><span class="o">.</span><span class="n">HEIGHT</span>
+<span class="linenos">53</span>
+<span class="linenos">54</span>                <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">128</span><span class="p">):</span>
+<span class="linenos">55</span>                    <span class="n">tft</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
+<span class="linenos">56</span>                        <span class="n">font</span><span class="p">,</span>
+<span class="linenos">57</span>                        <span class="s2">&quot;Hello!&quot;</span><span class="p">,</span>
+<span class="linenos">58</span>                        <span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">col_max</span><span class="p">),</span>
+<span class="linenos">59</span>                        <span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">row_max</span><span class="p">),</span>
+<span class="linenos">60</span>                        <span class="n">s3lcd</span><span class="o">.</span><span class="n">color565</span><span class="p">(</span>
+<span class="linenos">61</span>                            <span class="n">random</span><span class="o">.</span><span class="n">getrandbits</span><span class="p">(</span><span class="mi">8</span><span class="p">),</span>
 <span class="linenos">62</span>                            <span class="n">random</span><span class="o">.</span><span class="n">getrandbits</span><span class="p">(</span><span class="mi">8</span><span class="p">),</span>
 <span class="linenos">63</span>                            <span class="n">random</span><span class="o">.</span><span class="n">getrandbits</span><span class="p">(</span><span class="mi">8</span><span class="p">),</span>
-<span class="linenos">64</span>                            <span class="n">random</span><span class="o">.</span><span class="n">getrandbits</span><span class="p">(</span><span class="mi">8</span><span class="p">),</span>
-<span class="linenos">65</span>                        <span class="p">),</span>
-<span class="linenos">66</span>                        <span class="n">s3lcd</span><span class="o">.</span><span class="n">color565</span><span class="p">(</span>
+<span class="linenos">64</span>                        <span class="p">),</span>
+<span class="linenos">65</span>                        <span class="n">s3lcd</span><span class="o">.</span><span class="n">color565</span><span class="p">(</span>
+<span class="linenos">66</span>                            <span class="n">random</span><span class="o">.</span><span class="n">getrandbits</span><span class="p">(</span><span class="mi">8</span><span class="p">),</span>
 <span class="linenos">67</span>                            <span class="n">random</span><span class="o">.</span><span class="n">getrandbits</span><span class="p">(</span><span class="mi">8</span><span class="p">),</span>
 <span class="linenos">68</span>                            <span class="n">random</span><span class="o">.</span><span class="n">getrandbits</span><span class="p">(</span><span class="mi">8</span><span class="p">),</span>
-<span class="linenos">69</span>                            <span class="n">random</span><span class="o">.</span><span class="n">getrandbits</span><span class="p">(</span><span class="mi">8</span><span class="p">),</span>
-<span class="linenos">70</span>                        <span class="p">),</span>
-<span class="linenos">71</span>                    <span class="p">)</span>
-<span class="linenos">72</span>
-<span class="linenos">73</span>                    <span class="n">tft</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-<span class="linenos">74</span>
-<span class="linenos">75</span>                <span class="c1"># print(time.ticks_ms() - now, &quot;ms&quot;)</span>
+<span class="linenos">69</span>                        <span class="p">),</span>
+<span class="linenos">70</span>                    <span class="p">)</span>
+<span class="linenos">71</span>
+<span class="linenos">72</span>                    <span class="n">tft</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="linenos">73</span>
+<span class="linenos">74</span>    <span class="k">finally</span><span class="p">:</span>
+<span class="linenos">75</span>        <span class="n">tft_config</span><span class="o">.</span><span class="n">deinit</span><span class="p">(</span><span class="n">tft</span><span class="p">)</span>
 <span class="linenos">76</span>
-<span class="linenos">77</span>    <span class="k">finally</span><span class="p">:</span>
-<span class="linenos">78</span>        <span class="n">tft_config</span><span class="o">.</span><span class="n">deinit</span><span class="p">(</span><span class="n">tft</span><span class="p">)</span>
-<span class="linenos">79</span>
-<span class="linenos">80</span>
-<span class="linenos">81</span><span class="n">main</span><span class="p">()</span>
+<span class="linenos">77</span>
+<span class="linenos">78</span><span class="n">main</span><span class="p">()</span>
 </pre></div>
 </div>
 </section>
