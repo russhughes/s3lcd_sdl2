@@ -157,6 +157,7 @@ bitmap_fonts.py
 blit_tests/blit_bounce.py
 chango/chango.py
 color_test.py
+draw.py
 feathers.py
 font_decode.py
 hello.py
@@ -167,6 +168,7 @@ jpg_tests/jpg_tests.py
 mono_fonts/mono_fonts.py
 noto_fonts.py
 mono_fonts/mono_fonts.py
+paint.py
 pinball.py
 png_tests/alien.py
 png_tests/png_bounce.py
