@@ -145,27 +145,6 @@ static uint16_t alpha_blend_565(uint16_t fg, uint16_t bg, uint8_t alpha) {
         }
 
 
-#define COPY_TO_BUFFER(self, s, d, w, h)        \
-        {                                       \
-            while (h--) {                       \
-                for (size_t ww = w; ww; --ww) { \
-                    *d++ = *s++;                \
-                }                               \
-                d += self->width - w;           \
-            }                                   \
-        }
-
-#define BLEND_TO_BUFFER(self, s, d, w, h, alpha)            \
-        {                                                   \
-            while (h--) {                                   \
-                for (size_t ww = w; ww; --ww) {             \
-                    *d = alpha_blend_565(*s++, *d, alpha);  \
-                    d++;                                    \
-                }                                           \
-                d += self->width - w;                       \
-            }                                               \
-        }
-
 static void _setpixel(s3lcd_obj_t *self, uint16_t x, uint16_t y, uint16_t color, uint8_t alpha) {
     if ((x < self->width) && (y < self->height)) {
         uint16_t *b = self->frame_buffer + y * self->width + x;
@@ -729,6 +708,97 @@ static uint8_t get_color(uint8_t bpp) {
     return color;
 }
 
+typedef struct _bitmap_clip_t {
+    mp_int_t dst_x;
+    mp_int_t dst_y;
+    mp_int_t src_x;
+    mp_int_t src_y;
+    mp_int_t width;
+    mp_int_t height;
+} bitmap_clip_t;
+
+static bool clip_bitmap_rect(s3lcd_obj_t *self, mp_int_t x, mp_int_t y, mp_int_t src_w, mp_int_t src_h,
+    bitmap_clip_t *clip) {
+    if (src_w <= 0 || src_h <= 0) {
+        return false;
+    }
+
+    mp_int_t dst_x = x;
+    mp_int_t dst_y = y;
+    mp_int_t src_x = 0;
+    mp_int_t src_y = 0;
+    mp_int_t draw_w = src_w;
+    mp_int_t draw_h = src_h;
+
+    if (dst_x < 0) {
+        src_x = -dst_x;
+        draw_w += dst_x;
+        dst_x = 0;
+    }
+    if (dst_y < 0) {
+        src_y = -dst_y;
+        draw_h += dst_y;
+        dst_y = 0;
+    }
+
+    if (dst_x >= self->width || dst_y >= self->height) {
+        return false;
+    }
+
+    if (draw_w > (mp_int_t)self->width - dst_x) {
+        draw_w = (mp_int_t)self->width - dst_x;
+    }
+    if (draw_h > (mp_int_t)self->height - dst_y) {
+        draw_h = (mp_int_t)self->height - dst_y;
+    }
+
+    if (src_x >= src_w || src_y >= src_h) {
+        return false;
+    }
+
+    if (draw_w > src_w - src_x) {
+        draw_w = src_w - src_x;
+    }
+    if (draw_h > src_h - src_y) {
+        draw_h = src_h - src_y;
+    }
+
+    if (draw_w <= 0 || draw_h <= 0) {
+        return false;
+    }
+
+    clip->dst_x = dst_x;
+    clip->dst_y = dst_y;
+    clip->src_x = src_x;
+    clip->src_y = src_y;
+    clip->width = draw_w;
+    clip->height = draw_h;
+    return true;
+}
+
+static void copy_bitmap_rgb565(uint16_t *src, uint16_t *dst, mp_int_t width,
+    mp_int_t height, mp_int_t src_row_skip, mp_int_t dst_row_skip) {
+    while (height--) {
+        for (mp_int_t xx = 0; xx < width; ++xx) {
+            *dst++ = *src++;
+        }
+        src += src_row_skip;
+        dst += dst_row_skip;
+    }
+}
+
+static void blend_bitmap_rgb565(uint16_t *src, uint16_t *dst, mp_int_t width,
+    mp_int_t height, mp_int_t src_row_skip, mp_int_t dst_row_skip, uint8_t alpha) {
+    while (height--) {
+        for (mp_int_t xx = 0; xx < width; ++xx) {
+            *dst = alpha_blend_565(*src++, *dst, alpha);
+            dst++;
+        }
+        src += src_row_skip;
+        dst += dst_row_skip;
+    }
+}
+
 static mp_obj_t dict_lookup(mp_obj_t self_in, mp_obj_t index) {
     mp_obj_dict_t *self = MP_OBJ_TO_PTR(self_in);
     mp_map_elem_t *elem = mp_map_lookup(&self->map, index, MP_MAP_LOOKUP);
@@ -935,12 +1005,21 @@ static mp_obj_t s3lcd_bitmap_from_tuple(size_t n_args, const mp_obj_t *args) {
     if (bufinfo.len < (size_t)(width * height * 2)) {
         mp_raise_ValueError(MP_ERROR_TEXT("bitmap size too small for width and height"));
     }
-    uint16_t *s = (uint16_t *)bufinfo.buf;
-    uint16_t *d = self->frame_buffer + (y * self->width) + x;
+
+    bitmap_clip_t clip;
+    if (!clip_bitmap_rect(self, x, y, width, height, &clip)) {
+        return mp_const_none;
+    }
+
+    uint16_t *s = (uint16_t *)bufinfo.buf + (clip.src_y * width) + clip.src_x;
+    uint16_t *d = self->frame_buffer + (clip.dst_y * self->width) + clip.dst_x;
+    mp_int_t src_row_skip = width - clip.width;
+    mp_int_t dst_row_skip = (mp_int_t)self->width - clip.width;
+
     if (alpha == 255) {
-        COPY_TO_BUFFER(self, s, d, width, height)
+        copy_bitmap_rgb565(s, d, clip.width, clip.height, src_row_skip, dst_row_skip);
     } else {
-        BLEND_TO_BUFFER(self, s, d, width, height, alpha)
+        blend_bitmap_rgb565(s, d, clip.width, clip.height, src_row_skip, dst_row_skip, alpha);
     }
     return mp_const_none;
 }
@@ -996,9 +1075,16 @@ static mp_obj_t s3lcd_bitmap_from_module(size_t n_args, const mp_obj_t *args) {
         }
     }
 
-    for (int yy = 0; yy < height; yy++) {
-        uint16_t *b = self->frame_buffer + (yy + y) * self->width + x;
-        for (int xx = 0; xx < width; xx++) {
+    bitmap_clip_t clip;
+    if (!clip_bitmap_rect(self, x, y, width, height, &clip)) {
+        return mp_const_none;
+    }
+
+    bs_bit += (clip.src_y * width + clip.src_x) * bpp;
+
+    for (mp_int_t yy = 0; yy < clip.height; yy++) {
+        uint16_t *b = self->frame_buffer + (clip.dst_y + yy) * self->width + clip.dst_x;
+        for (mp_int_t xx = 0; xx < clip.width; xx++) {
             int color_idx = get_color(bpp);
             uint16_t color = mp_obj_get_int(palette[color_idx]);
             if (alpha != 255) {
@@ -1006,6 +1092,7 @@ static mp_obj_t s3lcd_bitmap_from_module(size_t n_args, const mp_obj_t *args) {
             }
             *b++ = _swap_bytes(color);
         }
+        bs_bit += (width - clip.width) * bpp;
     }
     return mp_const_none;
 }
