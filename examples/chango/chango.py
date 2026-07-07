@@ -6,8 +6,9 @@ chango.py
 
 """
 
-import time
 import gc
+import time
+
 import s3lcd
 import tft_config
 
@@ -23,54 +24,63 @@ import chango_64 as font_64
 
 gc.collect()
 
-tft = tft_config.config(tft_config.WIDE)
 
-def display_font(font):
+def display_font(tft, font):
+    """
+    Display all characters from a proportional font.
+    """
 
-    tft.fill(s3lcd.BLUE)  # clear the screen
-    column = 0  # first column
-    row = 0  # first row
+    tft.fill(s3lcd.BLUE)
 
-    for char in font.MAP:  # for each character in the font map
-        width = tft.write_len(font, char)  # get the width of the character
+    column = 0
+    row = 0
 
-        if (
-            column + width > tft.width()
-        ):  # if the character will not fit on the current line
-            row += font.HEIGHT  # move to the next row
-            column = 0  # reset the column
+    for char in font.MAP:
+        width = tft.write_len(font, char)
 
-            if (
-                row + font.HEIGHT > tft.height()
-            ):  # if the row will not fit on the screen
-                time.sleep(1)  # pause for a second
-                tft.fill(s3lcd.BLUE)  # clear the screen
-                row = 0  # reset the row
+        # Move to the next line if the character will not fit.
+        if column + width > tft.width():
+            row += font.HEIGHT
+            column = 0
 
-        tft.write(  # write to the screen
-            font,  # in this font
-            char,  # the character
-            column,  # at this column
-            row,  # on this row
-            s3lcd.WHITE,  # in white
+            # Clear the screen if the next line will not fit.
+            if row + font.HEIGHT > tft.height():
+                time.sleep(1)
+                tft.fill(s3lcd.BLUE)
+                row = 0
+
+        tft.write(
+            font,
+            char,
+            column,
+            row,
+            s3lcd.WHITE,
             s3lcd.BLUE,
-        )  # with blue background
+        )
 
-        tft.show()  # show the screen
-        column += width  # move the column past the character
+        tft.show()
+        column += width
 
 
 def main():
+    """
+    Display the Chango test fonts.
+    """
+
+    tft = None
+
     try:
+        tft = tft_config.config(tft_config.WIDE)
         tft.init()
         tft.fill(s3lcd.BLUE)
 
-        for font in [font_16, font_32, font_64]:  # for each font
-            display_font(font)  # display the font characters
-            time.sleep(1)  # pause for a second
+        for font in (font_16, font_32, font_64):
+            display_font(tft, font)
+            time.sleep(1)
 
     finally:
-        tft.deinit()
+        if tft is not None:
+            tft.deinit()
 
 
 main()

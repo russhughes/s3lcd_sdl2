@@ -2,61 +2,68 @@
 color_test.py
 =============
 
-    This example demonstrates the use of the `fill` and `rect` methods to fill the display with
+    Demonstrate the use of the fill and rect methods to fill the display with
     different colors and draw rectangles with different colors.
 
 """
 
-import random
 import time
 
-import vga1_bold_16x32 as font
-import tft_config
 import s3lcd
+import tft_config
+import vga1_bold_16x32 as font
 
 
-def center(text, fg=s3lcd.WHITE, bg=s3lcd.BLACK):
+def center(tft, text, fg=s3lcd.WHITE, bg=s3lcd.BLACK):
     """
-    Centers the given text on the display.
+    Center the given text on the display.
     """
-    length = len(text)
-    tft.text(
-        font,
-        text,
-        tft.width() // 2 - length // 2 * font.WIDTH,
-        tft.height() // 2 - font.HEIGHT // 2,
-        fg,
-        bg,
-    )
+
+    text_width = len(text) * font.WIDTH
+    x = tft.width() // 2 - text_width // 2
+    y = tft.height() // 2 - font.HEIGHT // 2
+
+    tft.text(font, text, x, y, fg, bg)
 
 
-try:
-    tft = tft_config.config(tft_config.WIDE)
-    tft.init()
+def main():
+    """
+    Fill the display with each test color and draw its name centered.
+    """
 
-    for name, background in (
-        ("Red", s3lcd.RED),
-        ("Green", s3lcd.GREEN),
-        ("Blue", s3lcd.BLUE),
-        ("Cyan", s3lcd.CYAN),
-        ("Magenta", s3lcd.MAGENTA),
-        ("Yellow", s3lcd.YELLOW),
-        ("White", s3lcd.WHITE),
-        ("Black", s3lcd.BLACK),
-    ):
+    tft = None
 
-        color = (
-            s3lcd.WHITE
-            if background not in (s3lcd.WHITE, s3lcd.YELLOW)
-            else s3lcd.BLACK
-        )
+    try:
+        tft = tft_config.config(tft_config.WIDE)
+        tft.init()
 
-        tft.fill(background)
-        tft.rect(0, 0, tft.width(), tft.height(), color)
+        for name, background in (
+            ("Red", s3lcd.RED),
+            ("Green", s3lcd.GREEN),
+            ("Blue", s3lcd.BLUE),
+            ("Cyan", s3lcd.CYAN),
+            ("Magenta", s3lcd.MAGENTA),
+            ("Yellow", s3lcd.YELLOW),
+            ("White", s3lcd.WHITE),
+            ("Black", s3lcd.BLACK),
+        ):
+            text_color = (
+                s3lcd.BLACK
+                if background in (s3lcd.WHITE, s3lcd.YELLOW)
+                else s3lcd.WHITE
+            )
 
-        center(name, color, background)
-        tft.show()
-        time.sleep(2)
+            tft.fill(background)
+            tft.rect(0, 0, tft.width(), tft.height(), text_color)
 
-finally:
-    tft.deinit()
+            center(tft, name, text_color, background)
+
+            tft.show()
+            time.sleep(2)
+
+    finally:
+        if tft is not None:
+            tft.deinit()
+
+
+main()

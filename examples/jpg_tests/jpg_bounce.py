@@ -2,15 +2,16 @@
 bounce_jpg.py
 =============
 
-    Bounce a jpg around the display to test visibility clipping.
+    Bounce a JPG around the display to test visibility clipping.
 
 """
 
 import gc
-import random
 import time
-import tft_config
+
 import s3lcd
+import tft_config
+
 
 # Change directory to the one containing this file so we can import
 # modules and read files living next to this one.
@@ -19,40 +20,44 @@ tft_config.cd_to_path(__file__)
 gc.enable()
 gc.collect()
 
+FRAME_TIME = 20  # ms
 LOGO_WIDTH = 64
 LOGO_HEIGHT = 64
 
 
 def main():
     """
-    Bounce a jpg around the display.
+    Bounce a JPG around the display.
     """
+
+    tft = None
 
     try:
         tft = tft_config.config(tft_config.WIDE)
 
-        # enable display and clear screen
+        # Enable display.
         tft.init()
+
         width = tft.width()
         height = tft.height()
+
         col = width // 2 - LOGO_WIDTH // 2
         row = height // 2 - LOGO_HEIGHT // 2
+
         xd = 3
         yd = 2
 
-        ticks = 1000 // 45
+        filename = f'logo-{LOGO_WIDTH}x{LOGO_HEIGHT}.jpg'
 
-        with open(f'logo-{LOGO_WIDTH}x{LOGO_HEIGHT}.jpg', "rb") as file:
+        with open(filename, "rb") as file:
             jpg_logo = file.read()
 
         while True:
-            last = time.ticks_ms()
-
             tft.jpg(jpg_logo, col, row)
-            tft.show()
-            tft.clear(0)
+            time.sleep_ms(tft.show(FRAME_TIME))
+            tft.clear(s3lcd.BLACK)
 
-            # Update the position to bounce the bitmap around the screen
+            # Update the position to bounce the bitmap around the screen.
             col += xd
             if col <= -LOGO_WIDTH - 1 or col > width:
                 xd = -xd
@@ -61,12 +66,9 @@ def main():
             if row <= -LOGO_HEIGHT - 1 or row > height:
                 yd = -yd
 
-            if time.ticks_ms() - last < ticks:
-                time.sleep_ms(ticks - (time.ticks_ms() - last))
-
-
     finally:
-        tft.deinit()
+        if tft is not None:
+            tft.deinit()
 
 
 main()
