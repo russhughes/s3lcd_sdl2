@@ -2,174 +2,316 @@
 tiny_toasters.py
 ================
 
-    Flying Tiny Toasters for smaller displays (like the ST7735)
+    Flying Tiny Toasters for smaller displays, such as the ST7735.
 
-    Uses spritesheet from CircuitPython_Flying_Toasters pendant project
+    Uses spritesheet from CircuitPython_Flying_Toasters pendant project:
     https://learn.adafruit.com/circuitpython-sprite-animation-pendant-mario-clouds-flying-toasters
 
-    Convert spritesheet bmp to tft.bitmap() method compatible python module using:
+    Convert spritesheet BMP to a tft.bitmap() compatible Python module using:
+
         python3 ./sprites2bitmap.py ttoasters.bmp 32 32 4 > ttoast_bitmaps.py
 
 """
 
 import gc
-import time
 import random
+import time
+
 import s3lcd
 import tft_config
+
+import ttoast_bitmaps as toast_bitmaps
 
 # Change directory to the one containing this file so we can import
 # modules and read files living next to this one.
 tft_config.cd_to_path(__file__)
 
-import ttoast_bitmaps as toast_bitmaps
 
-TOASTER_FRAMES = [0, 1, 2, 3]
-TOAST_FRAMES = [4]
+TOASTER_FRAMES = (0, 1, 2, 3)
+TOAST_FRAMES = (4,)
+
+SPRITE_FRAMES = (
+    TOAST_FRAMES,
+    TOASTER_FRAMES,
+    TOAST_FRAMES,
+    TOASTER_FRAMES,
+    TOASTER_FRAMES,
+)
+
+FRAME_DELAY = 0.05
+AVOID_FRAMES = 32
+START_RETRIES = 10
 
 
-def collide(a_col, a_row, a_width, a_height, b_col, b_row, b_width, b_height):
-    """return true if two rectangles overlap"""
+def overlaps(a_col, a_row, a_width, a_height, b_col, b_row, b_width, b_height):
+    """
+    Return True if two rectangles overlap.
+    """
+
     return (
-        a_col + a_width >= b_col
-        and a_col <= b_col + b_width
-        and a_row + a_height >= b_row
-        and a_row <= b_row + b_height
+        a_col < b_col + b_width
+        and a_col + a_width > b_col
+        and a_row < b_row + b_height
+        and a_row + a_height > b_row
     )
 
 
-def random_start(tft, sprites, bitmaps, num):
+def random_start(tft, bitmaps):
     """
-    Return a random location along the top or right of the screen, if that location would overlaps
-    with another sprite return (0,0). This allows the other sprites to keep moving giving the next
-    random_start a better chance to avoid a collision.
+    Return a random start position near the top or right edge.
+    """
 
-    """
-    # 50/50 chance to try along the top/right half or along the right/top half of the screen
+    max_col = tft.width() - bitmaps.WIDTH
+    max_row = tft.height() - bitmaps.HEIGHT
+
+    if max_col <= 0 or max_row <= 0:
+        return 0, 0
+
     if random.getrandbits(1):
-        row = 1
-        col = random.randint(bitmaps.WIDTH // 2, tft.width() - bitmaps.WIDTH)
+        # Start along the top edge.
+        col = random.randint(bitmaps.WIDTH // 2, max_col)
+        row = -random.randint(0, bitmaps.HEIGHT // 2)
     else:
-        col = tft.width() - bitmaps.WIDTH
-        row = random.randint(1, tft.height() // 2)
-
-    if any(
-        collide(
-            col,
-            row,
-            bitmaps.WIDTH,
-            bitmaps.HEIGHT,
-            sprite.col,
-            sprite.row,
-            sprite.width,
-            sprite.height,
-        )
-        for sprite in sprites
-        if num != sprite.num
-    ):
-
-        col = 0
-        row = 0
+        # Start along the right edge, biased toward the upper half.
+        col = tft.width() + random.randint(0, bitmaps.WIDTH // 2)
+        row = random.randint(0, max_row // 2)
 
     return col, row
 
 
+class Sprite:
+    """
+    Animated toaster or toast sprite.
+    """
+
+    def __init__(self, tft, bitmaps, frames):
+        self.tft = tft
+        self.bitmaps = bitmaps
+        self.frames = frames
+
+        self.width = bitmaps.WIDTH
+        self.height = bitmaps.HEIGHT
+
+        self.frame = random.randrange(len(frames))
+
+        self.col = 0
+        self.row = 0
+
+        self.dx = -2
+        self.dy = 2
+
+        self.normal_dx = self.dx
+        self.normal_dy = self.dy
+
+        self.avoid_frames = 0
+
+    def set_random_speed(self):
+        """
+        Set a normal down-left Flying Toasters movement speed.
+        """
+
+        self.dx = -random.randint(2, 5)
+        self.dy = random.randint(1, 3)
+
+        self.normal_dx = self.dx
+        self.normal_dy = self.dy
+
+    def is_on_screen(self):
+        """
+        Return True if any part of the sprite is visible on the display.
+        """
+
+        return (
+            self.col < self.tft.width()
+            and self.col + self.width > 0
+            and self.row < self.tft.height()
+            and self.row + self.height > 0
+        )
+
+    def is_finished(self):
+        """
+        Return True once the sprite has completely left the left or bottom edge.
+        """
+
+        return self.col + self.width <= 0 or self.row >= self.tft.height()
+
+    def would_overlap(self, other, next_col, next_row):
+        """
+        Return True if the proposed position overlaps another visible sprite.
+        """
+
+        return overlaps(
+            next_col,
+            next_row,
+            self.width,
+            self.height,
+            other.col,
+            other.row,
+            other.width,
+            other.height,
+        )
+
+    def hits_any_sprite(self, sprites, next_col, next_row):
+        """
+        Return True if the proposed position overlaps another visible sprite.
+        """
+
+        for other in sprites:
+            if other is self:
+                continue
+
+            if not other.is_on_screen():
+                continue
+
+            if self.would_overlap(other, next_col, next_row):
+                return True
+
+        return False
+
+    def reset(self, sprites):
+        """
+        Move the sprite back to the top/right side with a new flight speed.
+        """
+
+        self.set_random_speed()
+        self.avoid_frames = 0
+
+        for _ in range(START_RETRIES):
+            col, row = random_start(self.tft, self.bitmaps)
+
+            if not self.hits_any_sprite_at(sprites, col, row):
+                self.col = col
+                self.row = row
+                return
+
+        # If no clean start was found, place it just outside the top-right.
+        self.col = self.tft.width()
+        self.row = -self.height
+
+    def hits_any_sprite_at(self, sprites, col, row):
+        """
+        Return True if the given position overlaps another visible sprite.
+        """
+
+        for other in sprites:
+            if other is self:
+                continue
+
+            if not other.is_on_screen():
+                continue
+
+            if overlaps(
+                col,
+                row,
+                self.width,
+                self.height,
+                other.col,
+                other.row,
+                other.width,
+                other.height,
+            ):
+                return True
+
+        return False
+
+    def start_avoidance(self):
+        """
+        Temporarily steer around another sprite.
+        """
+
+        if self.avoid_frames == 0:
+            self.normal_dx = self.dx
+            self.normal_dy = self.dy
+
+        self.dx = -1
+        self.dy = 3
+        self.avoid_frames = AVOID_FRAMES
+
+    def update_avoidance(self):
+        """
+        Restore normal flight after the avoidance period ends.
+        """
+
+        if self.avoid_frames:
+            self.avoid_frames -= 1
+
+            if self.avoid_frames == 0:
+                self.dx = self.normal_dx
+                self.dy = self.normal_dy
+
+    def move(self, sprites):
+        """
+        Advance the animation frame and move the sprite.
+        """
+
+        self.frame = (self.frame + 1) % len(self.frames)
+
+        next_col = self.col + self.dx
+        next_row = self.row + self.dy
+
+        if self.hits_any_sprite(sprites, next_col, next_row):
+            self.start_avoidance()
+
+            avoid_col = self.col + self.dx
+            avoid_row = self.row + self.dy
+
+            if not self.hits_any_sprite(sprites, avoid_col, avoid_row):
+                next_col = avoid_col
+                next_row = avoid_row
+            else:
+                # Do not step into an overlap.
+                next_col = self.col
+                next_row = self.row
+
+        self.col = next_col
+        self.row = next_row
+
+        self.update_avoidance()
+
+        if self.is_finished():
+            self.reset(sprites)
+
+    def draw(self):
+        """
+        Draw the current animation frame.
+        """
+
+        if self.is_on_screen():
+            self.tft.bitmap(
+                self.bitmaps,
+                self.col,
+                self.row,
+                self.frames[self.frame],
+            )
+
+
+def create_sprites(tft):
+    """
+    Create the toaster and toast sprites.
+    """
+
+    sprites = []
+
+    for frames in SPRITE_FRAMES:
+        sprite = Sprite(tft, toast_bitmaps, frames)
+        sprite.reset(sprites)
+        sprites.append(sprite)
+
+    return sprites
+
+
 def main():
-    class Toast:
-        """
-        Toast class to keep track of toaster and toast sprites
-        """
+    """
+    Animate tiny flying toaster sprites.
+    """
 
-        def __init__(self, sprites, bitmaps, frames):
-            """create new sprite in random location that does not overlap other sprites"""
-            self.num = len(sprites)
-            self.bitmaps = bitmaps
-            self.frames = frames
-            self.steps = len(frames)
-            self.col, self.row = random_start(tft, sprites, bitmaps, self.num)
-            self.width = bitmaps.WIDTH
-            self.height = bitmaps.HEIGHT
-            self.last_col = self.col
-            self.last_row = self.row
-            self.step = random.randint(0, self.steps)
-            self.dir_col = -random.randint(2, 5)
-            self.dir_row = 2
-            self.prev_dir_col = self.dir_col
-            self.prev_dir_row = self.dir_row
-            self.iceberg = 0
-
-        def move(self, sprites):
-            """step frame and move sprite"""
-
-            if self.steps:
-                self.step = (self.step + 1) % self.steps
-
-            self.last_col = self.col
-            self.last_row = self.row
-            new_col = self.col + self.dir_col
-            new_row = self.row + self.dir_row
-
-            # if new location collides with another sprite, change direction for 32 frames
-
-            for sprite in sprites:
-                if (
-                    self.num != sprite.num
-                    and collide(
-                        new_col,
-                        new_row,
-                        self.width,
-                        self.height,
-                        sprite.col,
-                        sprite.row,
-                        sprite.width,
-                        sprite.height,
-                    )
-                    and (self.col > sprite.col)
-                ):
-
-                    self.iceberg = 32
-                    self.dir_col = -1
-                    self.dir_row = 3
-                    new_col = self.col + self.dir_col
-                    new_row = self.row + self.dir_row
-
-            self.col = new_col
-            self.row = new_row
-
-            # if new location touches edge of screen, erase then set new start location
-            if self.col <= 0 or self.row + self.height > tft.height():
-                self.dir_col = -random.randint(2, 5)
-                self.dir_row = 2
-                self.col, self.row = random_start(tft, sprites, self.bitmaps, self.num)
-
-            # Track post collision direction change
-            if self.iceberg:
-                self.iceberg -= 1
-                if self.iceberg == 1:
-                    self.dir_col = self.prev_dir_col
-                    self.dir_row = self.prev_dir_row
-
-        def draw(self):
-            """if the location is not 0,0 draw current frame of sprite at it's location"""
-            if self.col and self.row:
-                tft.bitmap(self.bitmaps, self.col, self.row, self.frames[self.step])
+    tft = None
 
     try:
-        tft = tft_config.config(tft_config.WIDE)  # configure display driver
-
-        # init and clear screen
+        tft = tft_config.config(tft_config.WIDE)
         tft.init()
 
-        # create toast spites and set animation frames
-        sprites = []
-
-        sprites.append(Toast(sprites, toast_bitmaps, TOAST_FRAMES))
-        sprites.append(Toast(sprites, toast_bitmaps, TOASTER_FRAMES))
-        sprites.append(Toast(sprites, toast_bitmaps, TOAST_FRAMES))
-        sprites.append(Toast(sprites, toast_bitmaps, TOASTER_FRAMES))
-        sprites.append(Toast(sprites, toast_bitmaps, TOASTER_FRAMES))
-
-        # move and draw sprites
+        sprites = create_sprites(tft)
 
         while True:
             tft.fill(s3lcd.BLACK)
@@ -180,10 +322,11 @@ def main():
 
             tft.show()
             gc.collect()
-            time.sleep(0.05)
+            time.sleep(FRAME_DELAY)
 
     finally:
-        tft.deinit()
+        if tft is not None:
+            tft.deinit()
 
 
 main()
