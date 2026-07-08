@@ -13,17 +13,45 @@ import s3lcd
 import tft_config
 import vga1_bold_16x32 as font
 
+from micropython import const
 
-def center(tft, text, fg=s3lcd.WHITE, bg=s3lcd.BLACK):
+DELAY_MS = const(2000)
+
+TEST_COLORS = (
+    ("Red", s3lcd.RED, s3lcd.WHITE),
+    ("Green", s3lcd.GREEN, s3lcd.WHITE),
+    ("Blue", s3lcd.BLUE, s3lcd.WHITE),
+    ("Cyan", s3lcd.CYAN, s3lcd.WHITE),
+    ("Magenta", s3lcd.MAGENTA, s3lcd.WHITE),
+    ("Yellow", s3lcd.YELLOW, s3lcd.BLACK),
+    ("White", s3lcd.WHITE, s3lcd.BLACK),
+    ("Black", s3lcd.BLACK, s3lcd.WHITE),
+)
+
+
+def draw_centered_text(tft, text, width, height, fg, bg):
     """
-    Center the given text on the display.
+    Draw text centered on the display.
     """
 
-    text_width = len(text) * font.WIDTH
-    x = tft.width() // 2 - text_width // 2
-    y = tft.height() // 2 - font.HEIGHT // 2
+    x = width // 2 - len(text) * font.WIDTH // 2
+    y = height // 2 - font.HEIGHT // 2
 
     tft.text(font, text, x, y, fg, bg)
+
+
+def show_color(tft, name, background, text_color, width, height):
+    """
+    Fill the display with one color and draw its name centered.
+    """
+
+    tft.fill(background)
+    tft.rect(0, 0, width, height, text_color)
+
+    draw_centered_text(tft, name, width, height, text_color, background)
+
+    tft.show()
+    time.sleep_ms(DELAY_MS)
 
 
 def main():
@@ -37,29 +65,11 @@ def main():
         tft = tft_config.config(tft_config.WIDE)
         tft.init()
 
-        for name, background in (
-            ("Red", s3lcd.RED),
-            ("Green", s3lcd.GREEN),
-            ("Blue", s3lcd.BLUE),
-            ("Cyan", s3lcd.CYAN),
-            ("Magenta", s3lcd.MAGENTA),
-            ("Yellow", s3lcd.YELLOW),
-            ("White", s3lcd.WHITE),
-            ("Black", s3lcd.BLACK),
-        ):
-            text_color = (
-                s3lcd.BLACK
-                if background in (s3lcd.WHITE, s3lcd.YELLOW)
-                else s3lcd.WHITE
-            )
+        width = tft.width()
+        height = tft.height()
 
-            tft.fill(background)
-            tft.rect(0, 0, tft.width(), tft.height(), text_color)
-
-            center(tft, name, text_color, background)
-
-            tft.show()
-            time.sleep(2)
+        for name, background, text_color in TEST_COLORS:
+            show_color(tft, name, background, text_color, width, height)
 
     finally:
         if tft is not None:

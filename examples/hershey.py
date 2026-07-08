@@ -2,16 +2,17 @@
 hershey.py
 ==========
 
-    Demo program that draws greetings on display cycling thru hershey fonts and colors.
+    Demo program that draws greetings on display cycling through Hershey
+    fonts and colors.
 
 """
 
 import time
+
 import s3lcd
 import tft_config
 
-# Load several frozen fonts from flash
-
+# Load several frozen fonts from flash.
 import greeks
 import italicc
 import italiccs
@@ -24,23 +25,9 @@ import romans
 import scriptc
 import scripts
 
-tft = tft_config.config(tft_config.TALL, options=s3lcd.WRAP_V)
+from micropython import const
 
-
-def cycle(p):
-    """return the next item in a list"""
-    try:
-        len(p)
-    except TypeError:
-        cache = []
-        for i in p:
-            yield i
-            cache.append(i)
-
-        p = cache
-    while p:
-        yield from p
-
+FRAME_TIME = const(1000 // 45)
 
 COLORS = (
     s3lcd.RED,
@@ -52,9 +39,6 @@ COLORS = (
     s3lcd.WHITE,
 )
 
-COLOR = cycle(COLORS)
-
-# List Hershey fonts
 FONTS = (
     greeks,
     italicc,
@@ -69,12 +53,6 @@ FONTS = (
     scripts,
 )
 
-# Create a cycle of tuples consisting of a FONT[] and the HEIGHT of the next FONT[] in the cycle
-FONT = cycle(
-    [(font, FONTS[(i + 1) % len(FONTS)].HEIGHT) for i, font in enumerate(FONTS)]
-)
-
-# Greetings
 GREETINGS = (
     "Ahoy!",
     "Bonjour!",
@@ -100,73 +78,181 @@ GREETINGS = (
     "Salut!",
     "Shalom!",
     "Welcome!",
-    "What's Up?"
+    "What's Up?",
 )
 
-# Create a cycle of tuples consisting of a list of words from a GREETING, the number of spaces+1
-# in the that GREETING, and the number of spaces+1 in the next GREETING of the cycle
-GREETING = cycle(
-    [
-        (
-            greeting.split(),
-            greeting.count(" ") + 1,
-            GREETINGS[(i + 1) % len(GREETINGS)].count(" ") + 1,
+
+def next_index(index, count):
+    """
+    Return the next index, wrapping at count.
+    """
+
+    index += 1
+
+    if index >= count:
+        return 0
+
+    return index
+
+
+def display_scale(width):
+    """
+    Return a Hershey font scale for the display width.
+    """
+
+    if width > 240:
+        return 1.5
+
+    if width > 80:
+        return 1
+
+    return 0.5
+
+
+def create_font_info():
+    """
+    Create font metadata.
+
+    Each entry contains:
+
+        current font,
+        next font height
+
+    The next font height is used to calculate how far to scroll before
+    drawing the next greeting.
+    """
+
+    font_info = []
+    font_count = len(FONTS)
+
+    for index, font in enumerate(FONTS):
+        next_font = FONTS[(index + 1) % font_count]
+        font_info.append((font, next_font.HEIGHT))
+
+    return tuple(font_info)
+
+
+def create_greeting_info():
+    """
+    Create greeting metadata.
+
+    Each entry contains:
+
+        list of words in the current greeting,
+        number of lines in the next greeting
+
+    The next greeting line count is used to calculate the scroll distance,
+    matching the behavior of the original version.
+    """
+
+    greeting_info = []
+    greeting_count = len(GREETINGS)
+
+    for index, greeting in enumerate(GREETINGS):
+        next_greeting = GREETINGS[(index + 1) % greeting_count]
+        next_line_count = next_greeting.count(" ") + 1
+
+        greeting_info.append(
+            (
+                greeting.split(),
+                next_line_count,
+            )
         )
-        for i, greeting in enumerate(GREETINGS)
-    ]
-)
+
+    return tuple(greeting_info)
+
+
+def draw_greeting(tft, font, words, width, height, color, scale):
+    """
+    Draw one greeting at the bottom of the display.
+
+    Words are drawn in reverse order so scrolling reveals the greeting
+    in the same order as the original.
+    """
+
+    for index, word in enumerate(reversed(words)):
+        word_width = tft.draw_len(font, word, scale)
+
+        if word_width > width:
+            x = 0
+        else:
+            x = width // 2 - word_width // 2
+
+        y = height - ((index + 1) * font.HEIGHT) % height
+
+        tft.draw(font, word, x, y, color, scale)
+
+
+def wait_for_frame(start_ticks):
+    """
+    Sleep long enough to maintain the target frame time.
+    """
+
+    elapsed = time.ticks_diff(time.ticks_ms(), start_ticks)
+
+    if elapsed < FRAME_TIME:
+        time.sleep_ms(FRAME_TIME - elapsed)
 
 
 def main():
-    """Scroll greetings on the display cycling thru Hershey fonts and colors"""
+    """
+    Scroll greetings while cycling through Hershey fonts and colors.
+    """
+
+    tft = None
 
     try:
+        tft = tft_config.config(tft_config.TALL, options=s3lcd.WRAP_V)
         tft.init()
         tft.fill(s3lcd.BLACK)
 
-        height = tft.height()
         width = tft.width()
+        height = tft.height()
+        scale = display_scale(width)
 
-        if width > 240:
-            size = 1.5
-        elif width > 80:
-            size = 1
-        else:
-            size = 0.5
+        font_info = create_font_info()
+        greeting_info = create_greeting_info()
+
+        font_index = 0
+        greeting_index = 0
+        color_index = 0
 
         to_scroll = 0
-        wheel = 0
-        ticks = 1000 // 45
 
         while True:
-            last = time.ticks_ms()
-            # if we have scrolled high enough for the next greeting
+            start_ticks = time.ticks_ms()
+
             if to_scroll == 0:
-                font = next(FONT)  # get the next font
-                greeting = next(GREETING)  # get the next greeting
-                wheel = (wheel + 29) % 255  # update the color wheel
-                color = next(COLOR)  # get the next color
-                lines = greeting[2]  # number of lines in the greeting
-                to_scroll = lines * font[1] + 4 * size  # number of rows to scroll
+                font, next_font_height = font_info[font_index]
+                words, next_line_count = greeting_info[greeting_index]
+                color = COLORS[color_index]
 
-                # draw each line of the greeting
-                for i, word in enumerate(greeting[0][::-1]):
-                    word_len = tft.draw_len(font[0], word, size)  # width in pixels
-                    col = (
-                        0 if word_len > width else (width // 2 - word_len // 2)
-                    )  # column to center
-                    row = height - ((i + 1) * font[0].HEIGHT) % height  # row to draw
-                    tft.draw(font[0], word, col, row, color, size)  # draw the word
+                to_scroll = int(next_line_count * next_font_height + 4 * scale)
 
-            tft.show()  # show the display
-            tft.scroll(0, -1)  # scroll the display
-            to_scroll -= 1  # update rows left to scroll
+                draw_greeting(
+                    tft,
+                    font,
+                    words,
+                    width,
+                    height,
+                    color,
+                    scale,
+                )
 
-            if time.ticks_ms() - last < ticks:
-                time.sleep_ms(ticks - (time.ticks_ms() - last))
+                font_index = next_index(font_index, len(font_info))
+                greeting_index = next_index(greeting_index, len(greeting_info))
+                color_index = next_index(color_index, len(COLORS))
+
+            tft.show()
+            tft.scroll(0, -1)
+
+            to_scroll -= 1
+
+            wait_for_frame(start_ticks)
 
     finally:
-        tft.deinit()
+        if tft is not None:
+            tft.deinit()
 
 
 main()

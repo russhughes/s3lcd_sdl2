@@ -2,51 +2,73 @@
 noto_fonts.py
 =============
 
-    Writes the names of three Noto fonts centered on the display using the font. The fonts were
-    converted from True Type fonts using the font2bitmap utility.
+    Writes the names of three Noto fonts centered on the display using the font.
+    The fonts were converted from TrueType fonts using the font2bitmap utility.
 
 """
+
 import time
+
 import s3lcd
 import tft_config
 import NotoSans_32 as noto_sans
 import NotoSerif_32 as noto_serif
 import NotoSansMono_32 as noto_mono
 
+from micropython import const
 
-tft = tft_config.config(tft_config.WIDE)
+START_ROW = const(16)
+DISPLAY_DELAY_MS = const(5000)
+
+FONT_SAMPLES = (
+    (noto_sans, "NotoSans", s3lcd.RED),
+    (noto_serif, "NotoSerif", s3lcd.GREEN),
+    (noto_mono, "NotoSansMono", s3lcd.BLUE),
+)
 
 
-def center(font, s, row, color=s3lcd.WHITE):
-    screen = tft.width()  # get screen width
-    width = tft.write_len(font, s)  # get the width of the string
-    col = tft.width() // 2 - width // 2 if width and width < screen else 0
-    tft.write(font, s, col, row, color)  # and write the string
+def write_centered(tft, font, text, row, screen_width, color=s3lcd.WHITE):
+    """
+    Write text centered on the display.
+
+    If the text is wider than the display, start at column 0.
+    """
+
+    text_width = tft.write_len(font, text)
+
+    if text_width and text_width < screen_width:
+        col = screen_width // 2 - text_width // 2
+    else:
+        col = 0
+
+    tft.write(font, text, col, row, color)
 
 
 def main():
+    """
+    Display the names of the Noto fonts.
+    """
+
+    tft = None
+
     try:
-        # init display
+        tft = tft_config.config(tft_config.WIDE)
         tft.init()
         tft.fill(s3lcd.BLACK)
 
-        # center the name of the first font, using the font
-        row = 16
-        center(noto_sans, "NotoSans", row, s3lcd.RED)
-        row += noto_sans.HEIGHT
+        screen_width = tft.width()
+        row = START_ROW
 
-        # center the name of the second font, using the font
-        center(noto_serif, "NotoSerif", row, s3lcd.GREEN)
-        row += noto_serif.HEIGHT
-
-        # center the name of the third font, using the font
-        center(noto_mono, "NotoSansMono", row, s3lcd.BLUE)
-        row += noto_mono.HEIGHT
+        for sample_font, text, color in FONT_SAMPLES:
+            write_centered(tft, sample_font, text, row, screen_width, color)
+            row += sample_font.HEIGHT
 
         tft.show()
-        time.sleep(5)
+        time.sleep_ms(DISPLAY_DELAY_MS)
+
     finally:
-        tft.deinit()
+        if tft is not None:
+            tft.deinit()
 
 
 main()

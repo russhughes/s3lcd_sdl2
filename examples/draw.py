@@ -7,130 +7,147 @@ draw.py
 """
 
 import time
+
 import s3lcd
 import tft_config
 
 import scripts
 
-# hershey font data is encoded as signed bytes with an offset of 0x52 (82)
-OFFSET_BASE = 0x52
+from micropython import const
+
+# Hershey font data is encoded as signed bytes with an offset of 0x52.
+OFFSET_BASE = const(0x52)
+
+DRAW_DELAY_MS = const(100)
+FINAL_DELAY_MS = const(5000)
 
 
-tft = tft_config.config(tft_config.WIDE)
-
-
-def _u8(buf, off):
-    """Unsigned byte at offset (0..255)."""
-
-    return buf[off] & 0xFF
-
-def _u16(buf, off):
-    """Unsigned 16-bit little-endian value at offset."""
-    return _u8(buf, off) | (_u8(buf, off + 1) << 8)
-
-def _s8(buf, off):
-    """Signed byte at offset (-128..127)."""
-    v = buf[off] & 0xFF
-    return v - 256 if v > 127 else v
-
-
-def draw_hershey(font, text, x, y, color=s3lcd.RED, scale=1.0):
+def _u8(buf, offset):
     """
-    Draw ``text`` using a Hershey font table.
-
-    Parameters
-    - ``font``: font module
-    - ``text``: string to draw
-    - ``x, y``: start position
-    - ``color``: color to draw
-    - ``scale``: font scale factor
+    Return unsigned byte at offset.
     """
 
-    # The index tells us where in the font data to find each character's definition.
-    # the font_data is a sequence of bytes encoding the number of vertices, left
-    # and right extents, and vertex coordinates.
+    return buf[offset] & 0xFF
+
+
+def _u16(buf, offset):
+    """
+    Return unsigned 16-bit little-endian value at offset.
+    """
+
+    return _u8(buf, offset) | (_u8(buf, offset + 1) << 8)
+
+
+def _s8(buf, offset):
+    """
+    Return signed byte at offset.
+    """
+
+    value = buf[offset] & 0xFF
+
+    if value > 127:
+        return value - 256
+
+    return value
+
+
+def scaled(value, scale):
+    """
+    Scale a Hershey coordinate and round to the nearest integer.
+    """
+
+    return int(scale * value + 0.5)
+
+
+def draw_hershey(tft, font, text, x, y, color=s3lcd.RED, scale=1.0):
+    """
+    Draw text using a Hershey vector font.
+
+    The display is updated after each line segment so the drawing process
+    is visible.
+    """
+
     index = font.INDEX
     font_data = font.FONT
+
+    first = font.FIRST
+    last = font.LAST
 
     pos_x = int(x)
     pos_y = int(y)
 
     for ch in str(text):
         code = ord(ch)
-        # Check that the character code is within the supported range of the font.
-        # If not, skip it.
-        if (not font.FIRST <= code <= font.LAST):
+
+        if code < first or code > last:
             continue
 
-        # Calculate the offset in the font data for this character using the index.
-        # Each character's entry in the index is 2 bytes, so we multiply the
-        # character code (after subtracting the font's FIRST code) by 2 to get the
-        # correct position in the index.
-        idx = (code - font.FIRST) * 2
+        offset = _u16(index, (code - first) * 2)
 
-        # Read the offset for this character from the index. The offset is a 16-bit
-        # little-endian value, so we combine two bytes to get the full offset.
-        offset = _u16(index, idx)
-
-        # Read the number of vertices, left and right extents from the font data
         length = _u8(font_data, offset)
-        left = int(scale * (_s8(font_data, offset+1) - OFFSET_BASE) + 0.5)
-        right = int(scale * (_s8(font_data, offset+2) - OFFSET_BASE) + 0.5)
-        offset += 3
-
-        # The width of the character is the difference between the
-        # right and left extents.
+        left = scaled(_s8(font_data, offset + 1) - OFFSET_BASE, scale)
+        right = scaled(_s8(font_data, offset + 2) - OFFSET_BASE, scale)
         width = right - left
 
+        offset += 3
+
         if length:
-            start_x = start_y = None
+            last_x = None
+            last_y = None
             pen_up = True
 
-            # Each vertex is encoded as a pair of signed bytes (x, y) with an offset.
-            # A value of 32 (space) indicates a pen-up move.
             for _ in range(length):
-                if _u8(font_data, offset) == 32:  # pen-up marker
+                if _u8(font_data, offset) == 32:
                     offset += 2
                     pen_up = True
                     continue
 
-                # Read the vertex coordinates and apply the Hershey coordinate offset.
-                vx = int(scale * (_s8(font_data, offset) - OFFSET_BASE) + 0.5)
-                vy = int(scale * (_s8(font_data, offset + 1) - OFFSET_BASE) + 0.5)
+                vx = scaled(_s8(font_data, offset) - OFFSET_BASE, scale)
+                vy = scaled(_s8(font_data, offset + 1) - OFFSET_BASE, scale)
                 offset += 2
 
-                # Calculate the actual position on the screen.
                 to_x = pos_x + vx - left
                 to_y = pos_y + vy
 
-                # Draw only when we already have a previous point and the pen is down.
-                if start_x is not None and not pen_up:
-                    tft.line(start_x, start_y, to_x, to_y, color)
-
-                    # Call tft.show() to update the display
+                if last_x is not None and not pen_up:
+                    tft.line(last_x, last_y, to_x, to_y, color)
                     tft.show()
+                    time.sleep_ms(DRAW_DELAY_MS)
 
-                    # Small delay to visualize the drawing process step by step.
-                    time.sleep(0.1)
-
-                # The current point becomes the previous point for the next segment.
-                start_x, start_y = to_x, to_y
+                last_x = to_x
+                last_y = to_y
                 pen_up = False
 
-        # After drawing the character, we move the x position by the width of the
-        # character to prepare for the next character. This ensures that characters
-        # are spaced correctly.
         pos_x += width
 
 
 def main():
-    """Main function to initialize the display and draw "Hello" using the Hershey font."""
-    tft.init()
-    tft.fill(s3lcd.BLACK)
-    draw_hershey(scripts, "Hello", 60, 100, s3lcd.RED, 3.0)
+    """
+    Initialize the display and draw text using a Hershey font.
+    """
 
-    time.sleep(5)
+    tft = None
+
+    try:
+        tft = tft_config.config(tft_config.WIDE)
+        tft.init()
+        tft.fill(s3lcd.BLACK)
+
+        draw_hershey(
+            tft,
+            scripts,
+            "Hello",
+            60,
+            100,
+            s3lcd.RED,
+            3.0,
+        )
+
+        time.sleep_ms(FINAL_DELAY_MS)
+
+    finally:
+        if tft is not None:
+            tft.deinit()
 
 
-if __name__ == "__main__":
-    main()
+main()

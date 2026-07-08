@@ -3,92 +3,126 @@ scroll.py
 =========
 
     Smoothly scroll all characters of a font up the display.
-    Fonts heights must be even multiples of the screen height
-    (i.e. 8 or 16 pixels high).
 
+    Font heights should divide cleanly into the scroll step for smooth output.
 """
 
 import time
+
 import s3lcd
 import tft_config
-import vga1_bold_16x32 as big
 import vga1_8x8 as small
+import vga1_bold_16x32 as big
+
+from micropython import const
 
 
-print(0)
-tft = tft_config.config(tft_config.WIDE)
+FRAME_TIME = const(16)
+SCROLL_STEP = const(2)
+
+BACKGROUND = s3lcd.BLACK
+
+COLORS = (
+    s3lcd.RED,
+    s3lcd.GREEN,
+    s3lcd.BLUE,
+    s3lcd.CYAN,
+    s3lcd.MAGENTA,
+    s3lcd.YELLOW,
+    s3lcd.WHITE,
+)
 
 
-def cycle(p):
-    try:
-        len(p)
-    except TypeError:
-        cache = []
-        for i in p:
-            yield i
-            cache.append(i)
-        p = cache
-    while p:
-        yield from p
+def next_color(index):
+    """
+    Return the next color and updated color index.
+    """
+
+    color = COLORS[index]
+
+    index += 1
+    if index >= len(COLORS):
+        index = 0
+
+    return color, index
+
+
+def draw_character_line(tft, font, character, width, line, foreground, background):
+    """
+    Draw one character information line at the bottom of the display.
+    """
+
+    tft.text(
+        font,
+        f"x{character:02x}",
+        16,
+        line,
+        foreground,
+        background,
+    )
+
+    tft.text(
+        font,
+        character,
+        width - font.WIDTH * 2,
+        line,
+        foreground,
+        background,
+    )
+
+
+def scroll_one_line(tft, font_height):
+    """
+    Scroll the display up by one text line.
+    """
+
+    for _ in range(font_height // SCROLL_STEP):
+        tft.scroll(0, -SCROLL_STEP)
+        time.sleep_ms(tft.show(FRAME_TIME))
 
 
 def main():
+    """
+    Scroll all font characters up the display.
+    """
+
+    tft = None
 
     try:
+        tft = tft_config.config(tft_config.WIDE)
         tft.init()
 
-        color = cycle(
-            (
-                s3lcd.RED,
-                s3lcd.GREEN,
-                s3lcd.BLUE,
-                s3lcd.CYAN,
-                s3lcd.MAGENTA,
-                s3lcd.YELLOW,
-                s3lcd.WHITE,
-            )
-        )
-
-        foreground = next(color)
-        background = s3lcd.BLACK
-
-        tft.fill(background)
-
-        height = tft.height()
         width = tft.width()
+        height = tft.height()
 
-        font = small if tft.width() < 96 else big
+        font = small if width < 96 else big
         line = height - font.HEIGHT
+
+        color_index = 0
+        foreground, color_index = next_color(color_index)
+
+        tft.fill(BACKGROUND)
+        tft.show()
 
         while True:
             for character in range(font.FIRST, font.LAST + 1):
-                # write character hex value as a string
-                tft.text(font, f"x{character:02x}", 16, line, foreground, background)
-
-                # write character using a integer (could be > 0x7f)
-                tft.text(
+                draw_character_line(
+                    tft,
                     font,
                     character,
-                    width - font.WIDTH * 2,
+                    width,
                     line,
                     foreground,
-                    background,
+                    BACKGROUND,
                 )
 
-                # change color for next line
-                foreground = next(color)
+                foreground, color_index = next_color(color_index)
 
-                # next character with rollover at 256
-                character = (character +1) % height
-
-                # scroll the screen up by one character height
-                for _ in range(font.HEIGHT // 2):
-                    tft.scroll(0, -2)
-                    tft.show()
-
+                scroll_one_line(tft, font.HEIGHT)
 
     finally:
-        tft.deinit()
+        if tft is not None:
+            tft.deinit()
 
 
 main()
