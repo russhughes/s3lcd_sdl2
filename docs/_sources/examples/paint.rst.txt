@@ -8,7 +8,7 @@
 paint.py
 ========
 
-    A very simple paint program to demonstrate using the SDL2 mouse events.
+    A very simple paint program to demonstrate using SDL2 mouse events.
 
 .. literalinclude:: ../../examples/paint.py
    :language: python

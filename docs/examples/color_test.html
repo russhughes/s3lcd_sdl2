@@ -226,60 +226,70 @@ different colors and draw rectangles with different colors.</p>
 <span class="linenos">13</span><span class="kn">import</span><span class="w"> </span><span class="nn">tft_config</span>
 <span class="linenos">14</span><span class="kn">import</span><span class="w"> </span><span class="nn">vga1_bold_16x32</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">font</span>
 <span class="linenos">15</span>
-<span class="linenos">16</span>
-<span class="linenos">17</span><span class="k">def</span><span class="w"> </span><span class="nf">center</span><span class="p">(</span><span class="n">tft</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">fg</span><span class="o">=</span><span class="n">s3lcd</span><span class="o">.</span><span class="n">WHITE</span><span class="p">,</span> <span class="n">bg</span><span class="o">=</span><span class="n">s3lcd</span><span class="o">.</span><span class="n">BLACK</span><span class="p">):</span>
-<span class="linenos">18</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="linenos">19</span><span class="sd">    Center the given text on the display.</span>
-<span class="linenos">20</span><span class="sd">    &quot;&quot;&quot;</span>
-<span class="linenos">21</span>
-<span class="linenos">22</span>    <span class="n">text_width</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="o">*</span> <span class="n">font</span><span class="o">.</span><span class="n">WIDTH</span>
-<span class="linenos">23</span>    <span class="n">x</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">width</span><span class="p">()</span> <span class="o">//</span> <span class="mi">2</span> <span class="o">-</span> <span class="n">text_width</span> <span class="o">//</span> <span class="mi">2</span>
-<span class="linenos">24</span>    <span class="n">y</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">height</span><span class="p">()</span> <span class="o">//</span> <span class="mi">2</span> <span class="o">-</span> <span class="n">font</span><span class="o">.</span><span class="n">HEIGHT</span> <span class="o">//</span> <span class="mi">2</span>
-<span class="linenos">25</span>
-<span class="linenos">26</span>    <span class="n">tft</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">font</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">fg</span><span class="p">,</span> <span class="n">bg</span><span class="p">)</span>
-<span class="linenos">27</span>
-<span class="linenos">28</span>
-<span class="linenos">29</span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
-<span class="linenos">30</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="linenos">31</span><span class="sd">    Fill the display with each test color and draw its name centered.</span>
-<span class="linenos">32</span><span class="sd">    &quot;&quot;&quot;</span>
-<span class="linenos">33</span>
-<span class="linenos">34</span>    <span class="n">tft</span> <span class="o">=</span> <span class="kc">None</span>
-<span class="linenos">35</span>
-<span class="linenos">36</span>    <span class="k">try</span><span class="p">:</span>
-<span class="linenos">37</span>        <span class="n">tft</span> <span class="o">=</span> <span class="n">tft_config</span><span class="o">.</span><span class="n">config</span><span class="p">(</span><span class="n">tft_config</span><span class="o">.</span><span class="n">WIDE</span><span class="p">)</span>
-<span class="linenos">38</span>        <span class="n">tft</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>
+<span class="linenos">16</span><span class="kn">from</span><span class="w"> </span><span class="nn">micropython</span><span class="w"> </span><span class="kn">import</span> <span class="n">const</span>
+<span class="linenos">17</span>
+<span class="linenos">18</span><span class="n">DELAY_MS</span> <span class="o">=</span> <span class="n">const</span><span class="p">(</span><span class="mi">2000</span><span class="p">)</span>
+<span class="linenos">19</span>
+<span class="linenos">20</span><span class="n">TEST_COLORS</span> <span class="o">=</span> <span class="p">(</span>
+<span class="linenos">21</span>    <span class="p">(</span><span class="s2">&quot;Red&quot;</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">RED</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">WHITE</span><span class="p">),</span>
+<span class="linenos">22</span>    <span class="p">(</span><span class="s2">&quot;Green&quot;</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">GREEN</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">WHITE</span><span class="p">),</span>
+<span class="linenos">23</span>    <span class="p">(</span><span class="s2">&quot;Blue&quot;</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">BLUE</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">WHITE</span><span class="p">),</span>
+<span class="linenos">24</span>    <span class="p">(</span><span class="s2">&quot;Cyan&quot;</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">CYAN</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">WHITE</span><span class="p">),</span>
+<span class="linenos">25</span>    <span class="p">(</span><span class="s2">&quot;Magenta&quot;</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">MAGENTA</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">WHITE</span><span class="p">),</span>
+<span class="linenos">26</span>    <span class="p">(</span><span class="s2">&quot;Yellow&quot;</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">YELLOW</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">BLACK</span><span class="p">),</span>
+<span class="linenos">27</span>    <span class="p">(</span><span class="s2">&quot;White&quot;</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">WHITE</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">BLACK</span><span class="p">),</span>
+<span class="linenos">28</span>    <span class="p">(</span><span class="s2">&quot;Black&quot;</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">BLACK</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">WHITE</span><span class="p">),</span>
+<span class="linenos">29</span><span class="p">)</span>
+<span class="linenos">30</span>
+<span class="linenos">31</span>
+<span class="linenos">32</span><span class="k">def</span><span class="w"> </span><span class="nf">draw_centered_text</span><span class="p">(</span><span class="n">tft</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">fg</span><span class="p">,</span> <span class="n">bg</span><span class="p">):</span>
+<span class="linenos">33</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos">34</span><span class="sd">    Draw text centered on the display.</span>
+<span class="linenos">35</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos">36</span>
+<span class="linenos">37</span>    <span class="n">x</span> <span class="o">=</span> <span class="n">width</span> <span class="o">//</span> <span class="mi">2</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="o">*</span> <span class="n">font</span><span class="o">.</span><span class="n">WIDTH</span> <span class="o">//</span> <span class="mi">2</span>
+<span class="linenos">38</span>    <span class="n">y</span> <span class="o">=</span> <span class="n">height</span> <span class="o">//</span> <span class="mi">2</span> <span class="o">-</span> <span class="n">font</span><span class="o">.</span><span class="n">HEIGHT</span> <span class="o">//</span> <span class="mi">2</span>
 <span class="linenos">39</span>
-<span class="linenos">40</span>        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">background</span> <span class="ow">in</span> <span class="p">(</span>
-<span class="linenos">41</span>            <span class="p">(</span><span class="s2">&quot;Red&quot;</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">RED</span><span class="p">),</span>
-<span class="linenos">42</span>            <span class="p">(</span><span class="s2">&quot;Green&quot;</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">GREEN</span><span class="p">),</span>
-<span class="linenos">43</span>            <span class="p">(</span><span class="s2">&quot;Blue&quot;</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">BLUE</span><span class="p">),</span>
-<span class="linenos">44</span>            <span class="p">(</span><span class="s2">&quot;Cyan&quot;</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">CYAN</span><span class="p">),</span>
-<span class="linenos">45</span>            <span class="p">(</span><span class="s2">&quot;Magenta&quot;</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">MAGENTA</span><span class="p">),</span>
-<span class="linenos">46</span>            <span class="p">(</span><span class="s2">&quot;Yellow&quot;</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">YELLOW</span><span class="p">),</span>
-<span class="linenos">47</span>            <span class="p">(</span><span class="s2">&quot;White&quot;</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">WHITE</span><span class="p">),</span>
-<span class="linenos">48</span>            <span class="p">(</span><span class="s2">&quot;Black&quot;</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">BLACK</span><span class="p">),</span>
-<span class="linenos">49</span>        <span class="p">):</span>
-<span class="linenos">50</span>            <span class="n">text_color</span> <span class="o">=</span> <span class="p">(</span>
-<span class="linenos">51</span>                <span class="n">s3lcd</span><span class="o">.</span><span class="n">BLACK</span>
-<span class="linenos">52</span>                <span class="k">if</span> <span class="n">background</span> <span class="ow">in</span> <span class="p">(</span><span class="n">s3lcd</span><span class="o">.</span><span class="n">WHITE</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">YELLOW</span><span class="p">)</span>
-<span class="linenos">53</span>                <span class="k">else</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">WHITE</span>
-<span class="linenos">54</span>            <span class="p">)</span>
+<span class="linenos">40</span>    <span class="n">tft</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">font</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">fg</span><span class="p">,</span> <span class="n">bg</span><span class="p">)</span>
+<span class="linenos">41</span>
+<span class="linenos">42</span>
+<span class="linenos">43</span><span class="k">def</span><span class="w"> </span><span class="nf">show_color</span><span class="p">(</span><span class="n">tft</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">background</span><span class="p">,</span> <span class="n">text_color</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">):</span>
+<span class="linenos">44</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos">45</span><span class="sd">    Fill the display with one color and draw its name centered.</span>
+<span class="linenos">46</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos">47</span>
+<span class="linenos">48</span>    <span class="n">tft</span><span class="o">.</span><span class="n">fill</span><span class="p">(</span><span class="n">background</span><span class="p">)</span>
+<span class="linenos">49</span>    <span class="n">tft</span><span class="o">.</span><span class="n">rect</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">text_color</span><span class="p">)</span>
+<span class="linenos">50</span>
+<span class="linenos">51</span>    <span class="n">draw_centered_text</span><span class="p">(</span><span class="n">tft</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">text_color</span><span class="p">,</span> <span class="n">background</span><span class="p">)</span>
+<span class="linenos">52</span>
+<span class="linenos">53</span>    <span class="n">tft</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<span class="linenos">54</span>    <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="n">DELAY_MS</span><span class="p">)</span>
 <span class="linenos">55</span>
-<span class="linenos">56</span>            <span class="n">tft</span><span class="o">.</span><span class="n">fill</span><span class="p">(</span><span class="n">background</span><span class="p">)</span>
-<span class="linenos">57</span>            <span class="n">tft</span><span class="o">.</span><span class="n">rect</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">tft</span><span class="o">.</span><span class="n">width</span><span class="p">(),</span> <span class="n">tft</span><span class="o">.</span><span class="n">height</span><span class="p">(),</span> <span class="n">text_color</span><span class="p">)</span>
-<span class="linenos">58</span>
-<span class="linenos">59</span>            <span class="n">center</span><span class="p">(</span><span class="n">tft</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">text_color</span><span class="p">,</span> <span class="n">background</span><span class="p">)</span>
-<span class="linenos">60</span>
-<span class="linenos">61</span>            <span class="n">tft</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-<span class="linenos">62</span>            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="linenos">56</span>
+<span class="linenos">57</span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+<span class="linenos">58</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos">59</span><span class="sd">    Fill the display with each test color and draw its name centered.</span>
+<span class="linenos">60</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos">61</span>
+<span class="linenos">62</span>    <span class="n">tft</span> <span class="o">=</span> <span class="kc">None</span>
 <span class="linenos">63</span>
-<span class="linenos">64</span>    <span class="k">finally</span><span class="p">:</span>
-<span class="linenos">65</span>        <span class="k">if</span> <span class="n">tft</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-<span class="linenos">66</span>            <span class="n">tft</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>
+<span class="linenos">64</span>    <span class="k">try</span><span class="p">:</span>
+<span class="linenos">65</span>        <span class="n">tft</span> <span class="o">=</span> <span class="n">tft_config</span><span class="o">.</span><span class="n">config</span><span class="p">(</span><span class="n">tft_config</span><span class="o">.</span><span class="n">WIDE</span><span class="p">)</span>
+<span class="linenos">66</span>        <span class="n">tft</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>
 <span class="linenos">67</span>
-<span class="linenos">68</span>
-<span class="linenos">69</span><span class="n">main</span><span class="p">()</span>
+<span class="linenos">68</span>        <span class="n">width</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">width</span><span class="p">()</span>
+<span class="linenos">69</span>        <span class="n">height</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">height</span><span class="p">()</span>
+<span class="linenos">70</span>
+<span class="linenos">71</span>        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">background</span><span class="p">,</span> <span class="n">text_color</span> <span class="ow">in</span> <span class="n">TEST_COLORS</span><span class="p">:</span>
+<span class="linenos">72</span>            <span class="n">show_color</span><span class="p">(</span><span class="n">tft</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">background</span><span class="p">,</span> <span class="n">text_color</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">)</span>
+<span class="linenos">73</span>
+<span class="linenos">74</span>    <span class="k">finally</span><span class="p">:</span>
+<span class="linenos">75</span>        <span class="k">if</span> <span class="n">tft</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<span class="linenos">76</span>            <span class="n">tft</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>
+<span class="linenos">77</span>
+<span class="linenos">78</span>
+<span class="linenos">79</span><span class="n">main</span><span class="p">()</span>
 </pre></div>
 </div>
 </section>

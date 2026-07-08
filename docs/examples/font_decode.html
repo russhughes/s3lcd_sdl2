@@ -208,53 +208,142 @@
 <section id="font-decode-py">
 <h1>font_decode.py<a class="headerlink" href="#font-decode-py" title="Link to this heading"></a></h1>
 <blockquote>
-<div><p>Example showing how to deocode glyph bitmaps from a font module.</p>
+<div><p>Example showing how to decode glyph bitmaps from a font module.</p>
 </div></blockquote>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="sd">&quot;&quot;&quot;</span>
-<span class="linenos"> 2</span><span class="sd">font_decode.py</span>
-<span class="linenos"> 3</span><span class="sd">==============</span>
-<span class="linenos"> 4</span>
-<span class="linenos"> 5</span><span class="sd">    Example showing how to deocode glyph bitmaps from a font module.</span>
-<span class="linenos"> 6</span>
-<span class="linenos"> 7</span><span class="sd">&quot;&quot;&quot;</span>
-<span class="linenos"> 8</span>
-<span class="linenos"> 9</span><span class="kn">import</span><span class="w"> </span><span class="nn">proverbs_font</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">font</span>
-<span class="linenos">10</span>
-<span class="linenos">11</span><span class="n">text</span> <span class="o">=</span> <span class="s2">&quot;师父领进门，修行在个人&quot;</span>
-<span class="linenos">12</span>
-<span class="linenos">13</span>
-<span class="linenos">14</span><span class="k">def</span><span class="w"> </span><span class="nf">get_bitmap_offset</span><span class="p">(</span><span class="n">index</span><span class="p">):</span>
-<span class="linenos">15</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the bitmap bit offset for the glyph at `index`&quot;&quot;&quot;</span>
-<span class="linenos">16</span>    <span class="n">offset_first</span> <span class="o">=</span> <span class="n">index</span> <span class="o">*</span> <span class="n">font</span><span class="o">.</span><span class="n">OFFSET_WIDTH</span>
-<span class="linenos">17</span>    <span class="n">offset</span> <span class="o">=</span> <span class="mi">0</span>
-<span class="linenos">18</span>    <span class="k">for</span> <span class="n">offset_byte</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">font</span><span class="o">.</span><span class="n">OFFSET_WIDTH</span><span class="p">):</span>
-<span class="linenos">19</span>        <span class="n">offset</span> <span class="o">=</span> <span class="p">(</span><span class="n">offset</span> <span class="o">&lt;&lt;</span> <span class="mi">8</span><span class="p">)</span> <span class="o">+</span> <span class="n">font</span><span class="o">.</span><span class="n">OFFSETS</span><span class="p">[</span><span class="n">offset_first</span> <span class="o">+</span> <span class="n">offset_byte</span><span class="p">]</span>
-<span class="linenos">20</span>    <span class="k">return</span> <span class="n">offset</span>
-<span class="linenos">21</span>
-<span class="linenos">22</span>
-<span class="linenos">23</span><span class="k">def</span><span class="w"> </span><span class="nf">get_pixel_color</span><span class="p">(</span><span class="n">bit</span><span class="p">):</span>
-<span class="linenos">24</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the color of the pixel starting at `bit` comprised of `font.BPP` bits&quot;&quot;&quot;</span>
-<span class="linenos">25</span>    <span class="n">pixel_color</span> <span class="o">=</span> <span class="mi">0</span>
-<span class="linenos">26</span>    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">font</span><span class="o">.</span><span class="n">BPP</span><span class="p">):</span>
-<span class="linenos">27</span>        <span class="n">pixel_color</span> <span class="o">=</span> <span class="p">(</span><span class="n">pixel_color</span> <span class="o">&lt;&lt;</span> <span class="mi">1</span><span class="p">)</span> <span class="o">|</span> <span class="n">font</span><span class="o">.</span><span class="n">BITMAPS</span><span class="p">[</span><span class="n">bit</span> <span class="o">//</span> <span class="mi">8</span><span class="p">]</span> <span class="o">&amp;</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="mi">7</span> <span class="o">-</span> <span class="p">(</span><span class="n">bit</span> <span class="o">%</span> <span class="mi">8</span><span class="p">))</span>
-<span class="linenos">28</span>        <span class="n">bit</span> <span class="o">+=</span> <span class="mi">1</span>
-<span class="linenos">29</span>
-<span class="linenos">30</span>    <span class="k">return</span> <span class="n">pixel_color</span>
-<span class="linenos">31</span>
-<span class="linenos">32</span>
-<span class="linenos">33</span><span class="c1"># Draw the string `text` one glyph at a time</span>
-<span class="linenos">34</span><span class="k">for</span> <span class="n">glyph</span> <span class="ow">in</span> <span class="n">text</span><span class="p">:</span>
-<span class="linenos">35</span>    <span class="nb">print</span><span class="p">({</span><span class="n">glyph</span><span class="p">})</span>
-<span class="linenos">36</span>    <span class="n">glyph_index</span> <span class="o">=</span> <span class="n">font</span><span class="o">.</span><span class="n">MAP</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">glyph</span><span class="p">)</span>
-<span class="linenos">37</span>    <span class="n">glyph_width</span> <span class="o">=</span> <span class="n">font</span><span class="o">.</span><span class="n">WIDTHS</span><span class="p">[</span><span class="n">glyph_index</span><span class="p">]</span>
-<span class="linenos">38</span>    <span class="n">glyph_bitmap_data</span> <span class="o">=</span> <span class="n">get_bitmap_offset</span><span class="p">(</span><span class="n">glyph_index</span><span class="p">)</span>
-<span class="linenos">39</span>    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">font</span><span class="o">.</span><span class="n">HEIGHT</span><span class="p">):</span>
-<span class="linenos">40</span>        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">glyph_width</span><span class="p">):</span>
-<span class="linenos">41</span>            <span class="n">color</span> <span class="o">=</span> <span class="n">get_pixel_color</span><span class="p">(</span><span class="n">glyph_bitmap_data</span><span class="p">)</span>
-<span class="linenos">42</span>            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;#&quot;</span> <span class="k">if</span> <span class="n">color</span> <span class="k">else</span> <span class="s2">&quot; &quot;</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
-<span class="linenos">43</span>            <span class="n">glyph_bitmap_data</span> <span class="o">+=</span> <span class="n">font</span><span class="o">.</span><span class="n">BPP</span>
-<span class="linenos">44</span>        <span class="nb">print</span><span class="p">()</span>
-<span class="linenos">45</span>    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos">  1</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos">  2</span><span class="sd">font_decode.py</span>
+<span class="linenos">  3</span><span class="sd">==============</span>
+<span class="linenos">  4</span>
+<span class="linenos">  5</span><span class="sd">    Example showing how to decode glyph bitmaps from a font module.</span>
+<span class="linenos">  6</span>
+<span class="linenos">  7</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos">  8</span>
+<span class="linenos">  9</span><span class="kn">import</span><span class="w"> </span><span class="nn">proverbs_font</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">font</span>
+<span class="linenos"> 10</span>
+<span class="linenos"> 11</span>
+<span class="linenos"> 12</span><span class="n">TEXT</span> <span class="o">=</span> <span class="s2">&quot;师父领进门，修行在个人&quot;</span>
+<span class="linenos"> 13</span>
+<span class="linenos"> 14</span><span class="n">PIXEL_ON</span> <span class="o">=</span> <span class="s2">&quot;#&quot;</span>
+<span class="linenos"> 15</span><span class="n">PIXEL_OFF</span> <span class="o">=</span> <span class="s2">&quot; &quot;</span>
+<span class="linenos"> 16</span>
+<span class="linenos"> 17</span>
+<span class="linenos"> 18</span><span class="k">def</span><span class="w"> </span><span class="nf">find_glyph_index</span><span class="p">(</span><span class="n">glyph</span><span class="p">):</span>
+<span class="linenos"> 19</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 20</span><span class="sd">    Return the index of glyph in font.MAP.</span>
+<span class="linenos"> 21</span>
+<span class="linenos"> 22</span><span class="sd">    This is written as a simple loop for clarity.</span>
+<span class="linenos"> 23</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 24</span>
+<span class="linenos"> 25</span>    <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">font</span><span class="o">.</span><span class="n">MAP</span><span class="p">)):</span>
+<span class="linenos"> 26</span>        <span class="k">if</span> <span class="n">font</span><span class="o">.</span><span class="n">MAP</span><span class="p">[</span><span class="n">index</span><span class="p">]</span> <span class="o">==</span> <span class="n">glyph</span><span class="p">:</span>
+<span class="linenos"> 27</span>            <span class="k">return</span> <span class="n">index</span>
+<span class="linenos"> 28</span>
+<span class="linenos"> 29</span>    <span class="k">return</span> <span class="o">-</span><span class="mi">1</span>
+<span class="linenos"> 30</span>
+<span class="linenos"> 31</span>
+<span class="linenos"> 32</span><span class="k">def</span><span class="w"> </span><span class="nf">get_bitmap_offset</span><span class="p">(</span><span class="n">glyph_index</span><span class="p">):</span>
+<span class="linenos"> 33</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 34</span><span class="sd">    Return the starting bit offset for one glyph bitmap.</span>
+<span class="linenos"> 35</span>
+<span class="linenos"> 36</span><span class="sd">    The offset is stored in font.OFFSETS using font.OFFSET_WIDTH bytes.</span>
+<span class="linenos"> 37</span><span class="sd">    The bytes are stored most-significant byte first.</span>
+<span class="linenos"> 38</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 39</span>
+<span class="linenos"> 40</span>    <span class="n">first_byte</span> <span class="o">=</span> <span class="n">glyph_index</span> <span class="o">*</span> <span class="n">font</span><span class="o">.</span><span class="n">OFFSET_WIDTH</span>
+<span class="linenos"> 41</span>    <span class="n">offset</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="linenos"> 42</span>
+<span class="linenos"> 43</span>    <span class="k">for</span> <span class="n">byte_number</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">font</span><span class="o">.</span><span class="n">OFFSET_WIDTH</span><span class="p">):</span>
+<span class="linenos"> 44</span>        <span class="n">offset</span> <span class="o">=</span> <span class="n">offset</span> <span class="o">*</span> <span class="mi">256</span>
+<span class="linenos"> 45</span>        <span class="n">offset</span> <span class="o">=</span> <span class="n">offset</span> <span class="o">+</span> <span class="n">font</span><span class="o">.</span><span class="n">OFFSETS</span><span class="p">[</span><span class="n">first_byte</span> <span class="o">+</span> <span class="n">byte_number</span><span class="p">]</span>
+<span class="linenos"> 46</span>
+<span class="linenos"> 47</span>    <span class="k">return</span> <span class="n">offset</span>
+<span class="linenos"> 48</span>
+<span class="linenos"> 49</span>
+<span class="linenos"> 50</span><span class="k">def</span><span class="w"> </span><span class="nf">get_bitmap_bit</span><span class="p">(</span><span class="n">bit_number</span><span class="p">):</span>
+<span class="linenos"> 51</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 52</span><span class="sd">    Return one bit from font.BITMAPS.</span>
+<span class="linenos"> 53</span>
+<span class="linenos"> 54</span><span class="sd">    bit_number is a bit offset, not a byte offset.</span>
+<span class="linenos"> 55</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 56</span>
+<span class="linenos"> 57</span>    <span class="n">byte_index</span> <span class="o">=</span> <span class="n">bit_number</span> <span class="o">//</span> <span class="mi">8</span>
+<span class="linenos"> 58</span>    <span class="n">bit_index</span> <span class="o">=</span> <span class="n">bit_number</span> <span class="o">%</span> <span class="mi">8</span>
+<span class="linenos"> 59</span>
+<span class="linenos"> 60</span>    <span class="n">byte_value</span> <span class="o">=</span> <span class="n">font</span><span class="o">.</span><span class="n">BITMAPS</span><span class="p">[</span><span class="n">byte_index</span><span class="p">]</span>
+<span class="linenos"> 61</span>
+<span class="linenos"> 62</span>    <span class="c1"># Bits are read from left to right, so bit 0 is the high bit.</span>
+<span class="linenos"> 63</span>    <span class="n">mask</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="mi">7</span> <span class="o">-</span> <span class="n">bit_index</span><span class="p">)</span>
+<span class="linenos"> 64</span>
+<span class="linenos"> 65</span>    <span class="k">if</span> <span class="n">byte_value</span> <span class="o">&amp;</span> <span class="n">mask</span><span class="p">:</span>
+<span class="linenos"> 66</span>        <span class="k">return</span> <span class="mi">1</span>
+<span class="linenos"> 67</span>
+<span class="linenos"> 68</span>    <span class="k">return</span> <span class="mi">0</span>
+<span class="linenos"> 69</span>
+<span class="linenos"> 70</span>
+<span class="linenos"> 71</span><span class="k">def</span><span class="w"> </span><span class="nf">get_pixel_color</span><span class="p">(</span><span class="n">bit_number</span><span class="p">):</span>
+<span class="linenos"> 72</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 73</span><span class="sd">    Return the color value for one pixel.</span>
+<span class="linenos"> 74</span>
+<span class="linenos"> 75</span><span class="sd">    Each pixel uses font.BPP bits. For a 1-bit-per-pixel font, this returns</span>
+<span class="linenos"> 76</span><span class="sd">    either 0 or 1. For a multi-bit font, it returns a larger color index.</span>
+<span class="linenos"> 77</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 78</span>
+<span class="linenos"> 79</span>    <span class="n">color</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="linenos"> 80</span>
+<span class="linenos"> 81</span>    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">font</span><span class="o">.</span><span class="n">BPP</span><span class="p">):</span>
+<span class="linenos"> 82</span>        <span class="n">bit_value</span> <span class="o">=</span> <span class="n">get_bitmap_bit</span><span class="p">(</span><span class="n">bit_number</span><span class="p">)</span>
+<span class="linenos"> 83</span>
+<span class="linenos"> 84</span>        <span class="n">color</span> <span class="o">=</span> <span class="n">color</span> <span class="o">*</span> <span class="mi">2</span>
+<span class="linenos"> 85</span>        <span class="n">color</span> <span class="o">=</span> <span class="n">color</span> <span class="o">+</span> <span class="n">bit_value</span>
+<span class="linenos"> 86</span>
+<span class="linenos"> 87</span>        <span class="n">bit_number</span> <span class="o">=</span> <span class="n">bit_number</span> <span class="o">+</span> <span class="mi">1</span>
+<span class="linenos"> 88</span>
+<span class="linenos"> 89</span>    <span class="k">return</span> <span class="n">color</span>
+<span class="linenos"> 90</span>
+<span class="linenos"> 91</span>
+<span class="linenos"> 92</span><span class="k">def</span><span class="w"> </span><span class="nf">print_glyph</span><span class="p">(</span><span class="n">glyph</span><span class="p">):</span>
+<span class="linenos"> 93</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 94</span><span class="sd">    Decode and print one glyph.</span>
+<span class="linenos"> 95</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 96</span>
+<span class="linenos"> 97</span>    <span class="nb">print</span><span class="p">(</span><span class="n">glyph</span><span class="p">)</span>
+<span class="linenos"> 98</span>
+<span class="linenos"> 99</span>    <span class="n">glyph_index</span> <span class="o">=</span> <span class="n">find_glyph_index</span><span class="p">(</span><span class="n">glyph</span><span class="p">)</span>
+<span class="linenos">100</span>
+<span class="linenos">101</span>    <span class="k">if</span> <span class="n">glyph_index</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+<span class="linenos">102</span>        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Missing glyph&quot;</span><span class="p">)</span>
+<span class="linenos">103</span>        <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">104</span>        <span class="k">return</span>
+<span class="linenos">105</span>
+<span class="linenos">106</span>    <span class="n">glyph_width</span> <span class="o">=</span> <span class="n">font</span><span class="o">.</span><span class="n">WIDTHS</span><span class="p">[</span><span class="n">glyph_index</span><span class="p">]</span>
+<span class="linenos">107</span>    <span class="n">bit_number</span> <span class="o">=</span> <span class="n">get_bitmap_offset</span><span class="p">(</span><span class="n">glyph_index</span><span class="p">)</span>
+<span class="linenos">108</span>
+<span class="linenos">109</span>    <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">font</span><span class="o">.</span><span class="n">HEIGHT</span><span class="p">):</span>
+<span class="linenos">110</span>        <span class="k">for</span> <span class="n">column</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">glyph_width</span><span class="p">):</span>
+<span class="linenos">111</span>            <span class="n">color</span> <span class="o">=</span> <span class="n">get_pixel_color</span><span class="p">(</span><span class="n">bit_number</span><span class="p">)</span>
+<span class="linenos">112</span>
+<span class="linenos">113</span>            <span class="k">if</span> <span class="n">color</span><span class="p">:</span>
+<span class="linenos">114</span>                <span class="nb">print</span><span class="p">(</span><span class="n">PIXEL_ON</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
+<span class="linenos">115</span>            <span class="k">else</span><span class="p">:</span>
+<span class="linenos">116</span>                <span class="nb">print</span><span class="p">(</span><span class="n">PIXEL_OFF</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
+<span class="linenos">117</span>
+<span class="linenos">118</span>            <span class="n">bit_number</span> <span class="o">=</span> <span class="n">bit_number</span> <span class="o">+</span> <span class="n">font</span><span class="o">.</span><span class="n">BPP</span>
+<span class="linenos">119</span>
+<span class="linenos">120</span>        <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">121</span>
+<span class="linenos">122</span>    <span class="nb">print</span><span class="p">()</span>
+<span class="linenos">123</span>
+<span class="linenos">124</span>
+<span class="linenos">125</span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+<span class="linenos">126</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos">127</span><span class="sd">    Decode and print each glyph in TEXT.</span>
+<span class="linenos">128</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos">129</span>
+<span class="linenos">130</span>    <span class="k">for</span> <span class="n">glyph</span> <span class="ow">in</span> <span class="n">TEXT</span><span class="p">:</span>
+<span class="linenos">131</span>        <span class="n">print_glyph</span><span class="p">(</span><span class="n">glyph</span><span class="p">)</span>
+<span class="linenos">132</span>
+<span class="linenos">133</span>
+<span class="linenos">134</span><span class="n">main</span><span class="p">()</span>
 </pre></div>
 </div>
 </section>

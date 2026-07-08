@@ -8,7 +8,8 @@
 hershey.py
 ==========
 
-    Demo program that draws greetings on display cycling thru hershey fonts and colors.
+    Demo program that draws greetings on display cycling through Hershey
+    fonts and colors.
 
 .. literalinclude:: ../../examples/hershey.py
    :language: python

@@ -8,7 +8,7 @@
 font_decode.py
 ==============
 
-    Example showing how to deocode glyph bitmaps from a font module.
+    Example showing how to decode glyph bitmaps from a font module.
 
 .. literalinclude:: ../../examples/font_decode.py
    :language: python
