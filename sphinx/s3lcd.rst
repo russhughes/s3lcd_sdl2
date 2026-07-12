@@ -4,8 +4,12 @@ S3LCD Class Methods
 
 
 
+--------------------
+ Class  s3lcd
+--------------------
 
-.. method:: s3lcd(width, height, reset, rotations, rotation, options)
+
+.. class::  s3lcd(width, height, reset, rotations, rotation, options)
 
 
     * **Required Parameters:**
@@ -22,16 +26,13 @@ S3LCD Class Methods
         * ``render_flags``: SDL render flags
         * ``options``: options
 
-
 .. method:: init()
 
 Initialize the display, This method must be called before any other methods.
 
-
 .. method:: reset()
 
 Reset the display.
-
 
 .. method:: fill_rect(`x`, `y`, `w`, `h`, `color`. `alpha`)
 
@@ -48,14 +49,12 @@ Draw a filled rectangle.
         * ``alpha``: alpha value of the rectangle
 
 
-
 .. method:: clear(`color_byte`)
 
 Fast framebuffer clear to given color. The the high and low bytes of the color will be set to given byte.
 
     * **optional parameters:**
         * ``color_byte``: color to fill, defaults to 0x00 BLACK
-
 
 
 .. method:: fill(`color`)
@@ -66,7 +65,6 @@ Fill the screen with the given color.
     * **Optional Parameters:**
         * ``color``: color to fill the display
         * ``alpha``: defaults to 255
-
 
 
 .. method:: pixel(x, y, color, alpha)
@@ -82,7 +80,6 @@ Draw a pixel at the given coordinates.
         * ``alpha`` defaults to 255
 
 
-
 .. method:: line(x0, y0, x1, y1, color, alpha)
 
 Draw a line from (x0, y0) to (x1, y1).
@@ -96,7 +93,6 @@ Draw a line from (x0, y0) to (x1, y1).
     * **Optional Parameters:**
         * ``color``: defaults to WHITE
         * ``alpha``: defaults to 255
-
 
 
 .. method:: blit_buffer(buffer, x, y, width, height,alpha)
@@ -115,7 +111,6 @@ Draw a buffer to the screen.
         * ``alpha``: defaults to 255
 
 
-
 .. method:: draw(font, string|int, x, y, {color , scale, alpha})
 
 Draw a string or a single character.
@@ -132,7 +127,6 @@ Draw a string or a single character.
         * ``alpha``: defaults to 255
 
 
-
 .. method:: draw_len(font, string|int, scale)
 
 Returns the width of the string in pixels if drawn with the given font and scale (default 1).
@@ -143,7 +137,6 @@ Returns the width of the string in pixels if drawn with the given font and scale
 
     * **Optional Parameters:**
         * ``scale``: scale of the string (default 1)
-
 
 
 .. method:: write_len(font, string)
@@ -169,7 +162,6 @@ write a string or character to the display.
         * ``alpha``: the alpha value of the string or character
 
 
-
 .. method:: bitmap(bitmap, x, y, alpha)
 
 
@@ -180,7 +172,6 @@ write a string or character to the display.
 
     * **Optional Parameters:**
         * ``alpha``: alpha value (0-255)
-
 
 
 .. method:: bitmap2(bitmap, x, y, alpha, index)
@@ -194,7 +185,6 @@ bitmap: a bitmap module created by imgtobitmap.py utility
     * **Optional Parameters:**
         * ``index``: index of the character in the map
         * ``alpha``: alpha value (0-255)
-
 
 
 .. method:: text(font, x, y, text {, color, background, alpha})
@@ -213,7 +203,6 @@ Draw text on the screen using converted font module
         * ``alpha``: alpha value (0-255)
 
 
-
 .. method:: rotation(rotation)
 
 Set the display rotation.
@@ -222,17 +211,14 @@ Set the display rotation.
         * ``rotation``: 0=Portrait, 1=Landscape, 2=Reverse Portrait (180), 3=Reverse Landscape (180)
 
 
-
 .. method:: width()
 
 Returns the width of the display in pixels.
 
 
-
 .. method:: height()
 
 Returns the height of the display in pixels.
-
 
 
 .. method:: scroll(xstep, ystep{, fill=0})
@@ -248,7 +234,6 @@ Scroll the framebuffer in the given direction.
 
 Based on the MicroPython framedbuffer scroll function.
 
-
 .. method:: hline(x, y, w {, color, alpha})
 
 Draw a horizontal line.
@@ -261,7 +246,6 @@ Draw a horizontal line.
     * **Optional Parameters:**
         * ``color``: color
         * ``alpha``: alpha
-
 
 .. method:: vline(x, y, w {, color, alpha})
 
@@ -276,7 +260,6 @@ Draw a vertical line.
         * ``color``: color
         * ``alpha``: alpha
 
-
 .. method:: circle(xm, ym, r {,color, alpha}])
 
 Draw a circle.
@@ -290,7 +273,6 @@ Draw a circle.
         * ``color``: color
         * ``alpha``: alpha
 
-
 .. method:: fill_circle(xm, ym, r {,color, alpha})
 
 Draw a filled circle.
@@ -303,7 +285,6 @@ Draw a filled circle.
     * **Optional Parameters:**
         * ``color``: color
         * ``alpha``: alpha
-
 
 .. method:: rect(x, y, w, h {, color, alpha})
 
@@ -319,7 +300,6 @@ Draw a rectangle.
         * ``color``: color
         * ``alpha``: alpha
 
-
 .. method:: color565(r, g, b)
 
 Convert RGB888 to RGB565.
@@ -328,7 +308,6 @@ Convert RGB888 to RGB565.
         * ``r``: red
         * ``g``: green
         * ``b``: blue
-
 
 .. method:: map_bitarray_to_rgb565(bitarray, buffer, width {, color, bg_color})
 
@@ -343,7 +322,6 @@ Map a bitarray to a buffer of RGB565 pixels.
         * ``color``: color
         * ``bg_color``: background color
 
-
 .. method:: jpg(filename, x, y)
 
 Draw jpg from a file at x, y
@@ -352,7 +330,6 @@ Draw jpg from a file at x, y
         * ``filename``: filename
         * ``x``: x
         * ``y``: y
-
 
 .. method:: jpg_decode(filename {, x, y, width, height})
 
@@ -368,7 +345,6 @@ the width and height of the buffer.
         * ``width``: width
         * ``height``: height
 
-
 .. method:: png(filename, x, y)
 
 Draw a PNG image on the display
@@ -377,7 +353,6 @@ Draw a PNG image on the display
         * ``filename``: the name of the file to load
         * ``x``: the x coordinate to draw the image
         * ``y``: the y coordinate to draw the image
-
 
 .. method:: png_write(file_name{ x, y, width, height})
 
@@ -396,14 +371,12 @@ https://github.com/bitbank2/PNGenc
     * **Returns:**
         * ``file``: size in bytes of the saved file
 
-
 .. method:: polygon_center(polygon)
 
 Return the center of a polygon as an (x, y) tuple
 
     * **Required Parameters:**
         * ``polygon``: a list of (x, y) tuples
-
 
 .. method:: polygon(polygon, x, y {, color, alpha, angle, cx, cy})
 
@@ -421,7 +394,6 @@ Draw a polygon.
         * ``cx``: x coordinate of the center of rotation
         * ``cy``: y coordinate of the center of rotation
 
-
 .. method:: fill_polygon(polygon, x, y {, color, alpha, angle, cx, cy})
 
 Draw a filled polygon.
@@ -438,7 +410,6 @@ Draw a filled polygon.
         * ``cx``: x coordinate of the center of rotation
         * ``cy``: y coordinate of the center of rotation
 
-
 .. method:: draw_arc(`x`, `y`, `start_angle`, `end_angle`, `segments`, `rx`, `ry`, `w`, `color`)
 
 Draw an arc.
@@ -454,7 +425,6 @@ Draw an arc.
         * ``w``: width of the arc
         * ``color``: color of the arc
 
-
 .. method:: fill_arc(`x`, `y`, `start_angle`, `end_angle`, `segments`, `rx`, `ry`, `color`)
 
 Draw a filled arc.
@@ -468,7 +438,6 @@ Draw a filled arc.
         * ``rx``: x radius of the arc
         * ``ry``: y radius of the arc
         * ``color``: color of the arc
-
 
 .. method:: show()
 
@@ -484,7 +453,6 @@ Show the buffer on the SDL2 window.
     * **Raises:**
         * ``ValueError``: if the buffer is the wrong size.
         * ``RuntimeError``: for any SDL2 errors.
-
 
 .. method:: event()
 
@@ -575,7 +543,6 @@ otherwise returns None.
        +---------------+------------+-----------------------+
 
 
-
 .. method:: save()
 
 Save the famebuf to a BMP file.
@@ -585,7 +552,6 @@ Parameters
 
 Example
 
-
 .. method:: vscrdef(tfa, height, bfa) : UNSUPPORTED -- NOP KEPT FOR COMPATIBILITY
 
 Set the vertical scrolling parameters.
@@ -594,7 +560,6 @@ Parameters
 - tfa is the top fixed area in pixels. The top fixed area is the upper portion of the display frame buffer that will not be scrolled.
 - height is the total height in pixels of the area scrolled.
 - bfa is the bottom fixed area in pixels. The bottom fixed area is the lower portion of the display frame buffer that will not be scrolled.
-
 
 
 .. method:: vscsad(vssa) : UNSUPPORTED -- NOP KEPT FOR COMPATIBILITY
@@ -608,7 +573,96 @@ Parameters
 Example
 
 
-
 .. method:: deinit()
 
 Deinitialize the s3lcd object and frees allocated memory.
+
+--------------------
+ Class  Pin
+--------------------
+
+
+.. class::  Pin(id, mode=Pin.IN, pull=-1, value=None, drive=0, alt=-1)
+
+Configure Virtual I/O pins.
+
+    * **Required Parameters:**
+        * ``id``: (int) pin id number
+
+    * **Optional Parameters:**
+        * ``mode``: specifies the pin mode, Currently only Pin.IN is supported.
+        * ``pull``: specifies if the pin has a pull resistor attached.
+            - ``None`` -
+            - ``Pin.PULL_UP`` -  Pull up resistor enabled.
+            - ``Pin.PULL_DOWN`` - Pull down resistor enabled.
+        * ``value``: unsupported
+        * ``drive``: unsupported
+        * ``alt``: unsupported
+
+.. method:: Pin.value(value)
+
+Sets or returns the current value of the virual pin.
+
+    * **Optional Parameters:**
+        * ``value``: Unsupported. Currently only input pins are supported.
+
+
+.. method:: Pin.init(id, mode=Pin.IN, pull=-1, value=None, drive=0, alt=-1)
+
+Re-initializes the I/O pin with the given parameters.
+
+    * **Required Parameters:**
+        * ``id``: (int) pin id number
+
+    * **Optional Parameters:**
+        * ``mode``: specifies the pin mode, Currently only Pin.IN is supported.
+        * ``pull``: specifies if the pin has a pull resistor attached.
+            - ``None`` -
+            - ``Pin.PULL_UP`` -  Pull up resistor enabled.
+            - ``Pin.PULL_DOWN`` - Pull down resistor enabled.
+        * ``value``: unsupported
+        * ``drive``: unsupported
+        * ``alt``: unsupported
+
+    * **Returns:**
+        * ``None``
+
+
+.. method:: Pin.deinit(id)
+
+Disables the specified virual pin.
+
+    * **Required Parameters:**
+        * ``id``: Virutal pPin to disable.
+
+
+.. method:: Pin.bind_key(id)
+
+Binds the virtual pin to a keyobard button using it's SDL2 Keyname or Scancode.
+
+    * **Required Parameters:**
+        * ``id``: Virutal pPin to disable.
+        * ``key`` : SDL2 Keyname or Scancode.
+
+
+.. method:: Pin.bind_mouse(id)
+
+Binds the virtual pin to a mouse button.
+
+    * **Required Parameters:**
+        * ``id``: Virutal pPin to disable.
+        * ``button`` : Mouse button number.
+
+
+.. method:: Pin.pull(pull)
+
+Get or set the virtual I/O pin's pull state.
+
+    * **Optional Parameters:**
+        * ``pull``: New pull state
+            - ``None``
+            - ``Pin.PULL_UP``
+            - ``Pin.PULL_DOWN``
+
+    * **Retruns**
+        * The current pins pull setting if no parameter given.

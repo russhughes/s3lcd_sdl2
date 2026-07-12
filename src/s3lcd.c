@@ -258,7 +258,7 @@ static void fast_vline(s3lcd_obj_t *self, int16_t x, int16_t y, int16_t h, uint1
 }
 
 ///
-/// #### .s3lcd(width, height, reset, rotations, rotation, options)
+/// ###  s3lcd(width, height, reset, rotations, rotation, options)
 ///
 ///     * **Required Parameters:**
 ///         * ``width``: width of the display
@@ -3191,190 +3191,8 @@ mp_obj_t s3lcd_make_new(
 
     const mp_obj_type_t mp_sdl_pin_type;
 
-    //
-    // Virtual Pin methods
-    //
 
-    /// #### Pin.value(value)
-    /// Sets or returns the current value of the virual pin.
-    ///
-    ///     * **Optional Parameters:**
-    ///         * ``value``: Unsupported. Currently only input pins are supported.
-    ///
-
-    static mp_obj_t mp_sdl_pin_value(size_t n_args, const mp_obj_t *args) {
-        if (n_args == 2) {
-            int v = mp_obj_get_int(args[1]);
-            (void)v;
-            return mp_const_none;
-        }
-        int err = 0;
-        mp_uint_t res = sdl_pin_ioctl(args[0], MP_PIN_READ, 0, &err);
-        return mp_obj_new_int((int)res);
-    }
-    static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(mp_sdl_pin_value_obj, 1, 2, mp_sdl_pin_value);
-
-
-    /// #### .init(id, mode=Pin.IN, pull=-1, value=None, drive=0, alt=-1)
-    /// Re-initializes the I/O pin with the given parameters.
-    ///
-    ///     * **Required Parameters:**
-    ///         * ``id``: (int) pin id number
-    ///
-    ///     * **Optional Parameters:**
-    ///         * ``mode``: specifies the pin mode, Currently only Pin.IN is supported.
-    ///         * ``pull``: specifies if the pin has a pull resistor attached.
-    ///             - ``None`` -
-    ///             - ``Pin.PULL_UP`` -  Pull up resistor enabled.
-    ///             - ``Pin.PULL_DOWN`` - Pull down resistor enabled.
-    ///         * ``value``: unsupported
-    ///         * ``drive``: unsupported
-    ///         * ``alt``: unsupported
-    ///
-    ///     * **Returns:**
-    ///         * ``None``
-    ///
-
-    static mp_obj_t mp_sdl_pin_init(size_t n_args, const mp_obj_t *pos_args, mp_map_t *kw) {
-        mp_sdl_pin_obj_t *self = MP_OBJ_TO_PTR(pos_args[0]);
-
-        // positional: pos_args[1] may be mode, pos_args[2] may be pull
-        if (n_args > 2) {
-            // pos_args includes self at index 0
-            self->pull = mp_obj_get_int(pos_args[2]);
-            return mp_const_none;
-        }
-
-        // keywords: look up 'pull' in kw map if provided
-        if (kw != NULL) {
-            mp_map_elem_t *elem = mp_map_lookup(kw, MP_OBJ_NEW_QSTR(MP_QSTR_pull), MP_MAP_LOOKUP);
-            if (elem != NULL && elem->value != MP_OBJ_NULL) {
-                self->pull = mp_obj_get_int(elem->value);
-            }
-        }
-
-        return mp_const_none;
-    }
-    static MP_DEFINE_CONST_FUN_OBJ_KW(mp_sdl_pin_init_obj, 1, mp_sdl_pin_init);
-
-
-    /// #### Pin.deinit(id)
-    /// Disables the specified virual pin.
-    ///
-    ///     * **Required Parameters:**
-    ///         * ``id``: Virutal pPin to disable.
-    ///
-
-    static mp_obj_t mp_sdl_pin_deinit(mp_obj_t self_in) {
-        (void)self_in;
-        return mp_const_none;
-    }
-    static MP_DEFINE_CONST_FUN_OBJ_1(mp_sdl_pin_deinit_obj, mp_sdl_pin_deinit);
-
-    /// #### Pin.bind_key(id)
-    /// Binds the virtual pin to a keyobard button using it's SDL2 Keyname or Scancode.
-    ///
-    ///     * **Required Parameters:**
-    ///         * ``id``: Virutal pPin to disable.
-    ///         * ``key`` : SDL2 Keyname or Scancode.
-    ///
-
-    static mp_obj_t mp_sdl_pin_bind_key(mp_obj_t self_in, mp_obj_t key_obj) {
-        mp_sdl_pin_obj_t *self = MP_OBJ_TO_PTR(self_in);
-        SDL_Scancode new_sc = SDL_SCANCODE_UNKNOWN;
-        if (mp_obj_is_str(key_obj)) {
-            const char *s = mp_obj_str_get_str(key_obj);
-            new_sc = SDL_GetScancodeFromName(s);
-            if (new_sc == SDL_SCANCODE_UNKNOWN) {
-                // Try interpreting as a key name to get a keycode, then scancode
-                SDL_Keycode kc = SDL_GetKeyFromName(s);
-                if (kc != SDLK_UNKNOWN) {
-                    new_sc = SDL_GetScancodeFromKey(kc);
-                }
-            }
-            if (new_sc == SDL_SCANCODE_UNKNOWN) {
-                // Try normalized form (capitalize first letter, rest lowercase)
-                size_t len = strlen(s);
-                if (len > 0 && len < 64) {
-                    char tmp[64];
-                    tmp[0] = toupper((unsigned char)s[0]);
-                    for (size_t i = 1; i < len && i < sizeof(tmp)-1; ++i) tmp[i] = tolower((unsigned char)s[i]);
-                    tmp[len] = '\0';
-                    new_sc = SDL_GetScancodeFromName(tmp);
-                    if (new_sc == SDL_SCANCODE_UNKNOWN) {
-                        SDL_Keycode kc2 = SDL_GetKeyFromName(tmp);
-                        if (kc2 != SDLK_UNKNOWN) new_sc = SDL_GetScancodeFromKey(kc2);
-                    }
-                }
-            }
-        } else {
-            new_sc = (SDL_Scancode)mp_obj_get_int(key_obj);
-        }
-        // update global active bind count
-        if (self->key_bind == SDL_SCANCODE_UNKNOWN && new_sc != SDL_SCANCODE_UNKNOWN) {
-            s3lcd_active_pin_bind_count++;
-        } else if (self->key_bind != SDL_SCANCODE_UNKNOWN && new_sc == SDL_SCANCODE_UNKNOWN) {
-            if (s3lcd_active_pin_bind_count > 0) s3lcd_active_pin_bind_count--;
-        }
-        self->key_bind = new_sc;
-        return mp_const_none;
-    }
-    static MP_DEFINE_CONST_FUN_OBJ_2(mp_sdl_pin_bind_key_obj, mp_sdl_pin_bind_key);
-
-
-    /// #### Pin.bind_mouse(id)
-    /// Binds the virtual pin to a mouse button.
-    ///
-    ///     * **Required Parameters:**
-    ///         * ``id``: Virutal pPin to disable.
-    ///         * ``button`` : Mouse button number.
-    ///
-
-    static mp_obj_t mp_sdl_pin_bind_mouse(mp_obj_t self_in, mp_obj_t btn_obj) {
-        mp_sdl_pin_obj_t *self = MP_OBJ_TO_PTR(self_in);
-        int new_btn = mp_obj_get_int(btn_obj);
-        if (self->mouse_bind == 0 && new_btn != 0) {
-            s3lcd_active_pin_bind_count++;
-        } else if (self->mouse_bind != 0 && new_btn == 0) {
-            if (s3lcd_active_pin_bind_count > 0) s3lcd_active_pin_bind_count--;
-        }
-        self->mouse_bind = new_btn;
-        return mp_const_none;
-    }
-    static MP_DEFINE_CONST_FUN_OBJ_2(mp_sdl_pin_bind_mouse_obj, mp_sdl_pin_bind_mouse);
-
-
-    /// #### Pin.pull(pull)
-    /// Get or set the virtual I/O pin's pull state.
-    ///
-    ///     * **Optional Parameters:**
-    ///         * ``pull`: New pull state
-    ///             - ``None``
-    ///             - ``Pin.PULL_UP``
-    ///             - ``Pin.PULL_DOWN``
-    ///
-    ///     * **Retruns**
-    ///         * The current pins pull setting if no parameter given.
-
-    static mp_obj_t mp_sdl_pin_set_pull(mp_obj_t self_in, mp_obj_t pull_obj) {
-        mp_sdl_pin_obj_t *self = MP_OBJ_TO_PTR(self_in);
-        self->pull = mp_obj_get_int(pull_obj);
-        return mp_const_none;
-    }
-    static MP_DEFINE_CONST_FUN_OBJ_2(mp_sdl_pin_set_pull_obj, mp_sdl_pin_set_pull);
-
-    static mp_obj_t mp_sdl_pin_info(mp_obj_t self_in) {
-        mp_sdl_pin_obj_t *self = MP_OBJ_TO_PTR(self_in);
-        mp_obj_t items[3];
-        items[0] = mp_obj_new_int(self->pull);
-        items[1] = mp_obj_new_int((int)self->key_bind);
-        items[2] = mp_obj_new_int(self->mouse_bind);
-        return mp_obj_new_tuple(3, items);
-    }
-    static MP_DEFINE_CONST_FUN_OBJ_1(mp_sdl_pin_info_obj, mp_sdl_pin_info);
-
-
-/// #### .Pin(id, mode=Pin.IN, pull=-1, value=None, drive=0, alt=-1)
+/// ###  Pin(id, mode=Pin.IN, pull=-1, value=None, drive=0, alt=-1)
 /// Configure Virtual I/O pins.
 ///
 ///     * **Required Parameters:**
@@ -3427,6 +3245,189 @@ void mp_sdl_pin_print(mp_print_t *print, mp_obj_t self_in, mp_print_kind_t kind)
     mp_sdl_pin_obj_t *self = MP_OBJ_TO_PTR(self_in);
     mp_printf(print, "SdlPin(pin_id=%d, key_bind=%d, mouse_bind=%d, pull=%d)", self->pin_id, self->key_bind, self->mouse_bind, self->pull);
 }
+
+//
+// Virtual Pin methods
+//
+
+/// ####  Pin.value(value)
+/// Sets or returns the current value of the virual pin.
+///
+///     * **Optional Parameters:**
+///         * ``value``: Unsupported. Currently only input pins are supported.
+///
+
+static mp_obj_t mp_sdl_pin_value(size_t n_args, const mp_obj_t *args) {
+    if (n_args == 2) {
+        int v = mp_obj_get_int(args[1]);
+        (void)v;
+        return mp_const_none;
+    }
+    int err = 0;
+    mp_uint_t res = sdl_pin_ioctl(args[0], MP_PIN_READ, 0, &err);
+    return mp_obj_new_int((int)res);
+}
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(mp_sdl_pin_value_obj, 1, 2, mp_sdl_pin_value);
+
+
+/// ####  Pin.init(id, mode=Pin.IN, pull=-1, value=None, drive=0, alt=-1)
+/// Re-initializes the I/O pin with the given parameters.
+///
+///     * **Required Parameters:**
+///         * ``id``: (int) pin id number
+///
+///     * **Optional Parameters:**
+///         * ``mode``: specifies the pin mode, Currently only Pin.IN is supported.
+///         * ``pull``: specifies if the pin has a pull resistor attached.
+///             - ``None`` -
+///             - ``Pin.PULL_UP`` -  Pull up resistor enabled.
+///             - ``Pin.PULL_DOWN`` - Pull down resistor enabled.
+///         * ``value``: unsupported
+///         * ``drive``: unsupported
+///         * ``alt``: unsupported
+///
+///     * **Returns:**
+///         * ``None``
+///
+
+static mp_obj_t mp_sdl_pin_init(size_t n_args, const mp_obj_t *pos_args, mp_map_t *kw) {
+    mp_sdl_pin_obj_t *self = MP_OBJ_TO_PTR(pos_args[0]);
+
+    // positional: pos_args[1] may be mode, pos_args[2] may be pull
+    if (n_args > 2) {
+        // pos_args includes self at index 0
+        self->pull = mp_obj_get_int(pos_args[2]);
+        return mp_const_none;
+    }
+
+    // keywords: look up 'pull' in kw map if provided
+    if (kw != NULL) {
+        mp_map_elem_t *elem = mp_map_lookup(kw, MP_OBJ_NEW_QSTR(MP_QSTR_pull), MP_MAP_LOOKUP);
+        if (elem != NULL && elem->value != MP_OBJ_NULL) {
+            self->pull = mp_obj_get_int(elem->value);
+        }
+    }
+
+    return mp_const_none;
+}
+static MP_DEFINE_CONST_FUN_OBJ_KW(mp_sdl_pin_init_obj, 1, mp_sdl_pin_init);
+
+
+/// ####  Pin.deinit(id)
+/// Disables the specified virual pin.
+///
+///     * **Required Parameters:**
+///         * ``id``: Virutal pPin to disable.
+///
+
+static mp_obj_t mp_sdl_pin_deinit(mp_obj_t self_in) {
+    (void)self_in;
+    return mp_const_none;
+}
+static MP_DEFINE_CONST_FUN_OBJ_1(mp_sdl_pin_deinit_obj, mp_sdl_pin_deinit);
+
+/// ####  Pin.bind_key(id)
+/// Binds the virtual pin to a keyobard button using it's SDL2 Keyname or Scancode.
+///
+///     * **Required Parameters:**
+///         * ``id``: Virutal pPin to disable.
+///         * ``key`` : SDL2 Keyname or Scancode.
+///
+
+static mp_obj_t mp_sdl_pin_bind_key(mp_obj_t self_in, mp_obj_t key_obj) {
+    mp_sdl_pin_obj_t *self = MP_OBJ_TO_PTR(self_in);
+    SDL_Scancode new_sc = SDL_SCANCODE_UNKNOWN;
+    if (mp_obj_is_str(key_obj)) {
+        const char *s = mp_obj_str_get_str(key_obj);
+        new_sc = SDL_GetScancodeFromName(s);
+        if (new_sc == SDL_SCANCODE_UNKNOWN) {
+            // Try interpreting as a key name to get a keycode, then scancode
+            SDL_Keycode kc = SDL_GetKeyFromName(s);
+            if (kc != SDLK_UNKNOWN) {
+                new_sc = SDL_GetScancodeFromKey(kc);
+            }
+        }
+        if (new_sc == SDL_SCANCODE_UNKNOWN) {
+            // Try normalized form (capitalize first letter, rest lowercase)
+            size_t len = strlen(s);
+            if (len > 0 && len < 64) {
+                char tmp[64];
+                tmp[0] = toupper((unsigned char)s[0]);
+                for (size_t i = 1; i < len && i < sizeof(tmp)-1; ++i) tmp[i] = tolower((unsigned char)s[i]);
+                tmp[len] = '\0';
+                new_sc = SDL_GetScancodeFromName(tmp);
+                if (new_sc == SDL_SCANCODE_UNKNOWN) {
+                    SDL_Keycode kc2 = SDL_GetKeyFromName(tmp);
+                    if (kc2 != SDLK_UNKNOWN) new_sc = SDL_GetScancodeFromKey(kc2);
+                }
+            }
+        }
+    } else {
+        new_sc = (SDL_Scancode)mp_obj_get_int(key_obj);
+    }
+    // update global active bind count
+    if (self->key_bind == SDL_SCANCODE_UNKNOWN && new_sc != SDL_SCANCODE_UNKNOWN) {
+        s3lcd_active_pin_bind_count++;
+    } else if (self->key_bind != SDL_SCANCODE_UNKNOWN && new_sc == SDL_SCANCODE_UNKNOWN) {
+        if (s3lcd_active_pin_bind_count > 0) s3lcd_active_pin_bind_count--;
+    }
+    self->key_bind = new_sc;
+    return mp_const_none;
+}
+static MP_DEFINE_CONST_FUN_OBJ_2(mp_sdl_pin_bind_key_obj, mp_sdl_pin_bind_key);
+
+
+/// ####  Pin.bind_mouse(id)
+/// Binds the virtual pin to a mouse button.
+///
+///     * **Required Parameters:**
+///         * ``id``: Virutal pPin to disable.
+///         * ``button`` : Mouse button number.
+///
+
+static mp_obj_t mp_sdl_pin_bind_mouse(mp_obj_t self_in, mp_obj_t btn_obj) {
+    mp_sdl_pin_obj_t *self = MP_OBJ_TO_PTR(self_in);
+    int new_btn = mp_obj_get_int(btn_obj);
+    if (self->mouse_bind == 0 && new_btn != 0) {
+        s3lcd_active_pin_bind_count++;
+    } else if (self->mouse_bind != 0 && new_btn == 0) {
+        if (s3lcd_active_pin_bind_count > 0) s3lcd_active_pin_bind_count--;
+    }
+    self->mouse_bind = new_btn;
+    return mp_const_none;
+}
+static MP_DEFINE_CONST_FUN_OBJ_2(mp_sdl_pin_bind_mouse_obj, mp_sdl_pin_bind_mouse);
+
+
+/// ####  Pin.pull(pull)
+/// Get or set the virtual I/O pin's pull state.
+///
+///     * **Optional Parameters:**
+///         * ``pull``: New pull state
+///             - ``None``
+///             - ``Pin.PULL_UP``
+///             - ``Pin.PULL_DOWN``
+///
+///     * **Retruns**
+///         * The current pins pull setting if no parameter given.
+
+static mp_obj_t mp_sdl_pin_set_pull(mp_obj_t self_in, mp_obj_t pull_obj) {
+    mp_sdl_pin_obj_t *self = MP_OBJ_TO_PTR(self_in);
+    self->pull = mp_obj_get_int(pull_obj);
+    return mp_const_none;
+}
+static MP_DEFINE_CONST_FUN_OBJ_2(mp_sdl_pin_set_pull_obj, mp_sdl_pin_set_pull);
+
+static mp_obj_t mp_sdl_pin_info(mp_obj_t self_in) {
+    mp_sdl_pin_obj_t *self = MP_OBJ_TO_PTR(self_in);
+    mp_obj_t items[3];
+    items[0] = mp_obj_new_int(self->pull);
+    items[1] = mp_obj_new_int((int)self->key_bind);
+    items[2] = mp_obj_new_int(self->mouse_bind);
+    return mp_obj_new_tuple(3, items);
+}
+static MP_DEFINE_CONST_FUN_OBJ_1(mp_sdl_pin_info_obj, mp_sdl_pin_info);
+
 
 static const mp_rom_map_elem_t mp_sdl_pin_locals_dict_table[] = {
     { MP_ROM_QSTR(MP_QSTR_value), MP_ROM_PTR(&mp_sdl_pin_value_obj) },

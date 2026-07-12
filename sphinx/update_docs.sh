@@ -67,15 +67,21 @@ function update_methods() {
         if [[ $line == "### "* ]]; then
             name="${line:4}"
             name="${name%%(*}"
+
             echo "" >> "$output_file"
+            echo "--------------------" >> "$output_file"
+            echo " Class ${name}"  >>  "$output_file"
+            echo "--------------------" >> "$output_file"
+            echo "" >> "$output_file"
+
             line="${name}(${line#*\(}"
             line="\n.. class:: $line\n"
         fi
 
         if [[ $line == "#### "* ]]; then
+
             name="${line:6}"
             name="${name%%(*}"
-            echo "" >> "$output_file"
             line="${name}(${line#*\(}"
             line="\n.. method:: $line\n"
         fi
