@@ -3191,7 +3191,16 @@ mp_obj_t s3lcd_make_new(
 
     const mp_obj_type_t mp_sdl_pin_type;
 
-    // --- Pin methods --------------------------------------------------------
+    //
+    // Virtual Pin methods
+    //
+
+    /// #### Pin.value(value)
+    /// Sets or returns the current value of the virual pin.
+    ///
+    ///     * **Optional Parameters:**
+    ///         * ``value``: Unsupported. Currently only input pins are supported.
+    ///
 
     static mp_obj_t mp_sdl_pin_value(size_t n_args, const mp_obj_t *args) {
         if (n_args == 2) {
@@ -3204,6 +3213,27 @@ mp_obj_t s3lcd_make_new(
         return mp_obj_new_int((int)res);
     }
     static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(mp_sdl_pin_value_obj, 1, 2, mp_sdl_pin_value);
+
+
+    /// #### .init(id, mode=Pin.IN, pull=-1, value=None, drive=0, alt=-1)
+    /// Re-initializes the I/O pin with the given parameters.
+    ///
+    ///     * **Required Parameters:**
+    ///         * ``id``: (int) pin id number
+    ///
+    ///     * **Optional Parameters:**
+    ///         * ``mode``: specifies the pin mode, Currently only Pin.IN is supported.
+    ///         * ``pull``: specifies if the pin has a pull resistor attached.
+    ///             - ``None`` -
+    ///             - ``Pin.PULL_UP`` -  Pull up resistor enabled.
+    ///             - ``Pin.PULL_DOWN`` - Pull down resistor enabled.
+    ///         * ``value``: unsupported
+    ///         * ``drive``: unsupported
+    ///         * ``alt``: unsupported
+    ///
+    ///     * **Returns:**
+    ///         * ``None``
+    ///
 
     static mp_obj_t mp_sdl_pin_init(size_t n_args, const mp_obj_t *pos_args, mp_map_t *kw) {
         mp_sdl_pin_obj_t *self = MP_OBJ_TO_PTR(pos_args[0]);
@@ -3227,11 +3257,27 @@ mp_obj_t s3lcd_make_new(
     }
     static MP_DEFINE_CONST_FUN_OBJ_KW(mp_sdl_pin_init_obj, 1, mp_sdl_pin_init);
 
+
+    /// #### Pin.deinit(id)
+    /// Disables the specified virual pin.
+    ///
+    ///     * **Required Parameters:**
+    ///         * ``id``: Virutal pPin to disable.
+    ///
+
     static mp_obj_t mp_sdl_pin_deinit(mp_obj_t self_in) {
         (void)self_in;
         return mp_const_none;
     }
     static MP_DEFINE_CONST_FUN_OBJ_1(mp_sdl_pin_deinit_obj, mp_sdl_pin_deinit);
+
+    /// #### Pin.bind_key(id)
+    /// Binds the virtual pin to a keyobard button using it's SDL2 Keyname or Scancode.
+    ///
+    ///     * **Required Parameters:**
+    ///         * ``id``: Virutal pPin to disable.
+    ///         * ``key`` : SDL2 Keyname or Scancode.
+    ///
 
     static mp_obj_t mp_sdl_pin_bind_key(mp_obj_t self_in, mp_obj_t key_obj) {
         mp_sdl_pin_obj_t *self = MP_OBJ_TO_PTR(self_in);
@@ -3275,6 +3321,15 @@ mp_obj_t s3lcd_make_new(
     }
     static MP_DEFINE_CONST_FUN_OBJ_2(mp_sdl_pin_bind_key_obj, mp_sdl_pin_bind_key);
 
+
+    /// #### Pin.bind_mouse(id)
+    /// Binds the virtual pin to a mouse button.
+    ///
+    ///     * **Required Parameters:**
+    ///         * ``id``: Virutal pPin to disable.
+    ///         * ``button`` : Mouse button number.
+    ///
+
     static mp_obj_t mp_sdl_pin_bind_mouse(mp_obj_t self_in, mp_obj_t btn_obj) {
         mp_sdl_pin_obj_t *self = MP_OBJ_TO_PTR(self_in);
         int new_btn = mp_obj_get_int(btn_obj);
@@ -3287,6 +3342,19 @@ mp_obj_t s3lcd_make_new(
         return mp_const_none;
     }
     static MP_DEFINE_CONST_FUN_OBJ_2(mp_sdl_pin_bind_mouse_obj, mp_sdl_pin_bind_mouse);
+
+
+    /// #### Pin.pull(pull)
+    /// Get or set the virtual I/O pin's pull state.
+    ///
+    ///     * **Optional Parameters:**
+    ///         * ``pull`: New pull state
+    ///             - ``None``
+    ///             - ``Pin.PULL_UP``
+    ///             - ``Pin.PULL_DOWN``
+    ///
+    ///     * **Retruns**
+    ///         * The current pins pull setting if no parameter given.
 
     static mp_obj_t mp_sdl_pin_set_pull(mp_obj_t self_in, mp_obj_t pull_obj) {
         mp_sdl_pin_obj_t *self = MP_OBJ_TO_PTR(self_in);
@@ -3305,14 +3373,22 @@ mp_obj_t s3lcd_make_new(
     }
     static MP_DEFINE_CONST_FUN_OBJ_1(mp_sdl_pin_info_obj, mp_sdl_pin_info);
 
-//
-// make_new for SdlPin
-//
-// Pin(0, s3lcd.Pin.IN, s3lcd.Pin.PULL_UP)
-//
-//   Pin number
-//   Pin mode Pin.IN -- Input mode only for now
-//   Pull configuration Pin.PULL_UP, Pin.PULL_DOWN
+
+/// #### .Pin(id, mode=Pin.IN, pull=-1, value=None, drive=0, alt=-1)
+/// Configure Virtual I/O pins.
+///
+///     * **Required Parameters:**
+///         * ``id``: (int) pin id number
+///
+///     * **Optional Parameters:**
+///         * ``mode``: specifies the pin mode, Currently only Pin.IN is supported.
+///         * ``pull``: specifies if the pin has a pull resistor attached.
+///             - ``None`` -
+///             - ``Pin.PULL_UP`` -  Pull up resistor enabled.
+///             - ``Pin.PULL_DOWN`` - Pull down resistor enabled.
+///         * ``value``: unsupported
+///         * ``drive``: unsupported
+///         * ``alt``: unsupported
 
 mp_obj_t mp_sdl_pin_make_new(
     const mp_obj_type_t *type,
