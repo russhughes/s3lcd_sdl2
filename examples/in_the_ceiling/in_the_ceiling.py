@@ -250,7 +250,7 @@ def draw_grid(tft, center_x, center_y, rings, ticks, crosshairs):
             center_y,
             0,
             360,
-            2,
+            64,
             radius,
             radius,
             1,
@@ -371,7 +371,9 @@ def show_game_over(tft, crack_image, game_over_text):
     """
 
     draw_game_over(tft, crack_image, game_over_text)
-    tft.show()
+    #tft.show()
+    tft_config.MOVIE.frame()
+
 
 
 def load_file(filename):
@@ -449,8 +451,7 @@ def main():
                     grid,
                 )
 
-                delay_ms = tft.show(_FRAME_TIME)
-                time.sleep_ms(delay_ms)
+                time.sleep_ms(tft.show(_FRAME_TIME))
 
             show_game_over(tft, crack_image, game_over_text)
 
