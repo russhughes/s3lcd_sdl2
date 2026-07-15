@@ -213,7 +213,7 @@
            <div itemprop="articleBody">
              
   <figure class="align-center" id="in-the-ceiling">
-<img alt="_static/in_the_ceiling.gif" src="_static/in_the_ceiling.gif" />
+<img alt="../_images/in_the_ceiling.gif" src="../_images/in_the_ceiling.gif" />
 </figure>
 <div class="line-block">
 <div class="line"><br /></div>
@@ -475,7 +475,7 @@
 <span class="linenos">250</span>            <span class="n">center_y</span><span class="p">,</span>
 <span class="linenos">251</span>            <span class="mi">0</span><span class="p">,</span>
 <span class="linenos">252</span>            <span class="mi">360</span><span class="p">,</span>
-<span class="linenos">253</span>            <span class="mi">2</span><span class="p">,</span>
+<span class="linenos">253</span>            <span class="mi">64</span><span class="p">,</span>
 <span class="linenos">254</span>            <span class="n">radius</span><span class="p">,</span>
 <span class="linenos">255</span>            <span class="n">radius</span><span class="p">,</span>
 <span class="linenos">256</span>            <span class="mi">1</span><span class="p">,</span>
@@ -596,98 +596,99 @@
 <span class="linenos">371</span><span class="sd">    &quot;&quot;&quot;</span>
 <span class="linenos">372</span>
 <span class="linenos">373</span>    <span class="n">draw_game_over</span><span class="p">(</span><span class="n">tft</span><span class="p">,</span> <span class="n">crack_image</span><span class="p">,</span> <span class="n">game_over_text</span><span class="p">)</span>
-<span class="linenos">374</span>    <span class="n">tft</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-<span class="linenos">375</span>
+<span class="linenos">374</span>    <span class="c1">#tft.show()</span>
+<span class="linenos">375</span>    <span class="n">tft_config</span><span class="o">.</span><span class="n">MOVIE</span><span class="o">.</span><span class="n">frame</span><span class="p">()</span>
 <span class="linenos">376</span>
-<span class="linenos">377</span><span class="k">def</span><span class="w"> </span><span class="nf">load_file</span><span class="p">(</span><span class="n">filename</span><span class="p">):</span>
-<span class="linenos">378</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="linenos">379</span><span class="sd">    Load a binary file into memory.</span>
-<span class="linenos">380</span><span class="sd">    &quot;&quot;&quot;</span>
-<span class="linenos">381</span>
-<span class="linenos">382</span>    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s2">&quot;rb&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
-<span class="linenos">383</span>        <span class="k">return</span> <span class="n">file</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
-<span class="linenos">384</span>
-<span class="linenos">385</span>
-<span class="linenos">386</span><span class="k">def</span><span class="w"> </span><span class="nf">wait_for_game_restart</span><span class="p">(</span><span class="n">tft</span><span class="p">):</span>
-<span class="linenos">387</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="linenos">388</span><span class="sd">    Hold the game-over screen briefly while still polling SDL events.</span>
-<span class="linenos">389</span>
-<span class="linenos">390</span><span class="sd">    Return False if the SDL window was closed.</span>
-<span class="linenos">391</span><span class="sd">    &quot;&quot;&quot;</span>
-<span class="linenos">392</span>
-<span class="linenos">393</span>    <span class="n">end_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">ticks_add</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">ticks_ms</span><span class="p">(),</span> <span class="n">_GAME_OVER_WAIT</span><span class="p">)</span>
+<span class="linenos">377</span>
+<span class="linenos">378</span>
+<span class="linenos">379</span><span class="k">def</span><span class="w"> </span><span class="nf">load_file</span><span class="p">(</span><span class="n">filename</span><span class="p">):</span>
+<span class="linenos">380</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos">381</span><span class="sd">    Load a binary file into memory.</span>
+<span class="linenos">382</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos">383</span>
+<span class="linenos">384</span>    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s2">&quot;rb&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
+<span class="linenos">385</span>        <span class="k">return</span> <span class="n">file</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+<span class="linenos">386</span>
+<span class="linenos">387</span>
+<span class="linenos">388</span><span class="k">def</span><span class="w"> </span><span class="nf">wait_for_game_restart</span><span class="p">(</span><span class="n">tft</span><span class="p">):</span>
+<span class="linenos">389</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos">390</span><span class="sd">    Hold the game-over screen briefly while still polling SDL events.</span>
+<span class="linenos">391</span>
+<span class="linenos">392</span><span class="sd">    Return False if the SDL window was closed.</span>
+<span class="linenos">393</span><span class="sd">    &quot;&quot;&quot;</span>
 <span class="linenos">394</span>
-<span class="linenos">395</span>    <span class="k">while</span> <span class="n">time</span><span class="o">.</span><span class="n">ticks_diff</span><span class="p">(</span><span class="n">end_time</span><span class="p">,</span> <span class="n">time</span><span class="o">.</span><span class="n">ticks_ms</span><span class="p">())</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-<span class="linenos">396</span>        <span class="k">if</span> <span class="ow">not</span> <span class="n">poll_events</span><span class="p">(</span><span class="n">tft</span><span class="p">):</span>
-<span class="linenos">397</span>            <span class="k">return</span> <span class="kc">False</span>
-<span class="linenos">398</span>
-<span class="linenos">399</span>        <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="n">_GAME_OVER_DELAY</span><span class="p">)</span>
+<span class="linenos">395</span>    <span class="n">end_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">ticks_add</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">ticks_ms</span><span class="p">(),</span> <span class="n">_GAME_OVER_WAIT</span><span class="p">)</span>
+<span class="linenos">396</span>
+<span class="linenos">397</span>    <span class="k">while</span> <span class="n">time</span><span class="o">.</span><span class="n">ticks_diff</span><span class="p">(</span><span class="n">end_time</span><span class="p">,</span> <span class="n">time</span><span class="o">.</span><span class="n">ticks_ms</span><span class="p">())</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+<span class="linenos">398</span>        <span class="k">if</span> <span class="ow">not</span> <span class="n">poll_events</span><span class="p">(</span><span class="n">tft</span><span class="p">):</span>
+<span class="linenos">399</span>            <span class="k">return</span> <span class="kc">False</span>
 <span class="linenos">400</span>
-<span class="linenos">401</span>    <span class="k">return</span> <span class="kc">True</span>
+<span class="linenos">401</span>        <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="n">_GAME_OVER_DELAY</span><span class="p">)</span>
 <span class="linenos">402</span>
-<span class="linenos">403</span>
-<span class="linenos">404</span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
-<span class="linenos">405</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="linenos">406</span><span class="sd">    Run the tracker display.</span>
-<span class="linenos">407</span><span class="sd">    &quot;&quot;&quot;</span>
-<span class="linenos">408</span>
-<span class="linenos">409</span>    <span class="n">tft</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="linenos">403</span>    <span class="k">return</span> <span class="kc">True</span>
+<span class="linenos">404</span>
+<span class="linenos">405</span>
+<span class="linenos">406</span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+<span class="linenos">407</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos">408</span><span class="sd">    Run the tracker display.</span>
+<span class="linenos">409</span><span class="sd">    &quot;&quot;&quot;</span>
 <span class="linenos">410</span>
-<span class="linenos">411</span>    <span class="k">try</span><span class="p">:</span>
-<span class="linenos">412</span>        <span class="n">tft</span> <span class="o">=</span> <span class="n">tft_config</span><span class="o">.</span><span class="n">config</span><span class="p">(</span><span class="n">tft_config</span><span class="o">.</span><span class="n">WIDE</span><span class="p">)</span>
-<span class="linenos">413</span>        <span class="n">tft</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>
-<span class="linenos">414</span>
-<span class="linenos">415</span>        <span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">ticks_ms</span><span class="p">())</span>
+<span class="linenos">411</span>    <span class="n">tft</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="linenos">412</span>
+<span class="linenos">413</span>    <span class="k">try</span><span class="p">:</span>
+<span class="linenos">414</span>        <span class="n">tft</span> <span class="o">=</span> <span class="n">tft_config</span><span class="o">.</span><span class="n">config</span><span class="p">(</span><span class="n">tft_config</span><span class="o">.</span><span class="n">WIDE</span><span class="p">)</span>
+<span class="linenos">415</span>        <span class="n">tft</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>
 <span class="linenos">416</span>
-<span class="linenos">417</span>        <span class="n">crack_image</span> <span class="o">=</span> <span class="n">load_file</span><span class="p">(</span><span class="n">_CRACK_IMAGE</span><span class="p">)</span>
+<span class="linenos">417</span>        <span class="n">random</span><span class="o">.</span><span class="n">seed</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">ticks_ms</span><span class="p">())</span>
 <span class="linenos">418</span>
-<span class="linenos">419</span>        <span class="n">width</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">width</span><span class="p">()</span>
-<span class="linenos">420</span>        <span class="n">height</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">height</span><span class="p">()</span>
-<span class="linenos">421</span>
-<span class="linenos">422</span>        <span class="n">center_x</span> <span class="o">=</span> <span class="n">width</span> <span class="o">//</span> <span class="mi">2</span>
-<span class="linenos">423</span>        <span class="n">center_y</span> <span class="o">=</span> <span class="n">height</span> <span class="o">//</span> <span class="mi">2</span>
-<span class="linenos">424</span>        <span class="n">max_radius</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span> <span class="o">-</span> <span class="mi">8</span>
-<span class="linenos">425</span>
-<span class="linenos">426</span>        <span class="n">grid</span> <span class="o">=</span> <span class="n">create_grid</span><span class="p">(</span><span class="n">center_x</span><span class="p">,</span> <span class="n">center_y</span><span class="p">,</span> <span class="n">max_radius</span><span class="p">)</span>
-<span class="linenos">427</span>        <span class="n">game_over_text</span> <span class="o">=</span> <span class="n">create_game_over_text</span><span class="p">(</span><span class="n">tft</span><span class="p">)</span>
-<span class="linenos">428</span>
-<span class="linenos">429</span>        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-<span class="linenos">430</span>            <span class="n">blips</span> <span class="o">=</span> <span class="p">[</span><span class="n">Blip</span><span class="p">(</span><span class="n">max_radius</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">_BLIP_COUNT</span><span class="p">)]</span>
-<span class="linenos">431</span>            <span class="n">sweep_angle</span> <span class="o">=</span> <span class="mi">0</span>
-<span class="linenos">432</span>            <span class="n">game_over</span> <span class="o">=</span> <span class="kc">False</span>
-<span class="linenos">433</span>
-<span class="linenos">434</span>            <span class="k">while</span> <span class="ow">not</span> <span class="n">game_over</span><span class="p">:</span>
-<span class="linenos">435</span>                <span class="k">if</span> <span class="ow">not</span> <span class="n">poll_events</span><span class="p">(</span><span class="n">tft</span><span class="p">):</span>
-<span class="linenos">436</span>                    <span class="k">return</span>
-<span class="linenos">437</span>
-<span class="linenos">438</span>                <span class="n">previous_sweep_angle</span> <span class="o">=</span> <span class="n">sweep_angle</span>
-<span class="linenos">439</span>                <span class="n">sweep_angle</span> <span class="o">=</span> <span class="p">(</span><span class="n">sweep_angle</span> <span class="o">+</span> <span class="n">_SWEEP_STEP</span><span class="p">)</span> <span class="o">%</span> <span class="mi">360</span>
-<span class="linenos">440</span>
-<span class="linenos">441</span>                <span class="n">game_over</span> <span class="o">=</span> <span class="n">draw_display</span><span class="p">(</span>
-<span class="linenos">442</span>                    <span class="n">tft</span><span class="p">,</span>
-<span class="linenos">443</span>                    <span class="n">center_x</span><span class="p">,</span>
-<span class="linenos">444</span>                    <span class="n">center_y</span><span class="p">,</span>
-<span class="linenos">445</span>                    <span class="n">max_radius</span><span class="p">,</span>
-<span class="linenos">446</span>                    <span class="n">previous_sweep_angle</span><span class="p">,</span>
-<span class="linenos">447</span>                    <span class="n">sweep_angle</span><span class="p">,</span>
-<span class="linenos">448</span>                    <span class="n">blips</span><span class="p">,</span>
-<span class="linenos">449</span>                    <span class="n">grid</span><span class="p">,</span>
-<span class="linenos">450</span>                <span class="p">)</span>
-<span class="linenos">451</span>
-<span class="linenos">452</span>                <span class="n">delay_ms</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">_FRAME_TIME</span><span class="p">)</span>
-<span class="linenos">453</span>                <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="n">delay_ms</span><span class="p">)</span>
-<span class="linenos">454</span>
-<span class="linenos">455</span>            <span class="n">show_game_over</span><span class="p">(</span><span class="n">tft</span><span class="p">,</span> <span class="n">crack_image</span><span class="p">,</span> <span class="n">game_over_text</span><span class="p">)</span>
-<span class="linenos">456</span>
-<span class="linenos">457</span>            <span class="k">if</span> <span class="ow">not</span> <span class="n">wait_for_game_restart</span><span class="p">(</span><span class="n">tft</span><span class="p">):</span>
-<span class="linenos">458</span>                <span class="k">return</span>
-<span class="linenos">459</span>
-<span class="linenos">460</span>    <span class="k">finally</span><span class="p">:</span>
-<span class="linenos">461</span>        <span class="k">if</span> <span class="n">tft</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-<span class="linenos">462</span>            <span class="n">tft</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>
-<span class="linenos">463</span>
+<span class="linenos">419</span>        <span class="n">crack_image</span> <span class="o">=</span> <span class="n">load_file</span><span class="p">(</span><span class="n">_CRACK_IMAGE</span><span class="p">)</span>
+<span class="linenos">420</span>
+<span class="linenos">421</span>        <span class="n">width</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">width</span><span class="p">()</span>
+<span class="linenos">422</span>        <span class="n">height</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">height</span><span class="p">()</span>
+<span class="linenos">423</span>
+<span class="linenos">424</span>        <span class="n">center_x</span> <span class="o">=</span> <span class="n">width</span> <span class="o">//</span> <span class="mi">2</span>
+<span class="linenos">425</span>        <span class="n">center_y</span> <span class="o">=</span> <span class="n">height</span> <span class="o">//</span> <span class="mi">2</span>
+<span class="linenos">426</span>        <span class="n">max_radius</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span> <span class="o">-</span> <span class="mi">8</span>
+<span class="linenos">427</span>
+<span class="linenos">428</span>        <span class="n">grid</span> <span class="o">=</span> <span class="n">create_grid</span><span class="p">(</span><span class="n">center_x</span><span class="p">,</span> <span class="n">center_y</span><span class="p">,</span> <span class="n">max_radius</span><span class="p">)</span>
+<span class="linenos">429</span>        <span class="n">game_over_text</span> <span class="o">=</span> <span class="n">create_game_over_text</span><span class="p">(</span><span class="n">tft</span><span class="p">)</span>
+<span class="linenos">430</span>
+<span class="linenos">431</span>        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+<span class="linenos">432</span>            <span class="n">blips</span> <span class="o">=</span> <span class="p">[</span><span class="n">Blip</span><span class="p">(</span><span class="n">max_radius</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">_BLIP_COUNT</span><span class="p">)]</span>
+<span class="linenos">433</span>            <span class="n">sweep_angle</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="linenos">434</span>            <span class="n">game_over</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="linenos">435</span>
+<span class="linenos">436</span>            <span class="k">while</span> <span class="ow">not</span> <span class="n">game_over</span><span class="p">:</span>
+<span class="linenos">437</span>                <span class="k">if</span> <span class="ow">not</span> <span class="n">poll_events</span><span class="p">(</span><span class="n">tft</span><span class="p">):</span>
+<span class="linenos">438</span>                    <span class="k">return</span>
+<span class="linenos">439</span>
+<span class="linenos">440</span>                <span class="n">previous_sweep_angle</span> <span class="o">=</span> <span class="n">sweep_angle</span>
+<span class="linenos">441</span>                <span class="n">sweep_angle</span> <span class="o">=</span> <span class="p">(</span><span class="n">sweep_angle</span> <span class="o">+</span> <span class="n">_SWEEP_STEP</span><span class="p">)</span> <span class="o">%</span> <span class="mi">360</span>
+<span class="linenos">442</span>
+<span class="linenos">443</span>                <span class="n">game_over</span> <span class="o">=</span> <span class="n">draw_display</span><span class="p">(</span>
+<span class="linenos">444</span>                    <span class="n">tft</span><span class="p">,</span>
+<span class="linenos">445</span>                    <span class="n">center_x</span><span class="p">,</span>
+<span class="linenos">446</span>                    <span class="n">center_y</span><span class="p">,</span>
+<span class="linenos">447</span>                    <span class="n">max_radius</span><span class="p">,</span>
+<span class="linenos">448</span>                    <span class="n">previous_sweep_angle</span><span class="p">,</span>
+<span class="linenos">449</span>                    <span class="n">sweep_angle</span><span class="p">,</span>
+<span class="linenos">450</span>                    <span class="n">blips</span><span class="p">,</span>
+<span class="linenos">451</span>                    <span class="n">grid</span><span class="p">,</span>
+<span class="linenos">452</span>                <span class="p">)</span>
+<span class="linenos">453</span>
+<span class="linenos">454</span>                <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="n">tft</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">_FRAME_TIME</span><span class="p">))</span>
+<span class="linenos">455</span>
+<span class="linenos">456</span>            <span class="n">show_game_over</span><span class="p">(</span><span class="n">tft</span><span class="p">,</span> <span class="n">crack_image</span><span class="p">,</span> <span class="n">game_over_text</span><span class="p">)</span>
+<span class="linenos">457</span>
+<span class="linenos">458</span>            <span class="k">if</span> <span class="ow">not</span> <span class="n">wait_for_game_restart</span><span class="p">(</span><span class="n">tft</span><span class="p">):</span>
+<span class="linenos">459</span>                <span class="k">return</span>
+<span class="linenos">460</span>
+<span class="linenos">461</span>    <span class="k">finally</span><span class="p">:</span>
+<span class="linenos">462</span>        <span class="k">if</span> <span class="n">tft</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+<span class="linenos">463</span>            <span class="n">tft</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>
 <span class="linenos">464</span>
-<span class="linenos">465</span><span class="n">main</span><span class="p">()</span>
+<span class="linenos">465</span>
+<span class="linenos">466</span><span class="n">main</span><span class="p">()</span>
 </pre></div>
 </div>
 </section>
