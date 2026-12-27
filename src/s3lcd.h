@@ -106,6 +106,10 @@ typedef struct _s3lcd_obj_t {
     uint8_t options;
 
     SDL_Window *win;
+    SDL_GameController *pad;
+    bool input, scan, closed;
+    mp_obj_t pixels, title_obj;
+    uint16_t top, rows, offset;
     SDL_Renderer *renderer;
     SDL_Texture *texture;                           // persistent texture for display (created once)
 

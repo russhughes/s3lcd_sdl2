@@ -11,8 +11,12 @@ SRC_USERMOD += $(USERMOD_DIR)/pngenc/pngenc.c
 SRC_USERMOD += $(USERMOD_DIR)/pngenc/trees.c
 SRC_USERMOD += $(USERMOD_DIR)/pngenc/zutil.c
 
-# We can add our module folder to include paths if needed
-# This is not actually needed in this example.
-CFLAGS_USERMOD += -I$(USERMOD_DIR) -I/usr/include/SDL2 -D_REENTRANT
-CEXAMPLE_MOD_DIR := $(USERMOD_DIR)
-LDFLAGS_USERMOD += -lSDL2
+S3LCD_SDL2_DIR := $(USERMOD_DIR)
+CFLAGS_USERMOD += -I$(S3LCD_SDL2_DIR) -DSDL_MAIN_HANDLED
+ifdef SDL2_DIR
+CFLAGS_USERMOD += -I$(SDL2_DIR)/include/SDL2
+LIBS_USERMOD += -L$(SDL2_DIR)/lib -lSDL2
+else
+CFLAGS_USERMOD += $(shell pkg-config --cflags sdl2)
+LIBS_USERMOD += $(shell pkg-config --libs sdl2)
+endif

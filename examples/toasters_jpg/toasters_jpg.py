@@ -17,6 +17,7 @@ import random
 import tft_config
 import s3lcd
 
+tft_config.cd_to_path(__file__)
 tft = tft_config.config(tft_config.WIDE)
 
 

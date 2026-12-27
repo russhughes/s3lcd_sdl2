@@ -15,15 +15,15 @@
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
       <script src="_static/documentation_options.js?v=01f34227"></script>
-      <script src="_static/doctools.js?v=fd6eb6e6"></script>
-      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="_static/copybutton.js?v=f281be69"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Utilities" href="utils.html" />
-    <link rel="prev" title="watch.py" href="examples/watch.html" /> 
+    <link rel="next" title="Asset utilities" href="utils.html" />
+    <link rel="prev" title="Xbox, keyboard and mouse" href="input.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -45,92 +45,31 @@
   </form>
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="index.html">MicroPython S3LCD Display Emulator</a></li>
-<li class="toctree-l1"><a class="reference internal" href="building.html">Building the Executable</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="building.html#prerequisites">Prerequisites</a></li>
-<li class="toctree-l2"><a class="reference internal" href="building.html#building-the-windows-port">Building the Windows Port</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="building.html#visual-studio-2022-developer-command-prompt">Visual Studio 2022 Developer Command Prompt</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="building.html#using-the-ide">Using the IDE</a></li>
-<li class="toctree-l4"><a class="reference internal" href="building.html#using-a-command-window">Using a command window</a></li>
+              <p class="caption" role="heading"><span class="caption-text">Desktop guide</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="building.html">Build and package MicroPython</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="building.html#prepare-the-source-tree">Prepare the source tree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="building.html#building-the-unix-port">Building the Unix port</a></li>
+<li class="toctree-l2"><a class="reference internal" href="building.html#building-for-windows-x64-with-mingw">Building for Windows x64 with MinGW</a></li>
+<li class="toctree-l2"><a class="reference internal" href="building.html#build-both-packages">Build both packages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="building.html#configure-desktop-features">Configure desktop features</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="building.html#display-only-unix-build">Display-only Unix build</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="building.html#clone-the-repository">Clone the Repository</a></li>
-<li class="toctree-l3"><a class="reference internal" href="building.html#compile-the-cross-compiler">Compile the cross compiler</a></li>
-<li class="toctree-l3"><a class="reference internal" href="building.html#compile-micropython">Compile MicroPython</a></li>
-<li class="toctree-l3"><a class="reference internal" href="building.html#quick-test">Quick Test</a></li>
+<li class="toctree-l2"><a class="reference internal" href="building.html#legacy-visual-studio-build">Legacy Visual Studio build</a></li>
+<li class="toctree-l2"><a class="reference internal" href="building.html#rebuild-this-documentation">Rebuild this documentation</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="building.html#building-the-unix-port">Building the Unix Port</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="building.html#clone-the-repositories">Clone the Repositories</a></li>
-<li class="toctree-l3"><a class="reference internal" href="building.html#id1">Compile the cross compiler</a></li>
-<li class="toctree-l3"><a class="reference internal" href="building.html#build-the-executable">Build the executable</a></li>
+<li class="toctree-l1"><a class="reference internal" href="modules.html">Included modules</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="modules.html#shared-modules">Shared modules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="modules.html#bundled-font-modules">Bundled font modules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="modules.html#linux-additions">Linux additions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="modules.html#feature-differences">Feature differences</a></li>
 </ul>
 </li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="s3lcd.html">S3LCD Class Methods</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="s3lcd.html#class-s3lcd">Class  s3lcd</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd"><code class="docutils literal notranslate"><span class="pre">s3lcd</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#init"><code class="docutils literal notranslate"><span class="pre">init()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#reset"><code class="docutils literal notranslate"><span class="pre">reset()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#fill_rect"><code class="docutils literal notranslate"><span class="pre">fill_rect()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#clear"><code class="docutils literal notranslate"><span class="pre">clear()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#fill"><code class="docutils literal notranslate"><span class="pre">fill()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#pixel"><code class="docutils literal notranslate"><span class="pre">pixel()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#line"><code class="docutils literal notranslate"><span class="pre">line()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#blit_buffer"><code class="docutils literal notranslate"><span class="pre">blit_buffer()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#draw"><code class="docutils literal notranslate"><span class="pre">draw()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#draw_len"><code class="docutils literal notranslate"><span class="pre">draw_len()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#write_len"><code class="docutils literal notranslate"><span class="pre">write_len()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#bitmap"><code class="docutils literal notranslate"><span class="pre">bitmap()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#bitmap2"><code class="docutils literal notranslate"><span class="pre">bitmap2()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#text"><code class="docutils literal notranslate"><span class="pre">text()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#rotation"><code class="docutils literal notranslate"><span class="pre">rotation()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#width"><code class="docutils literal notranslate"><span class="pre">width()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#height"><code class="docutils literal notranslate"><span class="pre">height()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#scroll"><code class="docutils literal notranslate"><span class="pre">scroll()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#hline"><code class="docutils literal notranslate"><span class="pre">hline()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#vline"><code class="docutils literal notranslate"><span class="pre">vline()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#circle"><code class="docutils literal notranslate"><span class="pre">circle()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#fill_circle"><code class="docutils literal notranslate"><span class="pre">fill_circle()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#rect"><code class="docutils literal notranslate"><span class="pre">rect()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#color565"><code class="docutils literal notranslate"><span class="pre">color565()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#map_bitarray_to_rgb565"><code class="docutils literal notranslate"><span class="pre">map_bitarray_to_rgb565()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#jpg"><code class="docutils literal notranslate"><span class="pre">jpg()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#jpg_decode"><code class="docutils literal notranslate"><span class="pre">jpg_decode()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#png"><code class="docutils literal notranslate"><span class="pre">png()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#png_write"><code class="docutils literal notranslate"><span class="pre">png_write()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#polygon_center"><code class="docutils literal notranslate"><span class="pre">polygon_center()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#polygon"><code class="docutils literal notranslate"><span class="pre">polygon()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#fill_polygon"><code class="docutils literal notranslate"><span class="pre">fill_polygon()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#draw_arc"><code class="docutils literal notranslate"><span class="pre">draw_arc()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#fill_arc"><code class="docutils literal notranslate"><span class="pre">fill_arc()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#show"><code class="docutils literal notranslate"><span class="pre">show()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#event"><code class="docutils literal notranslate"><span class="pre">event()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#save"><code class="docutils literal notranslate"><span class="pre">save()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#deinit"><code class="docutils literal notranslate"><span class="pre">deinit()</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="s3lcd.html#class-pin">Class  Pin</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#Pin"><code class="docutils literal notranslate"><span class="pre">Pin</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#Pin.value"><code class="docutils literal notranslate"><span class="pre">Pin.value()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#Pin.init"><code class="docutils literal notranslate"><span class="pre">Pin.init()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#Pin.deinit"><code class="docutils literal notranslate"><span class="pre">Pin.deinit()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#Pin.bind_key"><code class="docutils literal notranslate"><span class="pre">Pin.bind_key()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#Pin.bind_mouse"><code class="docutils literal notranslate"><span class="pre">Pin.bind_mouse()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#Pin.pull"><code class="docutils literal notranslate"><span class="pre">Pin.pull()</span></code></a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="examples.html">Example Programs</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="examples.html#configuration-modules">Configuration modules</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="examples.html#lib-tft-config-py">lib/tft_config.py</a></li>
-<li class="toctree-l3"><a class="reference internal" href="examples.html#lib-tft-buttons-py">lib/tft_buttons.py</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="examples.html#examples">Examples</a><ul>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Demos and games</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="examples.html#play-the-games">Play the games</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples.html#example-source-code">Example source code</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="examples/alien.html">alien.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="examples/arcs.html">arcs.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="examples/bitarray.html">bitarray.py</a></li>
@@ -158,7 +97,101 @@
 <li class="toctree-l3"><a class="reference internal" href="examples/scroll.html">scroll.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="examples/tiny_hello.html">tiny_hello.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="examples/tiny_toasters.html">tiny_toasters.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples/toasters_jpg.html">JPEG sprite animation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="examples/watch.html">watch.py</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="configs.html">Display and button configuration</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="configs.html#lib-tft-config-py">lib/tft_config.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="configs.html#lib-tft-buttons-py">lib/tft_buttons.py</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="s3lcd.html">s3lcd API reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="s3lcd.html#windows-and-buffers">Windows and buffers</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display"><code class="docutils literal notranslate"><span class="pre">Display</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.init"><code class="docutils literal notranslate"><span class="pre">Display.init()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.deinit"><code class="docutils literal notranslate"><span class="pre">Display.deinit()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.title"><code class="docutils literal notranslate"><span class="pre">Display.title()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.width"><code class="docutils literal notranslate"><span class="pre">Display.width()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.height"><code class="docutils literal notranslate"><span class="pre">Display.height()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.rotation"><code class="docutils literal notranslate"><span class="pre">Display.rotation()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.reset"><code class="docutils literal notranslate"><span class="pre">Display.reset()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.show"><code class="docutils literal notranslate"><span class="pre">Display.show()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.save"><code class="docutils literal notranslate"><span class="pre">Display.save()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.pipeline"><code class="docutils literal notranslate"><span class="pre">Display.pipeline()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="s3lcd.html#colors-and-shapes">Colors and shapes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.color565"><code class="docutils literal notranslate"><span class="pre">color565()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.clear"><code class="docutils literal notranslate"><span class="pre">Display.clear()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.fill"><code class="docutils literal notranslate"><span class="pre">Display.fill()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.fill_rect"><code class="docutils literal notranslate"><span class="pre">Display.fill_rect()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.rect"><code class="docutils literal notranslate"><span class="pre">Display.rect()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.pixel"><code class="docutils literal notranslate"><span class="pre">Display.pixel()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.line"><code class="docutils literal notranslate"><span class="pre">Display.line()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.hline"><code class="docutils literal notranslate"><span class="pre">Display.hline()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.vline"><code class="docutils literal notranslate"><span class="pre">Display.vline()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.circle"><code class="docutils literal notranslate"><span class="pre">Display.circle()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.fill_circle"><code class="docutils literal notranslate"><span class="pre">Display.fill_circle()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.arc"><code class="docutils literal notranslate"><span class="pre">Display.arc()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.fill_arc"><code class="docutils literal notranslate"><span class="pre">Display.fill_arc()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.polygon_center"><code class="docutils literal notranslate"><span class="pre">Display.polygon_center()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.polygon"><code class="docutils literal notranslate"><span class="pre">Display.polygon()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.fill_polygon"><code class="docutils literal notranslate"><span class="pre">Display.fill_polygon()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="s3lcd.html#text">Text</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.text"><code class="docutils literal notranslate"><span class="pre">Display.text()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.write"><code class="docutils literal notranslate"><span class="pre">Display.write()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.write_len"><code class="docutils literal notranslate"><span class="pre">Display.write_len()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.draw"><code class="docutils literal notranslate"><span class="pre">Display.draw()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.draw_len"><code class="docutils literal notranslate"><span class="pre">Display.draw_len()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="s3lcd.html#images-and-buffers">Images and buffers</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.blit_buffer"><code class="docutils literal notranslate"><span class="pre">Display.blit_buffer()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.bitmap"><code class="docutils literal notranslate"><span class="pre">Display.bitmap()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.map_bitarray_to_rgb565"><code class="docutils literal notranslate"><span class="pre">map_bitarray_to_rgb565()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.map_bitarray_to_rgb565"><code class="docutils literal notranslate"><span class="pre">Display.map_bitarray_to_rgb565()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.jpg"><code class="docutils literal notranslate"><span class="pre">Display.jpg()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.jpg_decode"><code class="docutils literal notranslate"><span class="pre">Display.jpg_decode()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.png"><code class="docutils literal notranslate"><span class="pre">Display.png()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.png_write"><code class="docutils literal notranslate"><span class="pre">Display.png_write()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="s3lcd.html#scrolling">Scrolling</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.scroll"><code class="docutils literal notranslate"><span class="pre">Display.scroll()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.scroll_dma"><code class="docutils literal notranslate"><span class="pre">Display.scroll_dma()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.show_scroll_dma"><code class="docutils literal notranslate"><span class="pre">Display.show_scroll_dma()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.vscrdef"><code class="docutils literal notranslate"><span class="pre">Display.vscrdef()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.vscsad"><code class="docutils literal notranslate"><span class="pre">Display.vscsad()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="s3lcd.html#input">Input</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.controls"><code class="docutils literal notranslate"><span class="pre">Display.controls()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.poll"><code class="docutils literal notranslate"><span class="pre">Display.poll()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.poll_event"><code class="docutils literal notranslate"><span class="pre">Display.poll_event()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.get_mouse"><code class="docutils literal notranslate"><span class="pre">Display.get_mouse()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.scancode_from_name"><code class="docutils literal notranslate"><span class="pre">Display.scancode_from_name()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="input.html">Xbox, keyboard and mouse</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="input.html#controller-samples">Controller samples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="input.html#try-the-controller">Try the controller</a></li>
+<li class="toctree-l2"><a class="reference internal" href="input.html#detailed-events">Detailed events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="input.html#virtual-pins">Virtual pins</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="input.html#s3lcd.Pin"><code class="docutils literal notranslate"><span class="pre">s3lcd.Pin</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="input.html#s3lcd.Pin.bind_key"><code class="docutils literal notranslate"><span class="pre">s3lcd.Pin.bind_key()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="input.html#s3lcd.Pin.bind_mouse"><code class="docutils literal notranslate"><span class="pre">s3lcd.Pin.bind_mouse()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="input.html#s3lcd.Pin.value"><code class="docutils literal notranslate"><span class="pre">s3lcd.Pin.value()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="input.html#s3lcd.Pin.init"><code class="docutils literal notranslate"><span class="pre">s3lcd.Pin.init()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="input.html#s3lcd.Pin.set_pull"><code class="docutils literal notranslate"><span class="pre">s3lcd.Pin.set_pull()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="input.html#s3lcd.Pin.info"><code class="docutils literal notranslate"><span class="pre">s3lcd.Pin.info()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="input.html#s3lcd.Pin.deinit"><code class="docutils literal notranslate"><span class="pre">s3lcd.Pin.deinit()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -181,10 +214,7 @@
 </li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="utils.html">Utilities</a><ul class="simple">
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="genindex.html">Index</a></li>
+<li class="toctree-l1"><a class="reference internal" href="utils.html">Asset utilities</a></li>
 </ul>
 
         </div>
@@ -213,8 +243,18 @@
              
   <section id="fonts">
 <h1>Fonts<a class="headerlink" href="#fonts" title="Link to this heading"></a></h1>
-<p>The driver supports two different types of fonts: fixed-size bitmap fonts extracted from PC VGA and Bios images and fixed or proportional width fonts converted from True-Type fonts. All fonts are stored in python modules and imported using the standard python import statement.</p>
-<p>Pre-compiling the font python modules to .mpy files will significantly reduce the memory required for the fonts. For even more memory savings, the font files can be converted to frozen bytecode and compiled into the MicroPython firmware.</p>
+<p>Choose <code class="docutils literal notranslate"><span class="pre">text()</span></code> for fixed-size VGA bitmaps, <code class="docutils literal notranslate"><span class="pre">write()</span></code> for converted
+TrueType fonts or <code class="docutils literal notranslate"><span class="pre">draw()</span></code> for scalable Hershey strokes. The desktop
+packages include all 35 modules listed in <a class="reference internal" href="modules.html"><span class="doc">Included modules</span></a>. The gallery
+also shows converted variants that are not frozen into these packages.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">romans</span><span class="o">,</span><span class="w"> </span><span class="nn">NotoSans_32</span><span class="o">,</span><span class="w"> </span><span class="nn">vga1_8x8</span>
+
+<span class="n">lcd</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">vga1_8x8</span><span class="p">,</span> <span class="s2">"HP"</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
+<span class="n">lcd</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">NotoSans_32</span><span class="p">,</span> <span class="s2">"Vault"</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">32</span><span class="p">)</span>
+<span class="n">lcd</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">romans</span><span class="p">,</span> <span class="s2">"ABC"</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">110</span><span class="p">,</span> <span class="mh">0xffff</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">)</span>
+<span class="n">lcd</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
 <table class="docutils align-default" id="id3">
 <caption><span class="caption-text">Comparison of Bitmap and TrueType Fonts Attributes</span><a class="headerlink" href="#id3" title="Link to this table"></a></caption>
 <colgroup>
@@ -234,16 +274,16 @@
 <td><p>True-Type fonts</p></td>
 </tr>
 <tr class="row-odd"><td><p>Conversion Tool</p></td>
-<td><p>text_font_converter.py</p></td>
-<td><p>write_font_converter.py</p></td>
+<td><p>font_from_romfont.py</p></td>
+<td><p>font2bitmap.py</p></td>
 </tr>
 <tr class="row-even"><td><p>Character Sets</p></td>
 <td><p>128 and 256 PC character sets</p></td>
 <td><p>User defined</p></td>
 </tr>
 <tr class="row-odd"><td><p>Pixel Sizes</p></td>
-<td><p>8x8, 8x16, 16x6, and 16x32</p></td>
-<td><p>width 256 pixels or less</p></td>
+<td><p>8x8, 8x16, 16x16, and 16x32</p></td>
+<td><p>width up to 255 pixels</p></td>
 </tr>
 <tr class="row-even"><td><p>Rendering Method</p></td>
 <td><p>text() method</p></td>
@@ -253,19 +293,19 @@
 </table>
 <section id="bitmap-fonts">
 <h2>Bitmap Fonts<a class="headerlink" href="#bitmap-fonts" title="Link to this heading"></a></h2>
-<p>Bitmap fonts are available in 128 and 256 PC character sets in 8x8, 8x16, 16x6 and 16x32 pixel sizes. They are written using the text method.</p>
+<p>Bitmap fonts are available in 128 and 256 PC character sets in 8x8, 8x16, 16x16 and 16x32 pixel sizes. They are written using the text method.</p>
 <section id="bitmap-font-conversion">
 <h3>Bitmap Font Conversion<a class="headerlink" href="#bitmap-font-conversion" title="Link to this heading"></a></h3>
-<p>The <cite>utils</cite> directory contains the text_font_converter.py program used to convert PC BIOS bitmap fonts from the font-bin directory of spacerace’s <a class="reference external" href="https://github.com/spacerace/romfont">https://github.com/spacerace/romfont</a> repo.</p>
+<p>The <cite>utils</cite> directory contains the font_from_romfont.py program used to convert PC BIOS bitmap fonts from the font-bin directory of spacerace’s <a class="reference external" href="https://github.com/spacerace/romfont">https://github.com/spacerace/romfont</a> repo.</p>
 <p>The utility converts all romfont bin files in the specified -input-directory (-i) and writes python font files to the specified -output-directory (-o).</p>
 <p>Characters included can be limited by using the -first-char (-f) and -last-char (-l) options.</p>
 <p>Example:</p>
 <blockquote>
-<div><p>text_font_converter.py -i font-bin -o fonts -f 32 -l 127</p>
+<div><p>python3 utils/font_from_romfont.py -i font-bin -o fonts -f 32 -l 127</p>
 </div></blockquote>
 <div class="literal-block-wrapper docutils container" id="id4">
 <div class="code-block-caption"><span class="caption-text">Sample converted romfont font module.</span><a class="headerlink" href="#id4" title="Link to this code"></a></div>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="sd">&quot;&quot;&quot;converted from vga_8x8.bin &quot;&quot;&quot;</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="sd">"""converted from vga_8x8.bin """</span>
 <span class="linenos"> 2</span>
 <span class="linenos"> 3</span><span class="c1"># font width</span>
 <span class="linenos"> 4</span><span class="n">WIDTH</span> <span class="o">=</span> <span class="mi">8</span>
@@ -281,15 +321,15 @@
 <span class="linenos">14</span>
 <span class="linenos">15</span><span class="c1"># bitmap of each character from FIRST to LAST</span>
 <span class="linenos">16</span><span class="n">_FONT</span> <span class="o">=</span>\
-<span class="linenos">17</span><span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x00\x00\x00\x00\x00\x00\x00\x00</span><span class="s1">&#39;</span>\
-<span class="linenos">18</span><span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x18\x3c\x3c\x18\x18\x00\x18\x00</span><span class="s1">&#39;</span>\
-<span class="linenos">19</span><span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x66\x66\x24\x00\x00\x00\x00\x00</span><span class="s1">&#39;</span>\
+<span class="linenos">17</span><span class="sa">b</span><span class="s1">'</span><span class="se">\x00\x00\x00\x00\x00\x00\x00\x00</span><span class="s1">'</span>\
+<span class="linenos">18</span><span class="sa">b</span><span class="s1">'</span><span class="se">\x18\x3c\x3c\x18\x18\x00\x18\x00</span><span class="s1">'</span>\
+<span class="linenos">19</span><span class="sa">b</span><span class="s1">'</span><span class="se">\x66\x66\x24\x00\x00\x00\x00\x00</span><span class="s1">'</span>\
 <span class="linenos">20</span>
 <span class="linenos">21</span><span class="o">...</span> <span class="n">many</span> <span class="n">more</span> <span class="n">lines</span> <span class="n">of</span> <span class="n">data</span><span class="o">...</span>
 <span class="linenos">22</span>
-<span class="linenos">23</span><span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x70\x18\x18\x0e\x18\x18\x70\x00</span><span class="s1">&#39;</span>\
-<span class="linenos">24</span><span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x76\xdc\x00\x00\x00\x00\x00\x00</span><span class="s1">&#39;</span>\
-<span class="linenos">25</span><span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x00\x10\x38\x6c\xc6\xc6\xfe\x00</span><span class="s1">&#39;</span>\
+<span class="linenos">23</span><span class="sa">b</span><span class="s1">'</span><span class="se">\x70\x18\x18\x0e\x18\x18\x70\x00</span><span class="s1">'</span>\
+<span class="linenos">24</span><span class="sa">b</span><span class="s1">'</span><span class="se">\x76\xdc\x00\x00\x00\x00\x00\x00</span><span class="s1">'</span>\
+<span class="linenos">25</span><span class="sa">b</span><span class="s1">'</span><span class="se">\x00\x10\x38\x6c\xc6\xc6\xfe\x00</span><span class="s1">'</span>\
 <span class="linenos">26</span>
 <span class="linenos">27</span><span class="n">FONT</span> <span class="o">=</span> <span class="nb">memoryview</span><span class="p">(</span><span class="n">_FONT</span><span class="p">)</span>
 </pre></div>
@@ -422,12 +462,12 @@
 <p>The True-Type fonts can be converted to any size as long as the widest character is 255 pixels or less. They are written using the write method.</p>
 <section id="true-type-font-conversion">
 <h3>True-Type Font Conversion<a class="headerlink" href="#true-type-font-conversion" title="Link to this heading"></a></h3>
-<p>The <cite>utils</cite> directory contains the <cite>write_font_converter.py</cite> program used to convert True-Type font into bitmap font modules. Use the -h option to see details of the available options.  The <cite>write_font_converter.py</cite> program uses font handling classes from Dan Bader blog post on using freetype <a class="reference external" href="http://dbader.org/blog/monochrome-font-rendering-with-freetype-and-python">http://dbader.org/blog/monochrome-font-rendering-with-freetype-and-python</a> and the negative glyph.left fix from peterhinch’s font conversion program <a class="reference external" href="https://github.com/peterhinch/micropython-font-to-py">https://github.com/peterhinch/micropython-font-to-py</a>.</p>
+<p>The <cite>utils</cite> directory contains the <cite>font2bitmap.py</cite> program used to convert True-Type font into bitmap font modules. Use the -h option to see details of the available options.  The <cite>font2bitmap.py</cite> program uses font handling classes from Dan Bader blog post on using freetype <a class="reference external" href="http://dbader.org/blog/monochrome-font-rendering-with-freetype-and-python">http://dbader.org/blog/monochrome-font-rendering-with-freetype-and-python</a> and the negative glyph.left fix from peterhinch’s font conversion program <a class="reference external" href="https://github.com/peterhinch/micropython-font-to-py">https://github.com/peterhinch/micropython-font-to-py</a>.</p>
 <p>The utility requires the python freetype module.</p>
 <p>Example use:</p>
 <ul class="simple">
-<li><p>./write_font_converter.py NotoSans-Regular.ttf 32 -s “0123456789ABCEDF”</p></li>
-<li><p>./write_font_converter.py Chango-Regular.ttf 16 -c 0x20-0x7f</p></li>
+<li><p>python3 utils/font2bitmap.py NotoSans-Regular.ttf 32 -s “0123456789ABCEDF”</p></li>
+<li><p>python3 utils/font2bitmap.py Chango-Regular.ttf 16 -c 0x20-0x7f</p></li>
 </ul>
 <div class="literal-block-wrapper docutils container" id="id17">
 <div class="code-block-caption"><span class="caption-text">Sample converted TrueType font module.</span><a class="headerlink" href="#id17" title="Link to this code"></a></div>
@@ -436,7 +476,7 @@
 <span class="linenos"> 3</span><span class="c1">#     ./write_font_converter.py Chango-Regular.ttf 16 -c 0x20-0x7f</span>
 <span class="linenos"> 4</span>
 <span class="linenos"> 5</span><span class="c1"># Maps the order of the character data</span>
-<span class="linenos"> 6</span><span class="n">MAP</span> <span class="o">=</span> <span class="s2">&quot; !</span><span class="se">\&quot;</span><span class="s2">#$%&amp;&#39;()*+,-./0123456789:;&lt;=&gt;?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[</span><span class="se">\\</span><span class="s2">]^_`abcdefghijklmnopqrstuvwxyz{|}~&quot;</span>
+<span class="linenos"> 6</span><span class="n">MAP</span> <span class="o">=</span> <span class="s2">" !</span><span class="se">\"</span><span class="s2">#$%&amp;'()*+,-./0123456789:;&lt;=&gt;?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[</span><span class="se">\\</span><span class="s2">]^_`abcdefghijklmnopqrstuvwxyz{|}~"</span>
 <span class="linenos"> 7</span>
 <span class="linenos"> 8</span><span class="c1"># Number of color bits per pixel, currently only 1 is used but could be</span>
 <span class="linenos"> 9</span><span class="c1"># increased to support antialiased or smoothed fonts in the future.</span>
@@ -450,30 +490,30 @@
 <span class="linenos">17</span>
 <span class="linenos">18</span><span class="c1"># one byte per character table of widths in the same order as the MAP string</span>
 <span class="linenos">19</span><span class="n">_WIDTHS</span> <span class="o">=</span> \
-<span class="linenos">20</span>    <span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x06\x08\x0a\x0e\x0d\x18\x10\x06\x08\x08\x0a\x0d\x06\x08\x06\x0b</span><span class="s1">&#39;</span>\
+<span class="linenos">20</span>    <span class="sa">b</span><span class="s1">'</span><span class="se">\x06\x08\x0a\x0e\x0d\x18\x10\x06\x08\x08\x0a\x0d\x06\x08\x06\x0b</span><span class="s1">'</span>\
 <span class="linenos">21</span>
 <span class="linenos">22</span>    <span class="o">...</span> <span class="n">more</span> <span class="n">lines</span> <span class="n">of</span> <span class="n">data</span><span class="o">...</span>
 <span class="linenos">23</span>
-<span class="linenos">24</span>    <span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x0d\x0d\x0b\x0a\x0b\x0e\x0c\x12\x0d\x0c\x0b\x09\x06\x09\x0e\x0b</span><span class="s1">&#39;</span>
+<span class="linenos">24</span>    <span class="sa">b</span><span class="s1">'</span><span class="se">\x0d\x0d\x0b\x0a\x0b\x0e\x0c\x12\x0d\x0c\x0b\x09\x06\x09\x0e\x0b</span><span class="s1">'</span>
 <span class="linenos">25</span>
 <span class="linenos">26</span><span class="c1"># OFFSET_WIDTH bytes per character in the same order as the MAP string</span>
 <span class="linenos">27</span><span class="c1"># to the start of each character in bits.</span>
 <span class="linenos">28</span><span class="n">OFFSET_WIDTH</span> <span class="o">=</span> <span class="mi">2</span>
 <span class="linenos">29</span><span class="n">_OFFSETS</span> <span class="o">=</span> \
-<span class="linenos">30</span>    <span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x00\x00\x00\x66\x00\xee\x01\x98\x02\x86\x03\x63\x04\xfb\x06\x0b</span><span class="s1">&#39;</span>\
+<span class="linenos">30</span>    <span class="sa">b</span><span class="s1">'</span><span class="se">\x00\x00\x00\x66\x00\xee\x01\x98\x02\x86\x03\x63\x04\xfb\x06\x0b</span><span class="s1">'</span>\
 <span class="linenos">31</span>
 <span class="linenos">32</span>    <span class="o">...</span> <span class="n">more</span> <span class="n">lines</span> <span class="n">of</span> <span class="n">data</span><span class="o">...</span>
 <span class="linenos">33</span>
-<span class="linenos">34</span>    <span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x49\x94\x4a\x71\x4b\x3d\x4b\xf8\x4c\x91\x4c\xf7\x4d\x90\x4e\x7e</span><span class="s1">&#39;</span>
+<span class="linenos">34</span>    <span class="sa">b</span><span class="s1">'</span><span class="se">\x49\x94\x4a\x71\x4b\x3d\x4b\xf8\x4c\x91\x4c\xf7\x4d\x90\x4e\x7e</span><span class="s1">'</span>
 <span class="linenos">35</span>
 <span class="linenos">36</span><span class="c1"># character bitmaps per character in the same order as the MAP string.</span>
 <span class="linenos">37</span><span class="c1"># Note: character data may not start on byte boundaries</span>
 <span class="linenos">38</span><span class="n">_BITMAPS</span> <span class="o">=</span>\
-<span class="linenos">39</span>    <span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x61</span><span class="s1">&#39;</span>\
+<span class="linenos">39</span>    <span class="sa">b</span><span class="s1">'</span><span class="se">\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x61</span><span class="s1">'</span>\
 <span class="linenos">40</span>
 <span class="linenos">41</span>    <span class="o">...</span> <span class="n">many</span> <span class="n">more</span> <span class="n">lines</span> <span class="n">of</span> <span class="n">data</span><span class="o">...</span>
 <span class="linenos">42</span>
-<span class="linenos">43</span>    <span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x3d\xe3\xfc\x00\x00\x00\x00\x00</span><span class="s1">&#39;</span>
+<span class="linenos">43</span>    <span class="sa">b</span><span class="s1">'</span><span class="se">\x3d\xe3\xfc\x00\x00\x00\x00\x00</span><span class="s1">'</span>
 <span class="linenos">44</span>
 <span class="linenos">45</span><span class="n">WIDTHS</span> <span class="o">=</span> <span class="nb">memoryview</span><span class="p">(</span><span class="n">_WIDTHS</span><span class="p">)</span>
 <span class="linenos">46</span><span class="n">OFFSETS</span> <span class="o">=</span> <span class="nb">memoryview</span><span class="p">(</span><span class="n">_OFFSETS</span><span class="p">)</span>
@@ -489,8 +529,8 @@
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="examples/watch.html" class="btn btn-neutral float-left" title="watch.py" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="utils.html" class="btn btn-neutral float-right" title="Utilities" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="input.html" class="btn btn-neutral float-left" title="Xbox, keyboard and mouse" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="utils.html" class="btn btn-neutral float-right" title="Asset utilities" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

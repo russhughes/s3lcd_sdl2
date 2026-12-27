@@ -1,668 +1,257 @@
-====================
-S3LCD Class Methods
-====================
+s3lcd API reference
+===================
 
+.. py:module:: s3lcd
 
+The SDL2 driver draws into a writable RGB565 buffer. Coordinates start at
+the top left. Positive x moves right and positive y moves down. Distances
+are logical pixels even when the window is enlarged. Call ``show()`` to
+present the frame.
 
---------------------
- Class  s3lcd
---------------------
+Pass drawing arguments by position. The defaults below show which trailing
+arguments you can omit. The constructor accepts keywords, and the JPEG
+methods accept ``detailed_errors`` by keyword. Drawing methods return
+``None`` unless a return value is listed.
 
+Windows and buffers
+-------------------
 
-.. class::  s3lcd(width, height, reset, rotations, rotation, options)
+.. py:class:: Display(width, height, scale=1, *, x, y, x_scale, y_scale, title, window_flags, render_flags, options=0)
 
+   ``ESPLCD`` is an alias for ``Display``. Supply positive dimensions.
+   Integer scales range from 1 to 16. Each scaled dimension may be at most
+   8192 pixels. Both axes use ``scale`` unless overridden individually.
 
-    * **Required Parameters:**
-        * ``width``: width of the display
-        * ``height``: height of the display
+   By default SDL centers the window, shows it, chooses the renderer and
+   uses the script name as the title. Set ``x`` and ``y`` to position it.
+   Examples of optional flags include ``SDL_WINDOW_BORDERLESS`` and
+   ``SDL_RENDERER_PRESENTVSYNC``. The ``options`` flags ``WRAP_H``,
+   ``WRAP_V`` and ``WRAP`` wrap coordinates for pixel and line primitives.
 
-    * **optional keyword parameters:**
-        * ``x``: x coordinate of the display
-        * ``y``: y coordinate of the display
-        * ``x_scale``: x scale factor
-        * ``y_scale``: y scale factor
-        * ``title``: window title
-        * ``window_flags``: SDL window flags
-        * ``render_flags``: SDL render flags
-        * ``options``: options
+   Construction allocates two bytes per pixel in native byte order.
+   Use a shared ``framebuf`` view for additional operations or pixel reads.
 
-.. method:: init()
+   .. code-block:: python
 
-Initialize the display, This method must be called before any other methods.
+      import s3lcd, framebuf
 
-.. method:: reset()
+      lcd = s3lcd.Display(320, 170, 2, title="Shared pixels")
+      fb = framebuf.FrameBuffer(lcd, 320, 170, framebuf.RGB565)
+      lcd.fill(s3lcd.BLUE)
+      fb.text("Ready", 8, 8, s3lcd.WHITE)
+      assert fb.pixel(0, 0) == s3lcd.BLUE
 
-Reset the display.
+.. py:method:: Display.init()
 
-.. method:: fill_rect(`x`, `y`, `w`, `h`, `color`. `alpha`)
+   Open the window and renderer. Calling this twice without closing raises
+   ``ValueError``. Initialize before presenting or polling.
 
-Draw a filled rectangle.
+.. py:method:: Display.deinit()
 
-    * **Required Parameters:**
-        * ``x``: x position of the top left corner
-        * ``y``: y position of the top left corner
-        * ``w``: width
-        * ``h``: height
+   Close the controller and SDL resources. Existing framebuffer views remain
+   valid. You can call ``init()`` again. Use ``finally`` for cleanup.
 
-    * **Optional Parameters:**
-        * ``color``: color of the rectangle
-        * ``alpha``: alpha value of the rectangle
+.. py:method:: Display.title(text)
 
+   Change the open window's title.
 
-.. method:: clear(`color_byte`)
+.. py:method:: Display.width()
+               Display.height()
 
-Fast framebuffer clear to given color. The the high and low bytes of the color will be set to given byte.
+   Return the current logical width or height.
 
-    * **optional parameters:**
-        * ``color_byte``: color to fill, defaults to 0x00 BLACK
+.. py:method:: Display.rotation(n)
 
+   Select an orientation modulo four. Odd orientations exchange the original
+   width and height. The window stays upright. Redraw and recreate any
+   ``framebuf`` view with the new dimensions. Rotation resets vertical scrolling.
 
-.. method:: fill(`color`)
+.. py:method:: Display.reset()
 
-Fill the screen with the given color.
+   Compatibility call with no effect on the desktop.
 
+.. py:method:: Display.show(frame_time=0, path_name='')
 
-    * **Optional Parameters:**
-        * ``color``: color to fill the display
-        * ``alpha``: defaults to 255
+   Upload the frame and return the remaining delay in milliseconds for
+   the requested frame interval. The caller handles the delay, for example
+   ``time.sleep_ms(lcd.show(33))``. Supply a filename prefix such as
+   ``lcd.show(0, "frame")`` to save numbered BMP files starting at
+   ``frame_0.bmp``. Until manual polling begins, ``show()`` processes events
+   and raises ``SystemExit`` on SDL quit.
 
+.. py:method:: Display.save(filename)
 
-.. method:: pixel(x, y, color, alpha)
+   Save the last presented texture as a BMP at the renderer output size.
+   Call ``show()`` first. For logical pixels use ``png_write()``.
 
-Draw a pixel at the given coordinates.
+.. py:method:: Display.pipeline(draw, count)
 
-    * **Required parameters:**
-        * ``x``: x coordinate of the pixel
-        * ``y``: y coordinate of the pixel
+   Call a zero-argument drawing function and present its result once per
+   iteration. Supply a positive frame count. Leave ``show()`` out of the
+   callback. Presentation is synchronous on SDL2.
 
-    * **Optional Parameters:**
-        * ``color`` defaults to WHITE
-        * ``alpha`` defaults to 255
+Colors and shapes
+-----------------
 
+.. py:function:: color565(r, g, b)
 
-.. method:: line(x0, y0, x1, y1, color, alpha)
+   Convert three 8-bit channels to one RGB565 integer. The module provides
+   ``BLACK``, ``WHITE``, ``RED``, ``GREEN``, ``BLUE``, ``CYAN``,
+   ``MAGENTA`` and ``YELLOW``. Alpha ranges from 0 (unchanged) to
+   255 (opaque). Use ``TRANSPARENT`` for a text background you want to keep.
 
-Draw a line from (x0, y0) to (x1, y1).
+.. py:method:: Display.clear(value=0)
 
-    * **Required Parameters:**
-        * ``x0``: x coordinate of the start of the line
-        * ``y0``: y coordinate of the start of the line
-        * ``x1``: x coordinate of the end of the line
-        * ``y1``: y coordinate of the end of the line
+   Repeat the low byte in both bytes of every pixel. For example,
+   ``clear(0x42)`` produces ``0x4242``. Use ``fill()`` for a full color value.
 
-    * **Optional Parameters:**
-        * ``color``: defaults to WHITE
-        * ``alpha``: defaults to 255
+.. py:method:: Display.fill(color=BLACK, alpha=255)
+               Display.fill_rect(x, y, w, h, color=WHITE, alpha=255)
+               Display.rect(x, y, w, h, color=WHITE, alpha=255)
 
+   Fill the screen, fill a rectangle or draw its outline. Rectangle sizes
+   are widths and heights measured from the upper-left corner.
 
-.. method:: blit_buffer(buffer, x, y, width, height,alpha)
+.. py:method:: Display.pixel(x, y, color=WHITE, alpha=255)
+               Display.line(x0, y0, x1, y1, color=WHITE, alpha=255)
+               Display.hline(x, y, w, color=WHITE, alpha=255)
+               Display.vline(x, y, h, color=WHITE, alpha=255)
 
-Draw a buffer to the screen.
+   Draw a point, a line between endpoints or a horizontal or vertical
+   segment of the specified length. ``pixel(x, y)`` writes white.
+   Read a point with ``fb.pixel(x, y)`` on a shared framebuffer.
 
-    * **Required Parameters:**
+.. py:method:: Display.circle(x, y, r, color=WHITE, alpha=255)
+               Display.fill_circle(x, y, r, color=WHITE, alpha=255)
 
-        * ``buffer``: a buffer object containing the image data
-        * ``x``: x coordinate of the top left corner of the image
-        * ``y``: y coordinate of the top left corner of the image
-        * ``width``: width of the image
-        * ``height``: height of the image
+   Draw a circle or disk centered at ``(x, y)`` with radius ``r``.
 
-    * **Optional Parameters:**
-        * ``alpha``: defaults to 255
+.. py:method:: Display.arc(x, y, start, end, segments, rx, ry, width, color)
+               Display.fill_arc(x, y, start, end, segments, rx, ry, color)
 
+   Draw an elliptical arc or filled sector. Angles are integer **degrees**
+   measured clockwise from the right. Use positive radii, a positive segment
+   count and a positive stroke width for the outline.
 
-.. method:: draw(font, string|int, x, y, {color , scale, alpha})
+.. py:method:: Display.polygon_center(points)
 
-Draw a string or a single character.
+   Return the integer centroid as ``(cx, cy)``. Use a list of coordinate
+   pairs enclosing nonzero area.
 
-    * **Required Parameters:**
-        * ``font``: a font module
-        * ``string``: a string or a single character
-        * ``x``: x coordinate of the top left corner of the string
-        * ``y``: y coordinate of the top left corner of the string
+.. py:method:: Display.polygon(points, x, y, color=WHITE, alpha=255, angle=0, cx=0, cy=0)
+               Display.fill_polygon(points, x, y, color=WHITE, alpha=255, angle=0, cx=0, cy=0)
 
-    * **Optional Parameters:**
-        * ``color``: defaults to WHITE
-        * ``scale``: defaults to 1
-        * ``alpha``: defaults to 255
+   Rotate the points in **radians** around the local pivot ``(cx, cy)``,
+   then translate by ``(x, y)``. The outline joins consecutive points.
+   Repeat the first point to close it. Fill handles up to 32 intersections
+   per scan line.
 
+   .. code-block:: python
 
-.. method:: draw_len(font, string|int, scale)
+      points = [(0, 0), (30, 0), (15, 24)]
+      lcd.fill_polygon(points, 12, 8, s3lcd.GREEN, 180)
+      lcd.polygon(points + [points[0]], 12, 8)
 
-Returns the width of the string in pixels if drawn with the given font and scale (default 1).
+Text
+----
 
-    * **Required Parameters:**
-        * ``font``: a font module
-        * ``string``: a string or a single character
+.. py:method:: Display.text(font, text, x, y, fg=WHITE, bg=BLACK, alpha=255)
 
-    * **Optional Parameters:**
-        * ``scale``: scale of the string (default 1)
+   Draw fixed-size bitmap glyphs using a character code, string or bytes.
+   The text precedes the coordinates. For example, after ``import vga1_8x8``,
+   use ``lcd.text(vga1_8x8, "HP", 4, 4, s3lcd.RED, s3lcd.TRANSPARENT)``.
 
+.. py:method:: Display.write(font, text, x, y, fg=WHITE, bg=BLACK, alpha=255)
+               Display.write_len(font, text)
 
-.. method:: write_len(font, string)
+   Draw a converted variable-width font such as ``NotoSans_32`` and return
+   the advance in pixels, including clipped portions. ``write_len()``
+   measures the text without drawing it.
 
-return the width in pixels of the string or character if written with a font.
+.. py:method:: Display.draw(font, text, x, y, color=WHITE, scale=1.0, alpha=255)
+               Display.draw_len(font, text, scale=1.0)
 
-    * **Required Parameters:**
-        * ``font``: a font module
-        * ``string``: a string or a single character
+   Draw Hershey vector strokes, or measure their horizontal advance.
+   Use the same scale for measuring and drawing. See :doc:`fonts`.
 
-.write(font, s, x, y, fg, bg, alpha)
-write a string or character to the display.
+Images and buffers
+------------------
 
-    * **Required Parameters:**
-        * ``font``: a font module
-        * ``s``: a string or a single character
-        * ``x``: the x position of the string or character
-        * ``y``: the y position of the string or character
+.. py:method:: Display.blit_buffer(buffer, x, y, width, height, alpha=255)
 
-    * **Optional Parameters:**
-        * ``fg``: the foreground color of the string or character
-        * ``bg``: the background color of the string or character
-        * ``alpha``: the alpha value of the string or character
+   Copy packed native-order RGB565 pixels, clipping to the display. Supply
+   at least ``2 * width * height`` bytes for the complete source.
 
+.. py:method:: Display.bitmap(image, x, y, alpha=255)
+               Display.bitmap(module, x, y, index=0, alpha=255)
 
-.. method:: bitmap(bitmap, x, y, alpha)
+   For a tuple ``(buffer, width, height)``, the fourth argument is alpha.
+   For an indexed bitmap module it selects a zero-based sprite. Pass alpha
+   fifth in that case. Modules provide ``WIDTH``, ``HEIGHT``, ``BPP``,
+   ``BITMAP`` and ``PALETTE``, with optional ``BITMAPS`` for sprite sheets.
 
+.. py:function:: map_bitarray_to_rgb565(bits, output, width, color=WHITE, bg_color=BLACK)
 
-    * **Required Parameters:**
-        * ``bitmap``: a tuple of (width, height, data)
-        * ``x``: x position
-        * ``y``: y position
+.. py:method:: Display.map_bitarray_to_rgb565(bits, output, width, color=WHITE, bg_color=BLACK)
 
-    * **Optional Parameters:**
-        * ``alpha``: alpha value (0-255)
+   Expand a one-bit image into a writable RGB565 buffer. Input rows are
+   byte-aligned, most significant bit first. Supply two output bytes per pixel.
 
+.. py:method:: Display.jpg(source, x, y, *, detailed_errors=True)
+               Display.jpg_decode(source, *, detailed_errors=True)
+               Display.jpg_decode(source, x, y, width, height, *, detailed_errors=True)
 
-.. method:: bitmap2(bitmap, x, y, alpha, index)
+   Supply a filename string or encoded JPEG bytes. ``jpg()`` draws directly
+   at the destination. ``jpg_decode()`` returns a tuple of RGB565 bytearray,
+   width and height. Supply all four source crop arguments together.
+   Set ``detailed_errors=False`` for shorter decoder errors.
 
-bitmap: a bitmap module created by imgtobitmap.py utility
+   .. code-block:: python
 
-    * **Required Parameters:**
-        * ``x``: x position
-        * ``y``: y position
+      tile = lcd.jpg_decode("examples/jpg_tests/logo-64x64.jpg", 0, 0, 32, 32)
+      lcd.bitmap(tile, 10, 12, 192)
 
-    * **Optional Parameters:**
-        * ``index``: index of the character in the map
-        * ``alpha``: alpha value (0-255)
+.. py:method:: Display.png(source, x, y)
+               Display.png_write(filename)
+               Display.png_write(filename, x, y, width, height)
 
+   Load a PNG filename or encoded bytes, including transparency.
+   ``png_write()`` returns the encoded size for the full framebuffer or
+   a rectangle inside it. The saved pixels exclude window scaling and
+   presentation-only scrolling.
 
-.. method:: text(font, x, y, text {, color, background, alpha})
+Scrolling
+---------
 
-Draw text on the screen using converted font module
+.. py:method:: Display.scroll(xstep, ystep[, fill])
+               Display.scroll_dma(xstep, ystep[, fill])
+               Display.show_scroll_dma(xstep, ystep[, fill])
 
-    * **Required Parameters:**
-        * ``font``: a font module created by font2bitmap.py utility
-        * ``x``: x position
-        * ``y``: y position
-        * ``text``: text to display
+   Shift the framebuffer. Positive steps move right and down. Omit the fill
+   argument to keep exposed pixels, or pass a color to replace them.
+   Both DMA variants run synchronously. ``show_scroll_dma()`` presents
+   the current frame before shifting it.
 
-    * **Optional Parameters:**
-        * ``color``: text color
-        * ``background``: background color
-        * ``alpha``: alpha value (0-255)
+.. py:method:: Display.vscrdef(top, rows, bottom)
+               Display.vscsad(first_row)
 
+   Keep top and bottom bands fixed. Their heights plus the positive scrolling
+   row count must equal ``height()``. Set the absolute framebuffer row to
+   show first below the top band. The region wraps during ``show()`` without
+   modifying the buffer. For a 170-pixel display, ``lcd.vscrdef(10, 150, 10)``
+   and ``lcd.vscsad(12)`` shift the middle by two rows.
 
-.. method:: rotation(rotation)
+Input
+-----
 
-Set the display rotation.
+.. py:method:: Display.controls()
+               Display.poll()
+               Display.poll_event()
+               Display.get_mouse()
 
-    * **Required Parameters:**
-        * ``rotation``: 0=Portrait, 1=Landscape, 2=Reverse Portrait (180), 3=Reverse Landscape (180)
+   See :doc:`input` for event formats, Xbox buttons and virtual pins.
 
+.. py:method:: Display.scancode_from_name()
 
-.. method:: width()
-
-Returns the width of the display in pixels.
-
-
-.. method:: height()
-
-Returns the height of the display in pixels.
-
-
-.. method:: scroll(xstep, ystep{, fill=0})
-
-Scroll the framebuffer in the given direction.
-
-    * **Required Parameters:**
-        * ``xstep``: Number of pixels to scroll in the x direction. Negative values scroll left, positive values scroll right.
-        * ``ystep``: Number of pixels to scroll in the y direction. Negative values scroll up, positive values scroll down.
-
-    * **Optional Parameters:**
-        * ``fill``: Fill color for the new pixels.
-
-Based on the MicroPython framedbuffer scroll function.
-
-.. method:: hline(x, y, w {, color, alpha})
-
-Draw a horizontal line.
-
-    * **Required Parameters:**
-        * ``x``: x coordinate
-        * ``y``: y coordinate
-        * ``w``: width
-
-    * **Optional Parameters:**
-        * ``color``: color
-        * ``alpha``: alpha
-
-.. method:: vline(x, y, w {, color, alpha})
-
-Draw a vertical line.
-
-    * **Required Parameters:**
-        * ``x``: x coordinate
-        * ``y``: y coordinate
-        * ``w``: width
-
-    * **Optional Parameters:**
-        * ``color``: color
-        * ``alpha``: alpha
-
-.. method:: circle(xm, ym, r {,color, alpha}])
-
-Draw a circle.
-
-    * **Required Parameters:**
-        * ``xm``: x coordinate
-        * ``ym``: y coordinate
-        * ``r``: radius
-
-    * **Optional Parameters:**
-        * ``color``: color
-        * ``alpha``: alpha
-
-.. method:: fill_circle(xm, ym, r {,color, alpha})
-
-Draw a filled circle.
-
-    * **Required Parameters:**
-        * ``xm``: x coordinate
-        * ``ym``: y coordinate
-        * ``r``: radius
-
-    * **Optional Parameters:**
-        * ``color``: color
-        * ``alpha``: alpha
-
-.. method:: rect(x, y, w, h {, color, alpha})
-
-Draw a rectangle.
-
-    * **Required Parameters:**
-        * ``x``: x coordinate
-        * ``y``: y coordinate
-        * ``w``: width
-        * ``h``: height
-
-    * **Optional Parameters:**
-        * ``color``: color
-        * ``alpha``: alpha
-
-.. method:: color565(r, g, b)
-
-Convert RGB888 to RGB565.
-
-    * **Required Parameters:**
-        * ``r``: red
-        * ``g``: green
-        * ``b``: blue
-
-.. method:: map_bitarray_to_rgb565(bitarray, buffer, width {, color, bg_color})
-
-Map a bitarray to a buffer of RGB565 pixels.
-
-    * **Required Parameters:**
-        * ``bitarray``: bitarray
-        * ``buffer``: buffer
-        * ``width``: width
-
-    * **Optional Parameters:**
-        * ``color``: color
-        * ``bg_color``: background color
-
-.. method:: jpg(filename, x, y)
-
-Draw jpg from a file at x, y
-
-    * **Required Parameters:**
-        * ``filename``: filename
-        * ``x``: x
-        * ``y``: y
-
-.. method:: jpg_decode(filename {, x, y, width, height})
-
-Decode a jpg file and return it or a portion of it as a tuple containing a blittable buffer,
-the width and height of the buffer.
-
-    * **Required Parameters:**
-        * ``filename``: filename
-
-    * **Optional Parameters:**
-        * ``x``: x
-        * ``y``: y
-        * ``width``: width
-        * ``height``: height
-
-.. method:: png(filename, x, y)
-
-Draw a PNG image on the display
-
-    * **Required Parameters:**
-        * ``filename``: the name of the file to load
-        * ``x``: the x coordinate to draw the image
-        * ``y``: the y coordinate to draw the image
-
-.. method:: png_write(file_name{ x, y, width, height})
-
-save the framebuffer to a png file using PNGenc from
-https://github.com/bitbank2/PNGenc
-
-    * **Required Parameters:**
-        * ``filename``: the name of the file to save
-
-    * **Optional Parameters:**
-        * ``x``: the x coordinate to start saving
-        * ``y``: the y coordinate to start saving
-        * ``width``: the width of the area to save
-        * ``height``: the height of the area to save
-
-    * **Returns:**
-        * ``file``: size in bytes of the saved file
-
-.. method:: polygon_center(polygon)
-
-Return the center of a polygon as an (x, y) tuple
-
-    * **Required Parameters:**
-        * ``polygon``: a list of (x, y) tuples
-
-.. method:: polygon(polygon, x, y {, color, alpha, angle, cx, cy})
-
-Draw a polygon.
-
-    * **Required Parameters:**
-        * ``polygon``: a list of points [(x1, y1), (x2, y2), ...]
-        * ``x``: x coordinate
-        * ``y``: y coordinate
-
-    * **Optional Parameters:**
-        * ``color``: color
-        * ``alpha``: alpha
-        * ``angle``: angle to rotate the polygon
-        * ``cx``: x coordinate of the center of rotation
-        * ``cy``: y coordinate of the center of rotation
-
-.. method:: fill_polygon(polygon, x, y {, color, alpha, angle, cx, cy})
-
-Draw a filled polygon.
-
-    * **Required Parameters:**
-        * ``polygon``: a list of points [(x1, y1), (x2, y2), ...]
-        * ``x``: x coordinate
-        * ``y``: y coordinate
-
-    * **Optional Parameters:**
-        * ``color``: color
-        * ``alpha``: alpha
-        * ``angle``: angle to rotate the polygon
-        * ``cx``: x coordinate of the center of rotation
-        * ``cy``: y coordinate of the center of rotation
-
-.. method:: draw_arc(`x`, `y`, `start_angle`, `end_angle`, `segments`, `rx`, `ry`, `w`, `color`)
-
-Draw an arc.
-
-    * **Required Parameters:**
-        * ``x``: column to start at
-        * ``y``: row to start at
-        * ``start_angle``: start angle of the arc in degrees
-        * ``end_angle``: end angle of the arc in degrees
-        * ``segments``: number of segments to draw
-        * ``rx``: x radius of the arc
-        * ``ry``: y radius of the arc
-        * ``w``: width of the arc
-        * ``color``: color of the arc
-
-.. method:: fill_arc(`x`, `y`, `start_angle`, `end_angle`, `segments`, `rx`, `ry`, `color`)
-
-Draw a filled arc.
-
-    * **Required Parameters:**
-        * ``x``: column to start at
-        * ``y``: row to start at
-        * ``start_angle``: start angle of the arc in degrees
-        * ``end_angle``: end angle of the arc in degrees
-        * ``segments``: number of segments to draw
-        * ``rx``: x radius of the arc
-        * ``ry``: y radius of the arc
-        * ``color``: color of the arc
-
-.. method:: show()
-
-Show the buffer on the SDL2 window.
-
-    * **Optional Parameters:**
-        * ``frame_time``: minimum time between frames in ms.
-        * ``pathname``: path to save the frame as a .bmp file.
-
-    * **Returns:**
-        * ``delay_ms``: the time in ms to wait before the next frame or zero if no frame_time is set.
-
-    * **Raises:**
-        * ``ValueError``: if the buffer is the wrong size.
-        * ``RuntimeError``: for any SDL2 errors.
-
-.. method:: event()
-
-Checks for events and returns a tuple describing the event if there is one,
-otherwise returns None.
-
-    * **Returns:**
-
-        * ``None`` or a ``tuple`` describing the event
-
-    * **Event Types:**
-
-      - SDL_KEYDOWN or SDL_KEYUP
-
-       +---------------+------------+----------------------------------------+
-       | Index         | Item       | Description                            |
-       +===============+============+========================================+
-       | sdl.EVENT     | event_type | SDL_KEYDOWN or SDL_KEYUP               |
-       +---------------+------------+----------------------------------------+
-       | sdl.KEYNAME   | keyname    | name of the key pressed or released    |
-       +---------------+------------+----------------------------------------+
-       | sdl.MOD       | mod        | status of modifier keys (shift, ctrl,  |
-       |               |            | alt, etc.)                             |
-       +---------------+------------+----------------------------------------+
-
-      - SDL_MOUSEMOTION
-
-       Tuple: (event_type, x, y, xrel, yrel, state)
-
-       +---------------+------------+------------------------------------+
-       | Index         | Item       | Description                        |
-       +===============+============+====================================+
-       | sdl.EVENT     | event_type | SDL_MOUSEMOTION                    |
-       +---------------+------------+------------------------------------+
-       | sdl.X         | x          | coordinates of the mouse           |
-       +---------------+------------+------------------------------------+
-       | sdl.Y         | y          | coordinates of the mouse           |
-       +---------------+------------+------------------------------------+
-       | sdl.XREL      | xrel       | relative motion in the X direction |
-       +---------------+------------+------------------------------------+
-       | sdl.YREL      | yrel       | relative motion in the Y direction |
-       +---------------+------------+------------------------------------+
-       | sdl.STATE     | state      | state of the mouse buttons         |
-       +---------------+------------+------------------------------------+
-
-      - SDL_MOUSEBUTTONDOWN or SDL_MOUSEBUTTONUP
-
-       Tuple: (event_type, x, y, button)
-
-       +---------------+------------+------------------------------------------+
-       | Index         | Item       | Description                              |
-       +===============+============+==========================================+
-       | sdl.EVENT     | event_type | SDL_MOUSEBUTTONDOWN or SDL_MOUSEBUTTONUP |
-       +---------------+------------+------------------------------------------+
-       | sdl.X         | x          | coordinates of the mouse                 |
-       +---------------+------------+------------------------------------------+
-       | sdl.Y         | y          | coordinates of the mouse                 |
-       +---------------+------------+------------------------------------------+
-       | sdl.BUTTON    | button     | button pressed or released               |
-       +---------------+------------+------------------------------------------+
-
-      - SDL_MOUSEWHEEL
-
-       Tuple: (event_type, x, y, direction)
-
-       +---------------+------------+------------------------------------+
-       | Index         | Item       | Description                        |
-       +===============+============+====================================+
-       | sdl.EVENT     | event_type | SDL_MOUSEWHEEL                     |
-       +---------------+------------+------------------------------------+
-       | sdl.X         | x          | amount scrolled horizontally       |
-       +---------------+------------+------------------------------------+
-       | sdl.Y         | y          | amount scrolled vertically         |
-       +---------------+------------+------------------------------------+
-       | sdl.DIRECTION | direction  | direction of the scroll            |
-       +---------------+------------+------------------------------------+
-
-      - SDL_QUIT -- window close event raises SystemExit
-
-      - ALL others events return a tuple containing the integer (event_type) id of the event
-
-       Tuple: (event_type)
-
-       +---------------+------------+-----------------------+
-       | Index         | Item       | Description           |
-       +===============+============+=======================+
-       | sdl.EVENT     | event_type | integer event_type id |
-       +---------------+------------+-----------------------+
-
-
-.. method:: save()
-
-Save the famebuf to a BMP file.
-
-Parameters
-- filename: string
-
-Example
-
-.. method:: vscrdef(tfa, height, bfa) : UNSUPPORTED -- NOP KEPT FOR COMPATIBILITY
-
-Set the vertical scrolling parameters.
-
-Parameters
-- tfa is the top fixed area in pixels. The top fixed area is the upper portion of the display frame buffer that will not be scrolled.
-- height is the total height in pixels of the area scrolled.
-- bfa is the bottom fixed area in pixels. The bottom fixed area is the lower portion of the display frame buffer that will not be scrolled.
-
-
-.. method:: vscsad(vssa) : UNSUPPORTED -- NOP KEPT FOR COMPATIBILITY
-
-Set the vertical scroll address.
-
-Parameters
-  vssa is the vertical scroll start address in pixels. The vertical scroll start address is
-  the line in the frame buffer that will be the first line shown after the TFA.
-
-Example
-
-
-.. method:: deinit()
-
-Deinitialize the s3lcd object and frees allocated memory.
-
---------------------
- Class  Pin
---------------------
-
-
-.. class::  Pin(id, mode=Pin.IN, pull=-1, value=None, drive=0, alt=-1)
-
-Configure Virtual I/O pins.
-
-    * **Required Parameters:**
-        * ``id``: (int) pin id number
-
-    * **Optional Parameters:**
-        * ``mode``: specifies the pin mode, Currently only Pin.IN is supported.
-        * ``pull``: specifies if the pin has a pull resistor attached.
-            - ``None`` -
-            - ``Pin.PULL_UP`` -  Pull up resistor enabled.
-            - ``Pin.PULL_DOWN`` - Pull down resistor enabled.
-        * ``value``: unsupported
-        * ``drive``: unsupported
-        * ``alt``: unsupported
-
-.. method:: Pin.value(value)
-
-Sets or returns the current value of the virual pin.
-
-    * **Optional Parameters:**
-        * ``value``: Unsupported. Currently only input pins are supported.
-
-
-.. method:: Pin.init(id, mode=Pin.IN, pull=-1, value=None, drive=0, alt=-1)
-
-Re-initializes the I/O pin with the given parameters.
-
-    * **Required Parameters:**
-        * ``id``: (int) pin id number
-
-    * **Optional Parameters:**
-        * ``mode``: specifies the pin mode, Currently only Pin.IN is supported.
-        * ``pull``: specifies if the pin has a pull resistor attached.
-            - ``None`` -
-            - ``Pin.PULL_UP`` -  Pull up resistor enabled.
-            - ``Pin.PULL_DOWN`` - Pull down resistor enabled.
-        * ``value``: unsupported
-        * ``drive``: unsupported
-        * ``alt``: unsupported
-
-    * **Returns:**
-        * ``None``
-
-
-.. method:: Pin.deinit(id)
-
-Disables the specified virual pin.
-
-    * **Required Parameters:**
-        * ``id``: Virutal pPin to disable.
-
-
-.. method:: Pin.bind_key(id)
-
-Binds the virtual pin to a keyobard button using it's SDL2 Keyname or Scancode.
-
-    * **Required Parameters:**
-        * ``id``: Virutal pPin to disable.
-        * ``key`` : SDL2 Keyname or Scancode.
-
-
-.. method:: Pin.bind_mouse(id)
-
-Binds the virtual pin to a mouse button.
-
-    * **Required Parameters:**
-        * ``id``: Virutal pPin to disable.
-        * ``button`` : Mouse button number.
-
-
-.. method:: Pin.pull(pull)
-
-Get or set the virtual I/O pin's pull state.
-
-    * **Optional Parameters:**
-        * ``pull``: New pull state
-            - ``None``
-            - ``Pin.PULL_UP``
-            - ``Pin.PULL_DOWN``
-
-    * **Retruns**
-        * The current pins pull setting if no parameter given.
+   The current binding rejects a key-name argument. Use
+   ``pin.bind_key("Space")`` and ``pin.info()[1]`` to obtain its scancode.

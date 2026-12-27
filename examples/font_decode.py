@@ -6,7 +6,7 @@ font_decode.py
 
 """
 
-import proverbs_font as font
+from proverbs import notosanssc as font
 
 
 TEXT = "师父领进门，修行在个人"

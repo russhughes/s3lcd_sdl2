@@ -7,30 +7,6 @@
 # full list see the documentation:
 # http://www.sphinx-doc.org/en/master/config
 
-# -- Path setup --------------------------------------------------------------
-
-# If extensions (or modules to document with autodoc) are in another directory,
-# add these directories to sys.path here. If the directory is relative to the
-# documentation root, use os.path.abspath to make it absolute, like shown here.
-#
-import os
-import sys
-
-sys.path.insert(0, os.path.abspath("../../examples"))
-sys.path.insert(0, os.path.abspath("../../lib"))
-
-autodoc_preserve_defaults = True
-autodoc_mock_imports = [
-    #   'micropython',
-    "ustruct",
-    "machine",
-    "board",
-    "network",
-    "esp",
-    "uos",
-    "btree",
-]
-autodoc_member_order = "bysource"
 # -- Project information -----------------------------------------------------
 
 project = "S3LCD_SDL2"
@@ -53,16 +29,8 @@ release = "0.1.0"
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
 # ones.
 extensions = [
-    "sphinx.ext.autodoc",
-    "sphinx.ext.napoleon",
-    "sphinxcontrib.globalsubs",
-    "sphinx.ext.autosectionlabel",
-    "sphinx-prompt",
-    "sphinx_rtd_theme",
-    "sphinx.ext.todo",
-    "sphinx.ext.viewcode",
     "sphinx.ext.githubpages",
-    "sphinx_autodoc_typehints",
+    "sphinx_rtd_theme",
     "sphinx_copybutton",
 ]
 
@@ -88,7 +56,7 @@ language = "en"
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.
 # This pattern also affects html_static_path and html_extra_path.
-exclude_patterns = []
+exclude_patterns = ["_build", "genindex.rst"]
 
 # The name of the Pygments (syntax highlighting) style to use.
 pygments_style = None
@@ -188,7 +156,7 @@ texinfo_documents = [
         "s3lcd_sdl2 Documentation",
         author,
         "s3lcd_sdl2",
-        "S3LCD_SDL2 MicroPython Windows Port Documentation",
+        "S3LCD_SDL2 MicroPython Desktop Documentation",
         "Miscellaneous",
     ),
 ]
@@ -213,22 +181,3 @@ epub_exclude_files = ["search.html"]
 
 
 # -- Extension configuration -------------------------------------------------
-
-# -- Options for todo extension ----------------------------------------------
-
-# If true, `todo` and `todoList` produce output, else they produce nothing.
-todo_include_todos = True
-
-# -- autosectionlabel configuration ------------------------------------------
-autosectionlabel_prefix_document = True
-autosectionlabel_maxdepth = 4
-
-# -- substitutions ------------------------------------------------------------
-global_substitutions = {
-    'png_util': 'create_png_examples.py',
-    'img_util': 'image_converter.py',
-    'color_util': 'make_colorbars_bitmap.py',
-    'sprites_util': 'sprites_converter.py',
-    'text_util' : 'text_font_converter.py',
-    'write_util' : 'write_font_converter.py',
-}

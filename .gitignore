@@ -11,3 +11,6 @@ typing
 *.P
 .DS_Store
 .history
+
+/NOTES/
+/builds/

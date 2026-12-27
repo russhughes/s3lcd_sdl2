@@ -8,7 +8,6 @@ resources stored next to the example scripts.
 """
 
 import os
-import sys
 import s3lcd
 
 TFA = 0
@@ -18,26 +17,14 @@ TALL = 0
 
 
 def cd_to_path(path):
+    """Switch to the directory containing the running example.
+
+    Args:
+        path: Script filename, usually __file__, with Unix or Windows separators.
     """
-    Change directory to the given path.
-
-    This is useful for examples that need to load resources like fonts or
-    bitmaps that are stored next to the example script.
-    """
-
-    # If `path` is absolute, use it directly; otherwise join with cwd.
-    if path.startswith("/"):
-        file_path = path
-    else:
-        file_path = os.getcwd() + "/" + path
-
-    # Extract the directory portion.
-    if "/" in file_path:
-        dir_path = file_path.rsplit("/", 1)[0]
-    else:
-        dir_path = file_path
-
-    os.chdir(dir_path)
+    path = path.replace("\\", "/")
+    if "/" in path:
+        os.chdir(path[:path.rfind("/") + 1])
 
 
 def config(rotation=0, width=320, height=240, options=0):

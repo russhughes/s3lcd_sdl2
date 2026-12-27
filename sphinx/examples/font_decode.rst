@@ -1,10 +1,5 @@
 .. _font_decode:
 
-.. figure:: ../_static/font_decode.gif
-   :align: center
- 
-| 
- 
 font_decode.py
 ==============
 

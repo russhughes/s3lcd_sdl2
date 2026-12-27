@@ -1,1 +1,2 @@
 freeze("modules")
+freeze("lib")

@@ -6,15 +6,13 @@
 </p>
 
 
-> **Note**
->
-> This project is a work in progress. It may contain bugs, and portions of the documentation may not yet reflect the current source code.
+[Desktop guide](docs/index.html) · [Build instructions](docs/building.html) · [Module list](docs/modules.html) · [API reference](docs/s3lcd.html) · [Xbox and keyboard input](docs/input.html)
 
 ## Overview
 
 `s3lcd_sdl2` is an SDL2-based display driver for the Unix and Windows MicroPython ports that emulates the behavior of the S3LCD display drivers used on ESP32 and ESP32-S3 hardware.
 
-The driver is designed to be source-compatible with existing S3LCD applications, making it useful for desktop development, testing, and debugging. Most S3LCD functionality is supported; however, rotation and the hardware vertical scrolling methods `vscrdef()` and `vscsad()` are not implemented and currently perform no operation (NOP).
+Use `import s3lcd` on either platform. Create a desktop window with `s3lcd.Display(width, height, scale)` or the equivalent `s3lcd.ESPLCD`. Desktop dimensions describe logical pixels. The optional integer scale enlarges the window.
 
 ## Why Use s3lcd_sdl2?
 
@@ -30,123 +28,81 @@ Benefits include:
 
 ## Supported Platforms
 
-- Windows (Visual Studio 2022)
-- Unix/Linux MicroPython ports
+- Linux x86-64 with SDL2 and libffi
+- Windows x64 cross-compiled with MinGW and tested under Wine
 
-## Supported Features
+## First window
 
-Most S3LCD drawing and display functions are supported, including:
+```python
+import s3lcd
+import time
 
-- Window creation and display emulation
-- Pixel drawing operations
-- Text rendering
-- Primitive graphics
-- Bitmap rendering
-- Color handling compatible with S3LCD applications
-
-## Limitations
-
-The following hardware-specific features are currently not implemented:
-- `rotation()`
-- `vscrdef()`
-- `vscsad()`
-
-These methods are provided for compatibility but currently perform no operation.
-
-Hardware-specific features such as SPI timing, DMA transfers, and display-controller-specific behavior are not emulated.
-
-## Prerequisites
-
-### Windows
-
-- Microsoft Visual Studio Community 2022 (64-bit)
-- Desktop Development with C++ workload
-- SDL2 development libraries in C:\SDL2
-- Git
-
-### Unix/Linux
-
-- GCC or Clang toolchain
-- Make
-- Git
-- SDL2 development libraries
-
-## Building the Windows Port
-
-Open either:
-
-- **Visual Studio → Tools → Command Line → Developer Command Prompt**
-- Or run:
-
-```cmd
-"%ProgramFiles%\Microsoft Visual Studio\2022\Community\Common7\Tools\VsDevCmd.bat"
+screen = s3lcd.Display(320, 170, 2, title="MicroPython")
+screen.init()
+try:
+    screen.fill(0x1063)
+    screen.fill_circle(160, 85, 50, s3lcd.GREEN)
+    screen.rect(2, 2, 316, 166, s3lcd.WHITE)
+    screen.show()
+    while screen.poll() not in ("Quit", "Escape"):
+        time.sleep_ms(10)
+finally:
+    screen.deinit()
 ```
 
-### Clone the Repository
+## Drawing and input
 
-```cmd
-git clone https://github.com/russhughes/micropython_windows_s3lcd.git
+The drawing code follows s3lcd v0.11.0. It covers primitives, alpha blending, polygons, fixed and proportional fonts, vector text, bitmaps, clipped RGB565 blits, JPEG decoding and PNG input/output. SDL also supports arcs, BMP screenshots, mouse events and virtual pins.
+
+- A writable RGB565 buffer is available at construction. For example, `framebuf.FrameBuffer(screen, 320, 170, framebuf.RGB565)` shares it. Call `init()` before presenting. Call `deinit()` to close the window.
+- `rotation(n)` changes the logical orientation. Odd rotations exchange width and height. Redraw after rotating and recreate any framebuf view with the new dimensions. The desktop window stays upright.
+- `scroll()` changes pixels. `vscrdef(top, rows, bottom)` and `vscsad(first_row)` wrap only the presented rows on the next `show()`. The three region sizes must sum to the logical height.
+- Choose one event API. `poll_event()` returns detailed events. `poll()` returns a key name, `"Quit"` or `None`. `controls()` returns `(name, buttons, lx, ly, rx, ry, lt, rt, keys, close, focus)`. Buttons use SDL2 GameController bit positions. Keys use SDL scancode names. The first available mapped controller connects automatically, including after unplugging. Pair Bluetooth controllers through the host OS.
+- `pipeline(draw, count)` draws and presents each frame synchronously. `scroll_dma()` uses ordinary memory and `show_scroll_dma()` presents before scrolling. There is no hardware timing simulation. Bus constructors, `dma_buffers()`, `inversion_mode()` and `idle_mode()` are hardware-specific.
+
+## Building on Linux
+
+Install a C compiler, GNU Make, Python 3.8 or newer, pkg-config, SDL2 and libffi development files (Debian/Ubuntu packages `libsdl2-dev` and `libffi-dev`). Place `micropython` (v1.29.0), `s3lcd_sdl2` and `s3raycast` side by side. Run from `s3lcd_sdl2`. Both desktop targets include s3lcd, s3raycast and framebuf.
+
+```sh
+MP="$PWD/../micropython"
+make -C "$MP/ports/unix" submodules
+make linux
+./builds/s3lcd-linux-x86_64/vault
 ```
 
-### Initialize Submodules
+## Building for Windows x64 with MinGW
 
-```cmd
-cd micropython_windows_s3lcd
+This path uses the same MicroPython checkout. Both targets need `lib/micropython-lib`. For a Windows-only build, initialize it with `git -C ../micropython submodule update --init lib/micropython-lib`. On Linux install the x86_64-w64-mingw32 GCC toolchain and binutils. Extract the SDL2 MinGW development archive (tested with 2.30.12) next to this checkout. The directory named by `SDL2_DIR` must contain `include/SDL2`, `lib` and `bin`.
 
-git submodule update --init lib/micropython-lib
-git submodule update --init ports/windows/s3lcd_sdl2
+```sh
+MP="$PWD/../micropython"
+SDL="$PWD/../SDL2-2.30.12/x86_64-w64-mingw32"
+make windows SDL2_DIR="$SDL"
 ```
 
-### Build mpy-cross
+Run `make` or `make all` to build and package both platforms. To specify the Windows SDK for a combined build, run `make all SDL2_DIR="$SDL"`. The SDK should have `LICENSE.txt` in the parent of the target directory.
 
-```cmd
-cd mpy-cross
-msbuild mpy-cross.vcxproj
-```
+- `make linux` produces `builds/s3lcd-linux-x86_64/` and a matching `.tar.gz` archive on x86-64. Run `./vault` or `./crystal-run` from the extracted folder.
+- `make windows` produces `builds/s3lcd-win64/` and `builds/s3lcd-win64.zip`. Extract the entire ZIP and open `The Sunless Vault.cmd` or `Crystal Run.cmd`. Keep `SDL2.dll` beside `micropython.exe`.
 
-### Build the Windows executable
+Both Make targets use `desktop/mpconfigvariant.h` and `desktop/manifest.py`. MicroPython 1.29.0 supplies the `EVERYTHING` feature preset. The shared profile adds automatic random seeding on Windows and includes the extended random functions, `framebuf`, `select.poll`, `asyncio`, scheduling, regex groups, `weakref`, `sys.settrace` and `sys.getsizeof`. The manifest adds portable libraries including `colorsys`, `datetime`, `pathlib`, `struct.Struct`, `gzip`, `zlib` and `unittest`. These are MicroPython implementations with subsets of the CPython APIs. Run `help("modules")` at the prompt to list installed modules.
 
-```cmd
-cd ..\ports\windows
-build
-```
+Linux keeps its Unix drivers for sockets, TLS, threads, FFI, terminal control and BTree. On Windows, the shared features support local tasks and timers. Network streams require a socket implementation. Pair Xbox controllers through the host OS on either platform.
 
-### Executable Location
+Each bundle includes the SDL2 demos and their assets in `examples/`, the font sources in `modules/`, the desktop display and button helpers in `lib/` and the games in `raycast_examples/`. The interpreter has the fonts and helpers built in. To try an edited module without rebuilding, copy it beside the demo script.
 
-The generated executable will be located in:
+From the extracted directory, run `./micropython -X heapsize=8m examples/hello.py` on Linux or `micropython.exe -X heapsize=8m examples/hello.py` in Windows Command Prompt. For a JPEG example, substitute `examples/jpg_tests/jpg_logo.py`.
 
-```text
-ports/windows/build-dev/micropython.exe
-```
+Each target refreshes the packaged files and archives. Git ignores `builds/`. The Windows x64 build was tested under Wine with SDL dummy video. Native Windows testing is pending.
 
-## Building the Unix Port
+For a standalone Linux display build, use `make -C "$MP/ports/unix" BUILD=build-sdlonly USER_C_MODULES="$PWD/src"` after building mpy-cross.
 
-If you have bin directory in your home folder the micropython.exe file will be copied to it.
+From the s3raycast root run the resulting interpreter with `-X heapsize=8m unix/play.py` for The Sunless Vault or `-X heapsize=4m raycast_examples/crystal_run.py --window` for Crystal Run.
 
-### Clone the Repositories
+## Other builds and documentation
 
-```bash
-   $ git clone git@github.com:micropython/micropython.git
-   $ git clone https://github.com/russhughes/s3lcd_sdl2.git
-```
-
-Compile the cross compiler.
-
-```bash
-  $ make -C micropython/mpy-cross
-```
-
-Change to the unix port directory, and build the executable
-
-```bash
-
-   $ cd micropython/ports/unix
-
-   $ make \
-       USER_C_MODULES=USER_C_MODULES=/path/to/s3lcd_sdl2/ \
-       FROZEN_MANIFEST=/path/to/s3lcd_sdl2/manifest.py \
-       clean submodules all
-```
+The [build guide](sphinx/building.rst) covers the separate legacy Visual Studio fork and the shared desktop configuration. To rebuild the local HTML with Python 3.11 or newer, install the dependencies from `sphinx/requirements.txt` and run `bash sphinx/update_docs.sh`. Open `docs/index.html` to read the result.
 
 ## Project Status
 

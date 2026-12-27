@@ -1,110 +1,85 @@
-.. S3LCD_SDL2 documentation
+s3lcd on the desktop
+====================
 
-MicroPython S3LCD Display Emulator
-==================================
-
-|
+Draw into an RGB565 framebuffer from MicroPython and view the result in
+an SDL2 window. The Linux and Windows packages include the display driver,
+fonts, controller input, graphical examples and two playable games.
 
 .. figure:: _static/tiny_toasters.png
    :align: center
+   :alt: Flying toasters rendered by the desktop display driver
 
-|
-|
+Run a demo
+----------
 
-   **Note**
+Extract the complete archive. Run these commands from the extracted folder
+using the bundled interpreter. No separate Python installation is required.
 
-   This project is a work in progress. It may contain bugs, and portions
-   of the documentation may not yet reflect the current source code.
+**Linux x86-64** needs the SDL2 runtime and libffi. The current package
+was tested on Ubuntu 24.04 and requires glibc 2.38 or newer and libffi.so.8.
 
-Overview
---------
+.. code-block:: sh
 
-``s3lcd_sdl2`` is an SDL2-based display driver for the Unix and Windows
-MicroPython ports that emulates the behavior of the S3LCD display
-drivers used on ESP32 and ESP32-S3 hardware.
+   ./micropython -X heapsize=8m examples/hello.py
 
-The driver is designed to be source-compatible with existing S3LCD
-applications, making it useful for desktop development, testing, and
-debugging. Most S3LCD functionality is supported; however, some features
-like rotations and the hardware vertical scrolling methods ``vscrdef()``
-and ``vscsad()`` are not implemented and currently perform no operation (NOP).
+**Windows x64** needs the supplied SDL2.dll beside micropython.exe.
+Open Command Prompt in the extracted folder.
 
-Why Use s3lcd_sdl2?
--------------------
+.. code-block:: bat
 
-Developing graphical applications directly on embedded hardware can slow
-down development and debugging. The SDL2 emulator allows S3LCD applications
-to run on a desktop computer while maintaining compatibility with the
-target ESP32/ESP32-S3 environment.
+   micropython.exe -X heapsize=8m examples/hello.py
 
-Benefits include:
+Click the window to focus it. Close it to stop the demo. To play a game,
+see :doc:`examples`. To compile the packages, see :doc:`building` for
+Linux and MinGW instructions.
 
--  Faster development and testing cycles
--  Easier debugging using standard desktop tools
--  No physical hardware required during initial development
--  Cross-platform support for Windows and Unix/Linux
--  Source compatibility with existing S3LCD applications
+Your first window
+-----------------
 
-Supported Platforms
--------------------
+Save this as ``circle.py`` beside the interpreter and run it in place of
+``examples/hello.py``. The logical image is 320 × 170 pixels. The window
+displays it at twice that size.
 
--  Windows port (using Visual Studio 2022)
--  Unix/Linux port
+.. code-block:: python
 
-Supported Features
-------------------
+   import s3lcd
+   import time
 
-Most S3LCD drawing and display functions are supported, including:
+   lcd = s3lcd.Display(320, 170, 2, title="First window")
+   lcd.init()
+   try:
+       lcd.poll()  # Start manual event handling.
+       lcd.fill(0x1063)
+       lcd.fill_circle(160, 85, 50, s3lcd.GREEN)
+       lcd.rect(2, 2, 316, 166, s3lcd.WHITE)
+       lcd.show()
+       while lcd.poll() not in ("Quit", "Escape"):
+           time.sleep_ms(10)
+   finally:
+       lcd.deinit()
 
--  Window creation and display emulation
--  Pixel drawing operations
--  Text rendering
--  Primitive graphics
--  Bitmap rendering
--  Color handling compatible with S3LCD applications
+Moving between desktop and board
+--------------------------------
 
-Limitations
------------
-
-The following hardware-specific features are currently not implemented:
-- ``rotations``
--  ``vscrdef()``
--  ``vscsad()``
-
-These methods are provided for compatibility but currently perform no
-operation.
-
-Note that complex, hardware-specific behaviors such as SPI timing, DMA
-transfers, and display-controller-specific nuances are not emulated.
-
-Prerequisites
--------------
-
-Windows
-~~~~~~~
-
--  Microsoft Visual Studio Community 2022 (64-bit)
--  Desktop Development with C++ workload
--  SDL2 development libraries located in `C:\\SDL2`
--  Git
-
-Unix/Linux
-~~~~~~~~~~
-
--  GCC or Clang toolchain
--  SDL2 development libraries
--  Git
-
+Keep drawing code in one place and create the display in a platform-specific
+configuration module. Both platforms use ``import s3lcd``. Desktop rotation
+changes the logical orientation and scrolling can be applied at presentation.
+DMA and pipeline methods run synchronously. Physical bus constructors, panel
+modes and DMA buffer selection are specific to the board. Measure transfer
+timing and tearing on the target display.
 
 .. toctree::
-  :maxdepth: 3
-  :hidden:
+   :maxdepth: 2
+   :caption: Desktop guide
 
-  self
-  building
-  s3lcd
-  examples
-  fonts
-  utils
-  genindex
+   building
+   modules
+   examples
+   configs
+   s3lcd
+   input
+   fonts
+   utils
 
+* :ref:`genindex`
+* :ref:`search`

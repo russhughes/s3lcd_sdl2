@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Building the Executable &mdash; S3LCD_SDL2 0.1.0 documentation</title>
+  <title>Build and package MicroPython &mdash; S3LCD_SDL2 0.1.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -15,15 +15,15 @@
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
       <script src="_static/documentation_options.js?v=01f34227"></script>
-      <script src="_static/doctools.js?v=fd6eb6e6"></script>
-      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="_static/copybutton.js?v=f281be69"></script>
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="S3LCD Class Methods" href="s3lcd.html" />
-    <link rel="prev" title="MicroPython S3LCD Display Emulator" href="index.html" /> 
+    <link rel="next" title="Included modules" href="modules.html" />
+    <link rel="prev" title="s3lcd on the desktop" href="index.html" /> 
 </head>
 
 <body class="wy-body-for-nav"> 
@@ -45,92 +45,31 @@
   </form>
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="index.html">MicroPython S3LCD Display Emulator</a></li>
-<li class="toctree-l1 current"><a class="current reference internal" href="#">Building the Executable</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#prerequisites">Prerequisites</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#building-the-windows-port">Building the Windows Port</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#visual-studio-2022-developer-command-prompt">Visual Studio 2022 Developer Command Prompt</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#using-the-ide">Using the IDE</a></li>
-<li class="toctree-l4"><a class="reference internal" href="#using-a-command-window">Using a command window</a></li>
+              <p class="caption" role="heading"><span class="caption-text">Desktop guide</span></p>
+<ul class="current">
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Build and package MicroPython</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#prepare-the-source-tree">Prepare the source tree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#building-the-unix-port">Building the Unix port</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#building-for-windows-x64-with-mingw">Building for Windows x64 with MinGW</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#build-both-packages">Build both packages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#configure-desktop-features">Configure desktop features</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#display-only-unix-build">Display-only Unix build</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="#clone-the-repository">Clone the Repository</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#compile-the-cross-compiler">Compile the cross compiler</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#compile-micropython">Compile MicroPython</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#quick-test">Quick Test</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#legacy-visual-studio-build">Legacy Visual Studio build</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#rebuild-this-documentation">Rebuild this documentation</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="#building-the-unix-port">Building the Unix Port</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#clone-the-repositories">Clone the Repositories</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#id1">Compile the cross compiler</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#build-the-executable">Build the executable</a></li>
+<li class="toctree-l1"><a class="reference internal" href="modules.html">Included modules</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="modules.html#shared-modules">Shared modules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="modules.html#bundled-font-modules">Bundled font modules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="modules.html#linux-additions">Linux additions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="modules.html#feature-differences">Feature differences</a></li>
 </ul>
 </li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="s3lcd.html">S3LCD Class Methods</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="s3lcd.html#class-s3lcd">Class  s3lcd</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd"><code class="docutils literal notranslate"><span class="pre">s3lcd</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#init"><code class="docutils literal notranslate"><span class="pre">init()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#reset"><code class="docutils literal notranslate"><span class="pre">reset()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#fill_rect"><code class="docutils literal notranslate"><span class="pre">fill_rect()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#clear"><code class="docutils literal notranslate"><span class="pre">clear()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#fill"><code class="docutils literal notranslate"><span class="pre">fill()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#pixel"><code class="docutils literal notranslate"><span class="pre">pixel()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#line"><code class="docutils literal notranslate"><span class="pre">line()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#blit_buffer"><code class="docutils literal notranslate"><span class="pre">blit_buffer()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#draw"><code class="docutils literal notranslate"><span class="pre">draw()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#draw_len"><code class="docutils literal notranslate"><span class="pre">draw_len()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#write_len"><code class="docutils literal notranslate"><span class="pre">write_len()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#bitmap"><code class="docutils literal notranslate"><span class="pre">bitmap()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#bitmap2"><code class="docutils literal notranslate"><span class="pre">bitmap2()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#text"><code class="docutils literal notranslate"><span class="pre">text()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#rotation"><code class="docutils literal notranslate"><span class="pre">rotation()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#width"><code class="docutils literal notranslate"><span class="pre">width()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#height"><code class="docutils literal notranslate"><span class="pre">height()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#scroll"><code class="docutils literal notranslate"><span class="pre">scroll()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#hline"><code class="docutils literal notranslate"><span class="pre">hline()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#vline"><code class="docutils literal notranslate"><span class="pre">vline()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#circle"><code class="docutils literal notranslate"><span class="pre">circle()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#fill_circle"><code class="docutils literal notranslate"><span class="pre">fill_circle()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#rect"><code class="docutils literal notranslate"><span class="pre">rect()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#color565"><code class="docutils literal notranslate"><span class="pre">color565()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#map_bitarray_to_rgb565"><code class="docutils literal notranslate"><span class="pre">map_bitarray_to_rgb565()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#jpg"><code class="docutils literal notranslate"><span class="pre">jpg()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#jpg_decode"><code class="docutils literal notranslate"><span class="pre">jpg_decode()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#png"><code class="docutils literal notranslate"><span class="pre">png()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#png_write"><code class="docutils literal notranslate"><span class="pre">png_write()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#polygon_center"><code class="docutils literal notranslate"><span class="pre">polygon_center()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#polygon"><code class="docutils literal notranslate"><span class="pre">polygon()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#fill_polygon"><code class="docutils literal notranslate"><span class="pre">fill_polygon()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#draw_arc"><code class="docutils literal notranslate"><span class="pre">draw_arc()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#fill_arc"><code class="docutils literal notranslate"><span class="pre">fill_arc()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#show"><code class="docutils literal notranslate"><span class="pre">show()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#event"><code class="docutils literal notranslate"><span class="pre">event()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#save"><code class="docutils literal notranslate"><span class="pre">save()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#deinit"><code class="docutils literal notranslate"><span class="pre">deinit()</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="s3lcd.html#class-pin">Class  Pin</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#Pin"><code class="docutils literal notranslate"><span class="pre">Pin</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#Pin.value"><code class="docutils literal notranslate"><span class="pre">Pin.value()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#Pin.init"><code class="docutils literal notranslate"><span class="pre">Pin.init()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#Pin.deinit"><code class="docutils literal notranslate"><span class="pre">Pin.deinit()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#Pin.bind_key"><code class="docutils literal notranslate"><span class="pre">Pin.bind_key()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#Pin.bind_mouse"><code class="docutils literal notranslate"><span class="pre">Pin.bind_mouse()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#Pin.pull"><code class="docutils literal notranslate"><span class="pre">Pin.pull()</span></code></a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="examples.html">Example Programs</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="examples.html#configuration-modules">Configuration modules</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="examples.html#lib-tft-config-py">lib/tft_config.py</a></li>
-<li class="toctree-l3"><a class="reference internal" href="examples.html#lib-tft-buttons-py">lib/tft_buttons.py</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="examples.html#examples">Examples</a><ul>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Demos and games</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="examples.html#play-the-games">Play the games</a></li>
+<li class="toctree-l2"><a class="reference internal" href="examples.html#example-source-code">Example source code</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="examples/alien.html">alien.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="examples/arcs.html">arcs.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="examples/bitarray.html">bitarray.py</a></li>
@@ -158,7 +97,101 @@
 <li class="toctree-l3"><a class="reference internal" href="examples/scroll.html">scroll.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="examples/tiny_hello.html">tiny_hello.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="examples/tiny_toasters.html">tiny_toasters.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="examples/toasters_jpg.html">JPEG sprite animation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="examples/watch.html">watch.py</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="configs.html">Display and button configuration</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="configs.html#lib-tft-config-py">lib/tft_config.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="configs.html#lib-tft-buttons-py">lib/tft_buttons.py</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="s3lcd.html">s3lcd API reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="s3lcd.html#windows-and-buffers">Windows and buffers</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display"><code class="docutils literal notranslate"><span class="pre">Display</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.init"><code class="docutils literal notranslate"><span class="pre">Display.init()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.deinit"><code class="docutils literal notranslate"><span class="pre">Display.deinit()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.title"><code class="docutils literal notranslate"><span class="pre">Display.title()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.width"><code class="docutils literal notranslate"><span class="pre">Display.width()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.height"><code class="docutils literal notranslate"><span class="pre">Display.height()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.rotation"><code class="docutils literal notranslate"><span class="pre">Display.rotation()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.reset"><code class="docutils literal notranslate"><span class="pre">Display.reset()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.show"><code class="docutils literal notranslate"><span class="pre">Display.show()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.save"><code class="docutils literal notranslate"><span class="pre">Display.save()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.pipeline"><code class="docutils literal notranslate"><span class="pre">Display.pipeline()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="s3lcd.html#colors-and-shapes">Colors and shapes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.color565"><code class="docutils literal notranslate"><span class="pre">color565()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.clear"><code class="docutils literal notranslate"><span class="pre">Display.clear()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.fill"><code class="docutils literal notranslate"><span class="pre">Display.fill()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.fill_rect"><code class="docutils literal notranslate"><span class="pre">Display.fill_rect()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.rect"><code class="docutils literal notranslate"><span class="pre">Display.rect()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.pixel"><code class="docutils literal notranslate"><span class="pre">Display.pixel()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.line"><code class="docutils literal notranslate"><span class="pre">Display.line()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.hline"><code class="docutils literal notranslate"><span class="pre">Display.hline()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.vline"><code class="docutils literal notranslate"><span class="pre">Display.vline()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.circle"><code class="docutils literal notranslate"><span class="pre">Display.circle()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.fill_circle"><code class="docutils literal notranslate"><span class="pre">Display.fill_circle()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.arc"><code class="docutils literal notranslate"><span class="pre">Display.arc()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.fill_arc"><code class="docutils literal notranslate"><span class="pre">Display.fill_arc()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.polygon_center"><code class="docutils literal notranslate"><span class="pre">Display.polygon_center()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.polygon"><code class="docutils literal notranslate"><span class="pre">Display.polygon()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.fill_polygon"><code class="docutils literal notranslate"><span class="pre">Display.fill_polygon()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="s3lcd.html#text">Text</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.text"><code class="docutils literal notranslate"><span class="pre">Display.text()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.write"><code class="docutils literal notranslate"><span class="pre">Display.write()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.write_len"><code class="docutils literal notranslate"><span class="pre">Display.write_len()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.draw"><code class="docutils literal notranslate"><span class="pre">Display.draw()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.draw_len"><code class="docutils literal notranslate"><span class="pre">Display.draw_len()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="s3lcd.html#images-and-buffers">Images and buffers</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.blit_buffer"><code class="docutils literal notranslate"><span class="pre">Display.blit_buffer()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.bitmap"><code class="docutils literal notranslate"><span class="pre">Display.bitmap()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.map_bitarray_to_rgb565"><code class="docutils literal notranslate"><span class="pre">map_bitarray_to_rgb565()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.map_bitarray_to_rgb565"><code class="docutils literal notranslate"><span class="pre">Display.map_bitarray_to_rgb565()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.jpg"><code class="docutils literal notranslate"><span class="pre">Display.jpg()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.jpg_decode"><code class="docutils literal notranslate"><span class="pre">Display.jpg_decode()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.png"><code class="docutils literal notranslate"><span class="pre">Display.png()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.png_write"><code class="docutils literal notranslate"><span class="pre">Display.png_write()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="s3lcd.html#scrolling">Scrolling</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.scroll"><code class="docutils literal notranslate"><span class="pre">Display.scroll()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.scroll_dma"><code class="docutils literal notranslate"><span class="pre">Display.scroll_dma()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.show_scroll_dma"><code class="docutils literal notranslate"><span class="pre">Display.show_scroll_dma()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.vscrdef"><code class="docutils literal notranslate"><span class="pre">Display.vscrdef()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.vscsad"><code class="docutils literal notranslate"><span class="pre">Display.vscsad()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="s3lcd.html#input">Input</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.controls"><code class="docutils literal notranslate"><span class="pre">Display.controls()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.poll"><code class="docutils literal notranslate"><span class="pre">Display.poll()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.poll_event"><code class="docutils literal notranslate"><span class="pre">Display.poll_event()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.get_mouse"><code class="docutils literal notranslate"><span class="pre">Display.get_mouse()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.scancode_from_name"><code class="docutils literal notranslate"><span class="pre">Display.scancode_from_name()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="input.html">Xbox, keyboard and mouse</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="input.html#controller-samples">Controller samples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="input.html#try-the-controller">Try the controller</a></li>
+<li class="toctree-l2"><a class="reference internal" href="input.html#detailed-events">Detailed events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="input.html#virtual-pins">Virtual pins</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="input.html#s3lcd.Pin"><code class="docutils literal notranslate"><span class="pre">s3lcd.Pin</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="input.html#s3lcd.Pin.bind_key"><code class="docutils literal notranslate"><span class="pre">s3lcd.Pin.bind_key()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="input.html#s3lcd.Pin.bind_mouse"><code class="docutils literal notranslate"><span class="pre">s3lcd.Pin.bind_mouse()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="input.html#s3lcd.Pin.value"><code class="docutils literal notranslate"><span class="pre">s3lcd.Pin.value()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="input.html#s3lcd.Pin.init"><code class="docutils literal notranslate"><span class="pre">s3lcd.Pin.init()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="input.html#s3lcd.Pin.set_pull"><code class="docutils literal notranslate"><span class="pre">s3lcd.Pin.set_pull()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="input.html#s3lcd.Pin.info"><code class="docutils literal notranslate"><span class="pre">s3lcd.Pin.info()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="input.html#s3lcd.Pin.deinit"><code class="docutils literal notranslate"><span class="pre">s3lcd.Pin.deinit()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -181,10 +214,7 @@
 </li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="utils.html">Utilities</a><ul class="simple">
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="genindex.html">Index</a></li>
+<li class="toctree-l1"><a class="reference internal" href="utils.html">Asset utilities</a></li>
 </ul>
 
         </div>
@@ -201,7 +231,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
-      <li class="breadcrumb-item active">Building the Executable</li>
+      <li class="breadcrumb-item active">Build and package MicroPython</li>
       <li class="wy-breadcrumbs-aside">
             <a href="_sources/building.rst.txt" rel="nofollow"> View page source</a>
       </li>
@@ -211,101 +241,125 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
            <div itemprop="articleBody">
              
-  <section id="building-the-executable">
-<h1>Building the Executable<a class="headerlink" href="#building-the-executable" title="Link to this heading"></a></h1>
-<p>See the MicroPython <a class="reference external" href="https://docs.micropython.org/en/latest/develop/gettingstarted.html">Getting Started</a>
-for more detailed information on building the MicroPython firmware.</p>
-<section id="prerequisites">
-<h2>Prerequisites<a class="headerlink" href="#prerequisites" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p>git</p></li>
-<li><p>Python3</p></li>
-<li><p>Visual Studio and the C++ toolset.
-I used Microsoft Visual Studio Community 2022 (64-bit) and the Desktop development with C++ workload.</p></li>
-<li><p>SDL2 development libraries installed in <code class="docutils literal notranslate"><span class="pre">C:\\SDL2</span></code></p></li>
-</ul>
-</section>
-<section id="building-the-windows-port">
-<h2>Building the Windows Port<a class="headerlink" href="#building-the-windows-port" title="Link to this heading"></a></h2>
-<section id="visual-studio-2022-developer-command-prompt">
-<h3>Visual Studio 2022 Developer Command Prompt<a class="headerlink" href="#visual-studio-2022-developer-command-prompt" title="Link to this heading"></a></h3>
-<section id="using-the-ide">
-<h4>Using the IDE<a class="headerlink" href="#using-the-ide" title="Link to this heading"></a></h4>
-<p>Open the <code class="docutils literal notranslate"><span class="pre">micropython.vcxproj</span></code> project file in the <code class="docutils literal notranslate"><span class="pre">ports/windows</span></code> directory, and then open the Developer Command Prompt for Visual Studio using Tools → Command Line → Developer Command Prompt.</p>
-</section>
-<section id="using-a-command-window">
-<h4>Using a command window<a class="headerlink" href="#using-a-command-window" title="Link to this heading"></a></h4>
-<p>You can also run the <cite>VsDevCmd.bat</cite> script from a regular command window to set up the build environment.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; &quot;%ProgramFiles%\Microsoft Visual Studio\2022\Community\Common7\Tools\VsDevCmd.bat&quot;</span>
+  <section id="build-and-package-micropython">
+<h1>Build and package MicroPython<a class="headerlink" href="#build-and-package-micropython" title="Link to this heading"></a></h1>
+<p>The Makefile builds a native Linux interpreter and cross-compiles a
+Windows x64 interpreter using MinGW. Each target includes <code class="docutils literal notranslate"><span class="pre">s3lcd</span></code>,
+<code class="docutils literal notranslate"><span class="pre">s3raycast</span></code> and <code class="docutils literal notranslate"><span class="pre">framebuf</span></code>. To run an existing package, start with
+<a class="reference internal" href="index.html"><span class="doc">s3lcd on the desktop</span></a>.</p>
+<section id="prepare-the-source-tree">
+<h2>Prepare the source tree<a class="headerlink" href="#prepare-the-source-tree" title="Link to this heading"></a></h2>
+<p>Place these three checkouts side by side and run the commands from
+<code class="docutils literal notranslate"><span class="pre">s3lcd_sdl2</span></code>. Use the s3raycast checkout with <code class="docutils literal notranslate"><span class="pre">raycast_examples/</span></code>
+and the desktop launchers in <code class="docutils literal notranslate"><span class="pre">unix/</span></code>.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>workspace/
+    micropython/   (v1.29.0)
+    s3lcd_sdl2/
+    s3raycast/
 </pre></div>
 </div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>The following commands must be run in the Visual Studio Developer Command Prompt</p>
-</div>
-</section>
-</section>
-<section id="clone-the-repository">
-<h3>Clone the Repository<a class="headerlink" href="#clone-the-repository" title="Link to this heading"></a></h3>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="linenos">1</span><span class="go">git clone https://github.com/russhughes/micropython_windows_s3lcd.git</span>
-<span class="linenos">2</span><span class="go">cd micropython_windows_s3lcd</span>
-<span class="linenos">3</span><span class="go">git submodule update --init lib/micropython-lib</span>
-<span class="linenos">4</span><span class="go">git submodule update --init ports\windows\s3lcd_sdl2</span>
+<p>Both targets use Git, GNU Make, a host C compiler and Python 3.8 or newer.
+Make builds the host <code class="docutils literal notranslate"><span class="pre">mpy-cross</span></code> compiler first. Initialize the shared
+library checkout even when building Windows alone.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>-C<span class="w"> </span>../micropython<span class="w"> </span>submodule<span class="w"> </span>update<span class="w"> </span>--init<span class="w"> </span>lib/micropython-lib
 </pre></div>
 </div>
-</section>
-<section id="compile-the-cross-compiler">
-<h3>Compile the cross compiler<a class="headerlink" href="#compile-the-cross-compiler" title="Link to this heading"></a></h3>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">msbuild mpy-cross\mpy-cross.vcxproj /p:Configuration=Release</span>
-</pre></div>
-</div>
-</section>
-<section id="compile-micropython">
-<h3>Compile MicroPython<a class="headerlink" href="#compile-micropython" title="Link to this heading"></a></h3>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="linenos">1</span><span class="go">cd ports\windows</span>
-<span class="linenos">2</span><span class="go">build.bat</span>
-</pre></div>
-</div>
-<p>The executable <code class="docutils literal notranslate"><span class="pre">micropython.exe</span></code> will be in the <code class="docutils literal notranslate"><span class="pre">build-dev</span></code> directory.</p>
-</section>
-<section id="quick-test">
-<h3>Quick Test<a class="headerlink" href="#quick-test" title="Link to this heading"></a></h3>
-<p>Set the MICROPYPATH environment variable so the MicroPython executable can find frozen and the configuration modules in the s3lcd_sdl2lib directory.</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">set MICROPYPATH=.frozen;s3lcd_sdl2\lib</span>
-</pre></div>
-</div>
-<p>Run one of the sample programs</p>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">build-dev\micropython.exe s3lcd_sdl2\examples\hello.py</span>
-</pre></div>
-</div>
-</section>
 </section>
 <section id="building-the-unix-port">
-<h2>Building the Unix Port<a class="headerlink" href="#building-the-unix-port" title="Link to this heading"></a></h2>
-<section id="clone-the-repositories">
-<h3>Clone the Repositories<a class="headerlink" href="#clone-the-repositories" title="Link to this heading"></a></h3>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>git@github.com:micropython/micropython.git
-<span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/russhughes/s3lcd_sdl2.git
+<h2>Building the Unix port<a class="headerlink" href="#building-the-unix-port" title="Link to this heading"></a></h2>
+<p>Install pkg-config, SDL2 and libffi development files. On Ubuntu or Debian
+the relevant packages include <code class="docutils literal notranslate"><span class="pre">pkg-config</span></code>, <code class="docutils literal notranslate"><span class="pre">libsdl2-dev</span></code> and
+<code class="docutils literal notranslate"><span class="pre">libffi-dev</span></code>. Initialize the Unix port dependencies and build.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>make<span class="w"> </span>-C<span class="w"> </span>../micropython/ports/unix<span class="w"> </span>submodules
+make<span class="w"> </span>linux
+./builds/s3lcd-linux-x86_64/micropython<span class="w"> </span>-c<span class="w"> </span><span class="s1">'import s3lcd, s3raycast, framebuf'</span>
+</pre></div>
+</div>
+<p>The output directory uses the host architecture name. On x86-64 the
+runnable folder is <code class="docutils literal notranslate"><span class="pre">builds/s3lcd-linux-x86_64/</span></code> and the archive is
+<code class="docutils literal notranslate"><span class="pre">builds/s3lcd-linux-x86_64.tar.gz</span></code>.</p>
+</section>
+<section id="building-for-windows-x64-with-mingw">
+<h2>Building for Windows x64 with MinGW<a class="headerlink" href="#building-for-windows-x64-with-mingw" title="Link to this heading"></a></h2>
+<p>On Linux install the x86_64-w64-mingw32 GCC toolchain and binutils.
+Extract the SDL2 MinGW development kit beside the checkouts. The following
+commands use the tested SDL2 version. Adjust the path for your SDK.
+<code class="docutils literal notranslate"><span class="pre">SDL2_DIR</span></code> must contain <code class="docutils literal notranslate"><span class="pre">include/SDL2</span></code>, <code class="docutils literal notranslate"><span class="pre">lib</span></code> and <code class="docutils literal notranslate"><span class="pre">bin/SDL2.dll</span></code>.
+Its parent must contain <code class="docutils literal notranslate"><span class="pre">LICENSE.txt</span></code>.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">SDL</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/../SDL2-2.30.12/x86_64-w64-mingw32"</span>
+make<span class="w"> </span>windows<span class="w"> </span><span class="nv">SDL2_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$SDL</span><span class="s2">"</span>
+</pre></div>
+</div>
+<p>Extract <code class="docutils literal notranslate"><span class="pre">builds/s3lcd-win64.zip</span></code> on Windows. Keep <code class="docutils literal notranslate"><span class="pre">SDL2.dll</span></code> beside
+<code class="docutils literal notranslate"><span class="pre">micropython.exe</span></code>. In Command Prompt, open the extracted
+<code class="docutils literal notranslate"><span class="pre">s3lcd-win64</span></code> directory and check the interpreter.</p>
+<div class="highlight-bat notranslate"><div class="highlight"><pre><span></span>micropython.exe -c <span class="s2">"import s3lcd, s3raycast, framebuf, random; print(random.randint(1, 6))"</span>
+</pre></div>
+</div>
+<p>The Windows package has been tested under Wine with SDL dummy video.
+Native Windows display and controller testing is pending.</p>
+</section>
+<section id="build-both-packages">
+<h2>Build both packages<a class="headerlink" href="#build-both-packages" title="Link to this heading"></a></h2>
+<p>Run <code class="docutils literal notranslate"><span class="pre">make</span></code> or <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">all</span></code> when both sets of dependencies are available.
+To select the Windows SDK explicitly, use <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">all</span> <span class="pre">SDL2_DIR=&quot;$SDL&quot;</span></code>.
+Override <code class="docutils literal notranslate"><span class="pre">MP</span></code> or <code class="docutils literal notranslate"><span class="pre">RAYCAST</span></code> with the paths to other checkouts as needed.</p>
+<p>Both targets refresh the runnable folders and archives in <code class="docutils literal notranslate"><span class="pre">builds/</span></code>,
+which Git ignores. Only the selected package files go into the archives.
+See <a class="reference internal" href="examples.html"><span class="doc">Demos and games</span></a> for launch commands and <a class="reference internal" href="modules.html"><span class="doc">Included modules</span></a> for the inventory.</p>
+</section>
+<section id="configure-desktop-features">
+<h2>Configure desktop features<a class="headerlink" href="#configure-desktop-features" title="Link to this heading"></a></h2>
+<p>Both ports select <code class="docutils literal notranslate"><span class="pre">desktop/mpconfigvariant.h</span></code> and
+<code class="docutils literal notranslate"><span class="pre">desktop/mpconfigvariant.mk</span></code>. The header uses MicroPython’s
+<code class="docutils literal notranslate"><span class="pre">MICROPY_CONFIG_ROM_LEVEL_EVERYTHING</span></code> preset with explicit desktop
+settings. <code class="docutils literal notranslate"><span class="pre">desktop/manifest.py</span></code> selects portable Python libraries and
+includes the root <code class="docutils literal notranslate"><span class="pre">manifest.py</span></code> for fonts and SDL helpers.
+<code class="docutils literal notranslate"><span class="pre">desktop/manifest_linux.py</span></code> adds the standard Unix port libraries.</p>
+<p>Use a fresh build directory after changing compiler flags or switching
+variants, for example <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">linux</span> <span class="pre">BUILD=build-desktop-test</span></code>. Windows
+appends <code class="docutils literal notranslate"><span class="pre">-frozen</span></code> to the selected build directory to avoid mixing
+object files compiled with different integer layouts. The final bundle
+names stay the same.</p>
+<section id="display-only-unix-build">
+<h3>Display-only Unix build<a class="headerlink" href="#display-only-unix-build" title="Link to this heading"></a></h3>
+<p>To embed only the SDL driver in a standard Unix interpreter, run the
+following after initializing the Unix dependencies. This command bypasses
+the desktop packaging step. Supply the helper and font modules yourself
+when running examples with this interpreter.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>make<span class="w"> </span>-C<span class="w"> </span>../micropython/mpy-cross
+make<span class="w"> </span>-C<span class="w"> </span>../micropython/ports/unix<span class="w"> </span><span class="nv">BUILD</span><span class="o">=</span>build-sdlonly<span class="w"> </span><span class="nv">USER_C_MODULES</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/src"</span>
 </pre></div>
 </div>
 </section>
-<section id="id1">
-<h3>Compile the cross compiler<a class="headerlink" href="#id1" title="Link to this heading"></a></h3>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>make<span class="w"> </span>-C<span class="w"> </span>micropython/mpy-cross
+</section>
+<section id="legacy-visual-studio-build">
+<h2>Legacy Visual Studio build<a class="headerlink" href="#legacy-visual-studio-build" title="Link to this heading"></a></h2>
+<p>The separate Visual Studio 2022 fork has its own pinned driver and build
+settings. Use the MinGW target above to build the shared desktop profile
+from the current checkout. For the older fork, use the Visual Studio
+Developer Command Prompt with the Desktop development with C++ workload
+and SDL2 development files under <code class="docutils literal notranslate"><span class="pre">C:\SDL2</span></code>.</p>
+<div class="highlight-bat notranslate"><div class="highlight"><pre><span></span>git clone https://github.com/russhughes/micropython_windows_s3lcd.git
+<span class="k">cd</span> micropython_windows_s3lcd
+git submodule update --init lib/micropython-lib ports/windows/s3lcd_sdl2
+msbuild mpy-cross\mpy-cross.vcxproj /p:Configuration=Release
+<span class="k">cd</span> ports\windows
+build.bat
 </pre></div>
 </div>
 </section>
-<section id="build-the-executable">
-<h3>Build the executable<a class="headerlink" href="#build-the-executable" title="Link to this heading"></a></h3>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>micropython/ports/unix
-
-<span class="gp">$ </span>make<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span><span class="nv">USER_C_MODULES</span><span class="o">=</span><span class="nv">USER_C_MODULES</span><span class="o">=</span>/path/to/s3lcd_sdl2/<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span><span class="nv">FROZEN_MANIFEST</span><span class="o">=</span>/path/to/s3lcd_sdl2/manifest.py<span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>clean<span class="w"> </span>submodules<span class="w"> </span>all
+<section id="rebuild-this-documentation">
+<h2>Rebuild this documentation<a class="headerlink" href="#rebuild-this-documentation" title="Link to this heading"></a></h2>
+<p>From the repository root, use a Python 3.11 or newer environment with the
+documentation dependencies installed.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>sphinx/requirements.txt
+bash<span class="w"> </span>sphinx/update_docs.sh
 </pre></div>
 </div>
-</section>
+<p>The script builds the hand-edited sources in <code class="docutils literal notranslate"><span class="pre">sphinx/</span></code>, treats warnings
+as errors and copies successful HTML output to <code class="docutils literal notranslate"><span class="pre">docs/</span></code>. Open
+<code class="docutils literal notranslate"><span class="pre">docs/index.html</span></code> locally. This step does not publish to a server.</p>
 </section>
 </section>
 
@@ -313,8 +367,8 @@ I used Microsoft Visual Studio Community 2022 (64-bit) and the Desktop developme
            </div>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
-        <a href="index.html" class="btn btn-neutral float-left" title="MicroPython S3LCD Display Emulator" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="s3lcd.html" class="btn btn-neutral float-right" title="S3LCD Class Methods" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="index.html" class="btn btn-neutral float-left" title="s3lcd on the desktop" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="modules.html" class="btn btn-neutral float-right" title="Included modules" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

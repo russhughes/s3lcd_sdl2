@@ -15,8 +15,8 @@
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
       <script src="../_static/documentation_options.js?v=01f34227"></script>
-      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
-      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/doctools.js?v=9bcbadda"></script>
+      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="../_static/copybutton.js?v=f281be69"></script>
     <script src="../_static/js/theme.js"></script>
@@ -45,92 +45,31 @@
   </form>
 </div>
         </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="../index.html">MicroPython S3LCD Display Emulator</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../building.html">Building the Executable</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../building.html#prerequisites">Prerequisites</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../building.html#building-the-windows-port">Building the Windows Port</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../building.html#visual-studio-2022-developer-command-prompt">Visual Studio 2022 Developer Command Prompt</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="../building.html#using-the-ide">Using the IDE</a></li>
-<li class="toctree-l4"><a class="reference internal" href="../building.html#using-a-command-window">Using a command window</a></li>
+              <p class="caption" role="heading"><span class="caption-text">Desktop guide</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../building.html">Build and package MicroPython</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../building.html#prepare-the-source-tree">Prepare the source tree</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../building.html#building-the-unix-port">Building the Unix port</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../building.html#building-for-windows-x64-with-mingw">Building for Windows x64 with MinGW</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../building.html#build-both-packages">Build both packages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../building.html#configure-desktop-features">Configure desktop features</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../building.html#display-only-unix-build">Display-only Unix build</a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="../building.html#clone-the-repository">Clone the Repository</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../building.html#compile-the-cross-compiler">Compile the cross compiler</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../building.html#compile-micropython">Compile MicroPython</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../building.html#quick-test">Quick Test</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../building.html#legacy-visual-studio-build">Legacy Visual Studio build</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../building.html#rebuild-this-documentation">Rebuild this documentation</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="../building.html#building-the-unix-port">Building the Unix Port</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../building.html#clone-the-repositories">Clone the Repositories</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../building.html#id1">Compile the cross compiler</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../building.html#build-the-executable">Build the executable</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../modules.html">Included modules</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../modules.html#shared-modules">Shared modules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modules.html#bundled-font-modules">Bundled font modules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modules.html#linux-additions">Linux additions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../modules.html#feature-differences">Feature differences</a></li>
 </ul>
 </li>
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../s3lcd.html">S3LCD Class Methods</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="../s3lcd.html#class-s3lcd">Class  s3lcd</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd"><code class="docutils literal notranslate"><span class="pre">s3lcd</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#init"><code class="docutils literal notranslate"><span class="pre">init()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#reset"><code class="docutils literal notranslate"><span class="pre">reset()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#fill_rect"><code class="docutils literal notranslate"><span class="pre">fill_rect()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#clear"><code class="docutils literal notranslate"><span class="pre">clear()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#fill"><code class="docutils literal notranslate"><span class="pre">fill()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#pixel"><code class="docutils literal notranslate"><span class="pre">pixel()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#line"><code class="docutils literal notranslate"><span class="pre">line()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#blit_buffer"><code class="docutils literal notranslate"><span class="pre">blit_buffer()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#draw"><code class="docutils literal notranslate"><span class="pre">draw()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#draw_len"><code class="docutils literal notranslate"><span class="pre">draw_len()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#write_len"><code class="docutils literal notranslate"><span class="pre">write_len()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#bitmap"><code class="docutils literal notranslate"><span class="pre">bitmap()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#bitmap2"><code class="docutils literal notranslate"><span class="pre">bitmap2()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#text"><code class="docutils literal notranslate"><span class="pre">text()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#rotation"><code class="docutils literal notranslate"><span class="pre">rotation()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#width"><code class="docutils literal notranslate"><span class="pre">width()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#height"><code class="docutils literal notranslate"><span class="pre">height()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#scroll"><code class="docutils literal notranslate"><span class="pre">scroll()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#hline"><code class="docutils literal notranslate"><span class="pre">hline()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#vline"><code class="docutils literal notranslate"><span class="pre">vline()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#circle"><code class="docutils literal notranslate"><span class="pre">circle()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#fill_circle"><code class="docutils literal notranslate"><span class="pre">fill_circle()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#rect"><code class="docutils literal notranslate"><span class="pre">rect()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#color565"><code class="docutils literal notranslate"><span class="pre">color565()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#map_bitarray_to_rgb565"><code class="docutils literal notranslate"><span class="pre">map_bitarray_to_rgb565()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#jpg"><code class="docutils literal notranslate"><span class="pre">jpg()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#jpg_decode"><code class="docutils literal notranslate"><span class="pre">jpg_decode()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#png"><code class="docutils literal notranslate"><span class="pre">png()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#png_write"><code class="docutils literal notranslate"><span class="pre">png_write()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#polygon_center"><code class="docutils literal notranslate"><span class="pre">polygon_center()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#polygon"><code class="docutils literal notranslate"><span class="pre">polygon()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#fill_polygon"><code class="docutils literal notranslate"><span class="pre">fill_polygon()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#draw_arc"><code class="docutils literal notranslate"><span class="pre">draw_arc()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#fill_arc"><code class="docutils literal notranslate"><span class="pre">fill_arc()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#show"><code class="docutils literal notranslate"><span class="pre">show()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#event"><code class="docutils literal notranslate"><span class="pre">event()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#save"><code class="docutils literal notranslate"><span class="pre">save()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#deinit"><code class="docutils literal notranslate"><span class="pre">deinit()</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="../s3lcd.html#class-pin">Class  Pin</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#Pin"><code class="docutils literal notranslate"><span class="pre">Pin</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#Pin.value"><code class="docutils literal notranslate"><span class="pre">Pin.value()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#Pin.init"><code class="docutils literal notranslate"><span class="pre">Pin.init()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#Pin.deinit"><code class="docutils literal notranslate"><span class="pre">Pin.deinit()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#Pin.bind_key"><code class="docutils literal notranslate"><span class="pre">Pin.bind_key()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#Pin.bind_mouse"><code class="docutils literal notranslate"><span class="pre">Pin.bind_mouse()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#Pin.pull"><code class="docutils literal notranslate"><span class="pre">Pin.pull()</span></code></a></li>
-</ul>
-</li>
-</ul>
-</li>
-<li class="toctree-l1 current"><a class="reference internal" href="../examples.html">Example Programs</a><ul class="current">
-<li class="toctree-l2"><a class="reference internal" href="../examples.html#configuration-modules">Configuration modules</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="../examples.html#lib-tft-config-py">lib/tft_config.py</a></li>
-<li class="toctree-l3"><a class="reference internal" href="../examples.html#lib-tft-buttons-py">lib/tft_buttons.py</a></li>
-</ul>
-</li>
-<li class="toctree-l2 current"><a class="reference internal" href="../examples.html#examples">Examples</a><ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../examples.html">Demos and games</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../examples.html#play-the-games">Play the games</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../examples.html#example-source-code">Example source code</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="alien.html">alien.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="arcs.html">arcs.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="bitarray.html">bitarray.py</a></li>
@@ -158,7 +97,101 @@
 <li class="toctree-l3"><a class="reference internal" href="scroll.html">scroll.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="tiny_hello.html">tiny_hello.py</a></li>
 <li class="toctree-l3"><a class="reference internal" href="tiny_toasters.html">tiny_toasters.py</a></li>
+<li class="toctree-l3"><a class="reference internal" href="toasters_jpg.html">JPEG sprite animation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="watch.html">watch.py</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../configs.html">Display and button configuration</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../configs.html#lib-tft-config-py">lib/tft_config.py</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../configs.html#lib-tft-buttons-py">lib/tft_buttons.py</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../s3lcd.html">s3lcd API reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../s3lcd.html#windows-and-buffers">Windows and buffers</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display"><code class="docutils literal notranslate"><span class="pre">Display</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.init"><code class="docutils literal notranslate"><span class="pre">Display.init()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.deinit"><code class="docutils literal notranslate"><span class="pre">Display.deinit()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.title"><code class="docutils literal notranslate"><span class="pre">Display.title()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.width"><code class="docutils literal notranslate"><span class="pre">Display.width()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.height"><code class="docutils literal notranslate"><span class="pre">Display.height()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.rotation"><code class="docutils literal notranslate"><span class="pre">Display.rotation()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.reset"><code class="docutils literal notranslate"><span class="pre">Display.reset()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.show"><code class="docutils literal notranslate"><span class="pre">Display.show()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.save"><code class="docutils literal notranslate"><span class="pre">Display.save()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.pipeline"><code class="docutils literal notranslate"><span class="pre">Display.pipeline()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../s3lcd.html#colors-and-shapes">Colors and shapes</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.color565"><code class="docutils literal notranslate"><span class="pre">color565()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.clear"><code class="docutils literal notranslate"><span class="pre">Display.clear()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.fill"><code class="docutils literal notranslate"><span class="pre">Display.fill()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.fill_rect"><code class="docutils literal notranslate"><span class="pre">Display.fill_rect()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.rect"><code class="docutils literal notranslate"><span class="pre">Display.rect()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.pixel"><code class="docutils literal notranslate"><span class="pre">Display.pixel()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.line"><code class="docutils literal notranslate"><span class="pre">Display.line()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.hline"><code class="docutils literal notranslate"><span class="pre">Display.hline()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.vline"><code class="docutils literal notranslate"><span class="pre">Display.vline()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.circle"><code class="docutils literal notranslate"><span class="pre">Display.circle()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.fill_circle"><code class="docutils literal notranslate"><span class="pre">Display.fill_circle()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.arc"><code class="docutils literal notranslate"><span class="pre">Display.arc()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.fill_arc"><code class="docutils literal notranslate"><span class="pre">Display.fill_arc()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.polygon_center"><code class="docutils literal notranslate"><span class="pre">Display.polygon_center()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.polygon"><code class="docutils literal notranslate"><span class="pre">Display.polygon()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.fill_polygon"><code class="docutils literal notranslate"><span class="pre">Display.fill_polygon()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../s3lcd.html#text">Text</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.text"><code class="docutils literal notranslate"><span class="pre">Display.text()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.write"><code class="docutils literal notranslate"><span class="pre">Display.write()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.write_len"><code class="docutils literal notranslate"><span class="pre">Display.write_len()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.draw"><code class="docutils literal notranslate"><span class="pre">Display.draw()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.draw_len"><code class="docutils literal notranslate"><span class="pre">Display.draw_len()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../s3lcd.html#images-and-buffers">Images and buffers</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.blit_buffer"><code class="docutils literal notranslate"><span class="pre">Display.blit_buffer()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.bitmap"><code class="docutils literal notranslate"><span class="pre">Display.bitmap()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.map_bitarray_to_rgb565"><code class="docutils literal notranslate"><span class="pre">map_bitarray_to_rgb565()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.map_bitarray_to_rgb565"><code class="docutils literal notranslate"><span class="pre">Display.map_bitarray_to_rgb565()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.jpg"><code class="docutils literal notranslate"><span class="pre">Display.jpg()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.jpg_decode"><code class="docutils literal notranslate"><span class="pre">Display.jpg_decode()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.png"><code class="docutils literal notranslate"><span class="pre">Display.png()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.png_write"><code class="docutils literal notranslate"><span class="pre">Display.png_write()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../s3lcd.html#scrolling">Scrolling</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.scroll"><code class="docutils literal notranslate"><span class="pre">Display.scroll()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.scroll_dma"><code class="docutils literal notranslate"><span class="pre">Display.scroll_dma()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.show_scroll_dma"><code class="docutils literal notranslate"><span class="pre">Display.show_scroll_dma()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.vscrdef"><code class="docutils literal notranslate"><span class="pre">Display.vscrdef()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.vscsad"><code class="docutils literal notranslate"><span class="pre">Display.vscsad()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../s3lcd.html#input">Input</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.controls"><code class="docutils literal notranslate"><span class="pre">Display.controls()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.poll"><code class="docutils literal notranslate"><span class="pre">Display.poll()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.poll_event"><code class="docutils literal notranslate"><span class="pre">Display.poll_event()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.get_mouse"><code class="docutils literal notranslate"><span class="pre">Display.get_mouse()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.scancode_from_name"><code class="docutils literal notranslate"><span class="pre">Display.scancode_from_name()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../input.html">Xbox, keyboard and mouse</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../input.html#controller-samples">Controller samples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../input.html#try-the-controller">Try the controller</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../input.html#detailed-events">Detailed events</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../input.html#virtual-pins">Virtual pins</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../input.html#s3lcd.Pin"><code class="docutils literal notranslate"><span class="pre">s3lcd.Pin</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../input.html#s3lcd.Pin.bind_key"><code class="docutils literal notranslate"><span class="pre">s3lcd.Pin.bind_key()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../input.html#s3lcd.Pin.bind_mouse"><code class="docutils literal notranslate"><span class="pre">s3lcd.Pin.bind_mouse()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../input.html#s3lcd.Pin.value"><code class="docutils literal notranslate"><span class="pre">s3lcd.Pin.value()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../input.html#s3lcd.Pin.init"><code class="docutils literal notranslate"><span class="pre">s3lcd.Pin.init()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../input.html#s3lcd.Pin.set_pull"><code class="docutils literal notranslate"><span class="pre">s3lcd.Pin.set_pull()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../input.html#s3lcd.Pin.info"><code class="docutils literal notranslate"><span class="pre">s3lcd.Pin.info()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../input.html#s3lcd.Pin.deinit"><code class="docutils literal notranslate"><span class="pre">s3lcd.Pin.deinit()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -181,10 +214,7 @@
 </li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="../utils.html">Utilities</a><ul class="simple">
-</ul>
-</li>
-<li class="toctree-l1"><a class="reference internal" href="../genindex.html">Index</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../utils.html">Asset utilities</a></li>
 </ul>
 
         </div>
@@ -201,7 +231,7 @@
           <div role="navigation" aria-label="Page navigation">
   <ul class="wy-breadcrumbs">
       <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
-          <li class="breadcrumb-item"><a href="../examples.html">Example Programs</a></li>
+          <li class="breadcrumb-item"><a href="../examples.html">Demos and games</a></li>
       <li class="breadcrumb-item active">feathers.py</li>
       <li class="wy-breadcrumbs-aside">
             <a href="../_sources/examples/feathers.rst.txt" rel="nofollow"> View page source</a>
@@ -223,13 +253,13 @@
 <blockquote>
 <div><p>Smoothly scroll rainbow-colored mirrored random curves across the display.</p>
 </div></blockquote>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos">  1</span><span class="sd">&quot;&quot;&quot;</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos">  1</span><span class="sd">"""</span>
 <span class="linenos">  2</span><span class="sd">feathers.py</span>
 <span class="linenos">  3</span><span class="sd">===========</span>
 <span class="linenos">  4</span>
 <span class="linenos">  5</span><span class="sd">    Smoothly scroll rainbow-colored mirrored random curves across the display.</span>
 <span class="linenos">  6</span>
-<span class="linenos">  7</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos">  7</span><span class="sd">"""</span>
 <span class="linenos">  8</span>
 <span class="linenos">  9</span><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
 <span class="linenos"> 10</span><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
@@ -253,9 +283,9 @@
 <span class="linenos"> 28</span>
 <span class="linenos"> 29</span>
 <span class="linenos"> 30</span><span class="k">def</span><span class="w"> </span><span class="nf">between</span><span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">,</span> <span class="n">along</span><span class="p">):</span>
-<span class="linenos"> 31</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 31</span><span class="w">    </span><span class="sd">"""</span>
 <span class="linenos"> 32</span><span class="sd">    Return a cosine-smoothed point between left and right.</span>
-<span class="linenos"> 33</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 33</span><span class="sd">    """</span>
 <span class="linenos"> 34</span>
 <span class="linenos"> 35</span>    <span class="n">distance</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">math</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">along</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">pi</span><span class="p">))</span> <span class="o">/</span> <span class="mi">2</span>
 <span class="linenos"> 36</span>
@@ -263,9 +293,9 @@
 <span class="linenos"> 38</span>
 <span class="linenos"> 39</span>
 <span class="linenos"> 40</span><span class="k">def</span><span class="w"> </span><span class="nf">color_wheel</span><span class="p">(</span><span class="n">position</span><span class="p">):</span>
-<span class="linenos"> 41</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 41</span><span class="w">    </span><span class="sd">"""</span>
 <span class="linenos"> 42</span><span class="sd">    Return an RGB565 color from a color-wheel position.</span>
-<span class="linenos"> 43</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 43</span><span class="sd">    """</span>
 <span class="linenos"> 44</span>
 <span class="linenos"> 45</span>    <span class="n">position</span> <span class="o">=</span> <span class="p">(</span><span class="mi">255</span> <span class="o">-</span> <span class="n">position</span><span class="p">)</span> <span class="o">%</span> <span class="mi">255</span>
 <span class="linenos"> 46</span>
@@ -282,9 +312,9 @@
 <span class="linenos"> 57</span>
 <span class="linenos"> 58</span>
 <span class="linenos"> 59</span><span class="k">def</span><span class="w"> </span><span class="nf">create_x_offsets</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="n">segment_count</span><span class="p">):</span>
-<span class="linenos"> 60</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 60</span><span class="w">    </span><span class="sd">"""</span>
 <span class="linenos"> 61</span><span class="sd">    Create evenly spaced x offsets for the current curve.</span>
-<span class="linenos"> 62</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 62</span><span class="sd">    """</span>
 <span class="linenos"> 63</span>
 <span class="linenos"> 64</span>    <span class="n">spacing</span> <span class="o">=</span> <span class="n">width</span> <span class="o">//</span> <span class="n">segment_count</span>
 <span class="linenos"> 65</span>
@@ -295,9 +325,9 @@
 <span class="linenos"> 70</span>
 <span class="linenos"> 71</span>
 <span class="linenos"> 72</span><span class="k">def</span><span class="w"> </span><span class="nf">new_curve</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="n">half_height</span><span class="p">,</span> <span class="n">current_y</span><span class="p">):</span>
-<span class="linenos"> 73</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 73</span><span class="w">    </span><span class="sd">"""</span>
 <span class="linenos"> 74</span><span class="sd">    Create a new curve target and timing interval.</span>
-<span class="linenos"> 75</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 75</span><span class="sd">    """</span>
 <span class="linenos"> 76</span>
 <span class="linenos"> 77</span>    <span class="n">interval</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="n">MIN_INTERVAL</span><span class="p">,</span> <span class="n">MAX_INTERVAL</span><span class="p">)</span>
 <span class="linenos"> 78</span>    <span class="n">segment_count</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="n">MIN_SEGMENTS</span><span class="p">,</span> <span class="n">MAX_SEGMENTS</span><span class="p">)</span>
@@ -312,9 +342,9 @@
 <span class="linenos"> 87</span>
 <span class="linenos"> 88</span>
 <span class="linenos"> 89</span><span class="k">def</span><span class="w"> </span><span class="nf">draw_points</span><span class="p">(</span><span class="n">tft</span><span class="p">,</span> <span class="n">x_offsets</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">half_height</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">color</span><span class="p">):</span>
-<span class="linenos"> 90</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 90</span><span class="w">    </span><span class="sd">"""</span>
 <span class="linenos"> 91</span><span class="sd">    Draw mirrored curve points.</span>
-<span class="linenos"> 92</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 92</span><span class="sd">    """</span>
 <span class="linenos"> 93</span>
 <span class="linenos"> 94</span>    <span class="n">upper_y</span> <span class="o">=</span> <span class="n">half_height</span> <span class="o">-</span> <span class="n">y</span>
 <span class="linenos"> 95</span>    <span class="n">lower_y</span> <span class="o">=</span> <span class="n">half_height</span> <span class="o">+</span> <span class="n">y</span>
@@ -327,9 +357,9 @@
 <span class="linenos">102</span>
 <span class="linenos">103</span>
 <span class="linenos">104</span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
-<span class="linenos">105</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos">105</span><span class="w">    </span><span class="sd">"""</span>
 <span class="linenos">106</span><span class="sd">    Run the feather display.</span>
-<span class="linenos">107</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos">107</span><span class="sd">    """</span>
 <span class="linenos">108</span>
 <span class="linenos">109</span>    <span class="n">tft</span> <span class="o">=</span> <span class="kc">None</span>
 <span class="linenos">110</span>

@@ -1,9 +1,19 @@
 Fonts
 =====
 
-The driver supports two different types of fonts: fixed-size bitmap fonts extracted from PC VGA and Bios images and fixed or proportional width fonts converted from True-Type fonts. All fonts are stored in python modules and imported using the standard python import statement.
+Choose ``text()`` for fixed-size VGA bitmaps, ``write()`` for converted
+TrueType fonts or ``draw()`` for scalable Hershey strokes. The desktop
+packages include all 35 modules listed in :doc:`modules`. The gallery
+also shows converted variants that are not frozen into these packages.
 
-Pre-compiling the font python modules to .mpy files will significantly reduce the memory required for the fonts. For even more memory savings, the font files can be converted to frozen bytecode and compiled into the MicroPython firmware.
+.. code-block:: python
+
+   import romans, NotoSans_32, vga1_8x8
+
+   lcd.text(vga1_8x8, "HP", 8, 8)
+   lcd.write(NotoSans_32, "Vault", 8, 32)
+   lcd.draw(romans, "ABC", 8, 110, 0xffff, 1.5)
+   lcd.show()
 
 .. list-table:: Comparison of Bitmap and TrueType Fonts Attributes
    :widths: 10 30 30
@@ -16,14 +26,14 @@ Pre-compiling the font python modules to .mpy files will significantly reduce th
      - PC BIOS images
      - True-Type fonts
    * - Conversion Tool
-     - |text_util|
-     - write_font_converter.py
+     - font_from_romfont.py
+     - font2bitmap.py
    * - Character Sets
      - 128 and 256 PC character sets
      - User defined
    * - Pixel Sizes
-     - 8x8, 8x16, 16x6, and 16x32
-     - width 256 pixels or less
+     - 8x8, 8x16, 16x16, and 16x32
+     - width up to 255 pixels
    * - Rendering Method
      - text() method
      - write() method
@@ -32,12 +42,12 @@ Pre-compiling the font python modules to .mpy files will significantly reduce th
 Bitmap Fonts
 ------------
 
-Bitmap fonts are available in 128 and 256 PC character sets in 8x8, 8x16, 16x6 and 16x32 pixel sizes. They are written using the text method.
+Bitmap fonts are available in 128 and 256 PC character sets in 8x8, 8x16, 16x16 and 16x32 pixel sizes. They are written using the text method.
 
 Bitmap Font Conversion
 ^^^^^^^^^^^^^^^^^^^^^^
 
-The `utils` directory contains the text_font_converter.py program used to convert PC BIOS bitmap fonts from the font-bin directory of spacerace's https://github.com/spacerace/romfont repo.
+The `utils` directory contains the font_from_romfont.py program used to convert PC BIOS bitmap fonts from the font-bin directory of spacerace's https://github.com/spacerace/romfont repo.
 
 The utility converts all romfont bin files in the specified -input-directory (-i) and writes python font files to the specified -output-directory (-o).
 
@@ -45,7 +55,7 @@ Characters included can be limited by using the -first-char (-f) and -last-char 
 
 Example:
 
-    text_font_converter.py -i font-bin -o fonts -f 32 -l 127
+    python3 utils/font_from_romfont.py -i font-bin -o fonts -f 32 -l 127
 
 
 .. literalinclude:: romfont.py
@@ -164,14 +174,14 @@ The True-Type fonts can be converted to any size as long as the widest character
 True-Type Font Conversion
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The `utils` directory contains the `write_font_converter.py` program used to convert True-Type font into bitmap font modules. Use the -h option to see details of the available options.  The `write_font_converter.py` program uses font handling classes from Dan Bader blog post on using freetype http://dbader.org/blog/monochrome-font-rendering-with-freetype-and-python and the negative glyph.left fix from peterhinch's font conversion program https://github.com/peterhinch/micropython-font-to-py.
+The `utils` directory contains the `font2bitmap.py` program used to convert True-Type font into bitmap font modules. Use the -h option to see details of the available options.  The `font2bitmap.py` program uses font handling classes from Dan Bader blog post on using freetype http://dbader.org/blog/monochrome-font-rendering-with-freetype-and-python and the negative glyph.left fix from peterhinch's font conversion program https://github.com/peterhinch/micropython-font-to-py.
 
 The utility requires the python freetype module.
 
 Example use:
 
-- ./write_font_converter.py NotoSans-Regular.ttf 32 -s "0123456789ABCEDF"
-- ./write_font_converter.py Chango-Regular.ttf 16 -c 0x20-0x7f
+- python3 utils/font2bitmap.py NotoSans-Regular.ttf 32 -s "0123456789ABCEDF"
+- python3 utils/font2bitmap.py Chango-Regular.ttf 16 -c 0x20-0x7f
 
 
 .. literalinclude:: truetype.py
