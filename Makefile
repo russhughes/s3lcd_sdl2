@@ -21,7 +21,7 @@ windows-standard windows-debug: export PATH := $(CURDIR)/NOTES/windows/toolchain
 endif
 endif
 
-.PHONY: all linux windows mpy-cross
+.PHONY: all linux windows mpy-cross vscode
 all: linux windows
 	cd builds && sha256sum s3lcd-linux-$$(uname -m).tar.gz s3lcd-win64.zip > SHA256SUMS
 
@@ -33,6 +33,9 @@ check-drawing:
 	    file=src/s3lcd_$$part.h; cmp "$$file" "$(S3LCD)/$$file"; \
 	done
 
+vscode:
+	$(PYTHON) utils/package_vscode.py
+
 mpy-cross:
 	$(MAKE) -C "$(MP)/mpy-cross" BUILD=build CROSS_COMPILE=
 
@@ -42,7 +45,7 @@ linux-standard linux-debug: linux-%: mpy-cross
 	$(MAKE) -C "$(MP)/ports/unix" SDL2_DIR= CROSS_COMPILE= BUILD="$(BUILD)-$*" \
 	    S3LCD_DEBUG=$(if $(filter debug,$*),1,0) VARIANT_DIR="$(DESKTOP)" USER_C_MODULES="$(MODULES)"
 
-linux: linux-standard linux-debug
+linux: linux-standard linux-debug vscode
 	$(PACKAGE) linux "$(LINUX_DIR)-standard/micropython" --debug-binary "$(LINUX_DIR)-debug/micropython"
 
 windows-standard windows-debug: windows-%: mpy-cross
@@ -53,6 +56,6 @@ windows-standard windows-debug: windows-%: mpy-cross
 	# Wine may still have the previous DLL mapped. Replace it in one rename.
 	dll="$(WINDOWS_DIR)-$*/SDL2.dll"; tmp="$$dll.$$$$"; cp "$(SDL2_DIR)/bin/SDL2.dll" "$$tmp" && mv -f "$$tmp" "$$dll"
 
-windows: windows-standard windows-debug
+windows: windows-standard windows-debug vscode
 	$(PACKAGE) windows "$(WINDOWS_DIR)-standard/micropython.exe" \
 	    --debug-binary "$(WINDOWS_DIR)-debug/micropython.exe" --sdl "$(SDL2_DIR)"

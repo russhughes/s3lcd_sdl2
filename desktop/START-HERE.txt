@@ -1,0 +1,17 @@
+S3LCD desktop debugger
+
+1. In desktop VS Code 1.85 or newer, open the extracted folder containing
+   this file, demo.py and .vscode. See README.txt for system requirements.
+2. Open Extensions (Ctrl+Shift+X), choose Install from VSIX in the ...
+   menu and select the included .vsix file. Reload if prompted.
+3. Open demo.py and set a breakpoint on line 11 (sizes[1] = radius).
+   In Run and Debug select S3LCD: Test circles and press F5.
+4. Select draw under Call Stack. Check radius under Locals and add
+   tft.width() to Watch. Expect 30 and 320 respectively.
+5. In the Debug Console enter radius = 45. Press F10 to update sizes[1],
+   then F5 to resume. The middle circle grows.
+6. After the demo exits, use Ctrl+F5 to run without debugging.
+   The original radii are [20, 30, 20].
+
+Open examples/arcs.py or your own script and select S3LCD: Current file
+to stop on entry. See Debugger.md for controls and keepDisplayResponsive.

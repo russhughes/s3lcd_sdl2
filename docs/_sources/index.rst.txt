@@ -14,8 +14,8 @@ Find the checksums and release notes on the
 .. note::
 
    Extract the v0.4.0 package into a new directory. Both platforms include
-   standard and debug interpreters. See :doc:`debugger` for the VS Code
-   extension and ready-to-run debugger kits.
+   standard and debug interpreters, the VS Code extension, launch settings
+   and a circles demo. See :doc:`debugger` for a walkthrough.
    When upgrading from versions before v0.2.0, replace any use of the integer result from ``show()``
    with ``show(0)``. A bare ``show()`` now returns ``None``.
 

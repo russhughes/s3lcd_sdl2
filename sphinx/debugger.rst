@@ -4,7 +4,7 @@ Debug MicroPython in VS Code
 Use **S3LCD MicroPython** in desktop VS Code 1.85 or newer to debug a
 saved Python script on Windows x64 or Linux x86-64. The script runs on
 your computer. You do not need a connected board, a separate Python
-installation or Microsoft's Python debugger to use the prebuilt kit.
+installation or Microsoft's Python debugger to use the prebuilt package.
 
 .. list-table::
    :header-rows: 1
@@ -23,35 +23,36 @@ Both executables include ``s3lcd``. The debug build adds line tracing,
 local variable access and native inspection. Ctrl+F5 runs the script
 directly and ignores breakpoints.
 
-Choose your starting point
---------------------------
+Download one desktop package
+----------------------------
 
-* **Test kit** — Download the
-  `Windows ZIP <https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/S3LCD-Windows-0.16.0.zip>`_
-  or `Linux tarball <https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/S3LCD-Linux-0.16.0.tar.gz>`_
-  for debugger version 0.16.0. Each includes a VSIX, both executables in ``runtime/``,
-  ``demo.py`` and ``.vscode/launch.json``. Follow the platform steps below.
-* **Source checkout or standalone runtime** — Install the
-  `standalone VSIX <https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/s3lcd-debug-0.16.0.vsix>`_
-  and follow :ref:`debugger-custom-workspace`. The driver release and debugger have
-  separate version numbers. An older archive with only one interpreter
-  needs upgrading for automatic selection.
+Choose the
+`Windows ZIP <https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/s3lcd-win64.zip>`_
+or `Linux tarball <https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/s3lcd-linux-x86_64.tar.gz>`_.
+Each v0.4.0 archive contains both executables, the VS Code extension,
+``demo.py``, ``.vscode/launch.json``, examples and games. Extract into a
+new folder. Open ``START-HERE.txt`` for a short walkthrough or
+``Debugger.md`` for the extension reference.
+
+If you already have the matching interpreters and only need the
+`standalone VSIX <https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/s3lcd-debug-0.16.0.vsix>`_,
+install it and follow :ref:`debugger-custom-workspace`.
 
 Windows x64
 -----------
 
 1. In File Explorer, use **Extract All** on
-   ``S3LCD-Windows-0.16.0.zip``. Keep ``SDL2.dll`` beside both executables
-   in ``runtime``.
+   ``s3lcd-win64.zip``. Keep ``SDL2.dll`` beside both executables
+   in the extracted folder.
 2. In VS Code, choose **File → Open Folder**. Select the inner
-   ``S3LCD-Windows`` folder containing ``demo.py`` and ``.vscode``.
+   ``s3lcd-win64`` folder containing ``demo.py`` and ``.vscode``.
 3. Open **Terminal → New Terminal** and run these checks in PowerShell.
 
 .. code-block:: powershell
 
-   .\runtime\micropython.exe -c "import sys, s3lcd; print(hasattr(sys, 'settrace'))"
-   .\runtime\micropython-debug.exe -c "import sys, s3lcd; print(hasattr(sys, 'settrace'))"
-   .\runtime\micropython.exe demo.py
+   .\micropython.exe -c "import sys, s3lcd; print(hasattr(sys, 'settrace'))"
+   .\micropython-debug.exe -c "import sys, s3lcd; print(hasattr(sys, 'settrace'))"
+   .\micropython.exe demo.py
 
 Expect ``False``, then ``True``, then three colored circles for about four
 seconds. Continue with :ref:`debugger-install-vsix`.
@@ -61,21 +62,21 @@ Linux x86-64
 
 Use a graphical desktop with SDL2 and libffi installed. On Ubuntu 24.04
 the runtime packages are ``libsdl2-2.0-0`` and ``libffi8``. From the
-directory containing the kit, run the following commands.
+directory containing the archive, run the following commands.
 
 .. code-block:: sh
 
-   tar -xzf S3LCD-Linux-0.16.0.tar.gz
-   cd S3LCD-Linux
-   ./runtime/micropython -c "import sys, s3lcd; print(hasattr(sys, 'settrace'))"
-   ./runtime/micropython-debug -c "import sys, s3lcd; print(hasattr(sys, 'settrace'))"
-   ./runtime/micropython demo.py
+   tar -xzf s3lcd-linux-x86_64.tar.gz
+   cd s3lcd-linux-x86_64
+   ./micropython -c "import sys, s3lcd; print(hasattr(sys, 'settrace'))"
+   ./micropython-debug -c "import sys, s3lcd; print(hasattr(sys, 'settrace'))"
+   ./micropython demo.py
 
 Expect ``False``, then ``True``, then three colored circles for about four
 seconds. In VS Code select **File → Open Folder** and open
-``S3LCD-Linux``. If the shell reports *Permission denied*, check the
-execute bits with ``ls -l runtime/micropython*``. Restore missing bits with
-``chmod +x runtime/micropython runtime/micropython-debug``.
+``s3lcd-linux-x86_64``. If the shell reports *Permission denied*, check the
+execute bits with ``ls -l micropython*``. Restore missing bits with
+``chmod +x micropython micropython-debug``.
 
 .. _debugger-install-vsix:
 
@@ -98,7 +99,7 @@ First session
 -------------
 
 1. Open ``demo.py``. Click the gutter beside ``sizes[1] = radius``
-   (line 11 in the kit). A red dot marks the breakpoint. Press **F5**.
+   (line 11 in the included demo). A red dot marks the breakpoint. Press **F5**.
 2. The window shows three circles. Execution stops **before** the assignment.
    Select ``draw`` in **Call Stack** and expand **Variables → Locals**.
    Check that ``radius`` is ``30``. Expand ``sizes`` to see the bytearray.
@@ -124,7 +125,7 @@ breakpoints during execution.
 Use your own project
 --------------------
 
-In the kit, open your saved ``.py`` file and select **S3LCD: Current file**.
+In the extracted folder, open your saved ``.py`` file and select **S3LCD: Current file**.
 This configuration stops on entry. Press **F5** again to continue to your
 breakpoint. To use another folder, open it as a workspace and add the
 configuration below to ``.vscode/launch.json``. If the file already exists,
@@ -140,7 +141,7 @@ append the entry to its ``configurations`` array.
                "type": "s3lcd",
                "request": "launch",
                "program": "${file}",
-               "interpreter": "${workspaceFolder}/runtime/micropython.exe",
+               "interpreter": "${workspaceFolder}/micropython.exe",
                "stopOnEntry": true,
                "keepDisplayResponsive": false
            }
@@ -148,8 +149,8 @@ append the entry to its ``configurations`` array.
    }
 
 * **Windows** — Use the example with both executables and ``SDL2.dll``
-  in ``runtime/``, or point ``interpreter`` at the extracted ``micropython.exe``.
-* **Linux** — Set ``interpreter`` to ``${workspaceFolder}/runtime/micropython``
+  in the workspace root, or point ``interpreter`` at the extracted ``micropython.exe``.
+* **Linux** — Set ``interpreter`` to ``${workspaceFolder}/micropython``
   or the path to your extracted ``micropython``.
 * **Repository root** — Omit ``interpreter``. The adapter looks in
   ``builds/s3lcd-win64/`` or ``builds/s3lcd-linux-x86_64/``. Open
@@ -164,19 +165,13 @@ Use ``cwd`` to override it and ``args`` for a list of script arguments.
 Building from source
 ~~~~~~~~~~~~~~~~~~~~
 
-Follow :doc:`building` to generate the two executables with ``make linux``
-or ``make windows``. The VSIX is a separate build. With the VS Code extension
-packaging tool ``vsce`` installed, run these commands from the repository
-root after building a platform.
+Follow :doc:`building` to generate the full desktop package with
+``make linux`` or ``make windows``. Both targets include the debugger.
+When cross-compiling, copy the resulting ``builds/s3lcd-win64.zip`` to
+Windows and extract the entire archive before opening it in VS Code.
 
-.. code-block:: sh
-
-   cd vscode
-   vsce package --allow-missing-repository --skip-license --out ../builds/s3lcd-debug-0.16.0.vsix
-
-Install the resulting VSIX from ``builds/`` using the Extensions menu.
-When cross-compiling on Linux, copy the VSIX and ``s3lcd-win64.zip`` to
-Windows. Extract the runtime ZIP and configure the interpreter path above.
+To build only the extension, run ``make vscode`` from the repository root.
+Install ``builds/s3lcd-debug-0.16.0.vsix`` from the Extensions menu.
 
 Inspect and change values
 -------------------------

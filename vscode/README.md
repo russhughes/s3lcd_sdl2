@@ -2,14 +2,14 @@
 
 Run a saved Python file with the S3LCD desktop MicroPython interpreter in VS Code. The extension uses Node's built-in modules and the interpreter's `sys.settrace` hook.
 
-## Install a Windows or Linux test kit
+## Install on Windows or Linux
 
-Use desktop VS Code 1.85 or newer. The 0.16.0 kits include both interpreters, the extension and ready-to-use launch configurations.
+Use desktop VS Code 1.85 or newer. Each v0.4.0 desktop archive includes both interpreters, the VSIX, examples, games and ready-to-use launch configurations. Extract into a new directory and open the folder containing `demo.py` and `.vscode`.
 
-- **Windows x64** — Extract all of `S3LCD-Windows-0.16.0.zip`. Open the inner `S3LCD-Windows` folder in VS Code. Keep `SDL2.dll` beside both executables in `runtime`. In PowerShell run `.\runtime\micropython.exe demo.py`.
-- **Linux x86-64** — Extract with `tar -xzf S3LCD-Linux-0.16.0.tar.gz`. Open `S3LCD-Linux` in VS Code and run `./runtime/micropython demo.py` in its terminal. Use a graphical session with SDL2 and libffi installed.
+- **Windows x64** — Extract all of `s3lcd-win64.zip`. Open the inner `s3lcd-win64` folder in VS Code. Keep `SDL2.dll` beside both executables. In PowerShell run `.\micropython.exe demo.py`.
+- **Linux x86-64** — Extract with `tar -xzf s3lcd-linux-x86_64.tar.gz`. Open `s3lcd-linux-x86_64` in VS Code and run `./micropython demo.py` in its terminal. Use a graphical session with SDL2 and libffi installed.
 
-The demo should show three circles for about four seconds. Open **Extensions** with **Ctrl+Shift+X**, choose **… → Install from VSIX…**, select `s3lcd-debug-0.16.0.vsix` in the kit and reload if prompted.
+The demo should show three circles for about four seconds. Open **Extensions** with **Ctrl+Shift+X**, choose **… → Install from VSIX…**, select `s3lcd-debug-0.16.0.vsix` in the extracted folder and reload if prompted.
 
 ### First breakpoint
 
@@ -19,11 +19,11 @@ The demo should show three circles for about four seconds. Open **Extensions** w
 4. In **Debug Console** (**Ctrl+Shift+Y**) enter `radius = 45`. Press **F10** and inspect `sizes[1]`. Press **F5** to see the larger green circle.
 5. After the demo exits, press **Ctrl+F5**. Expect no breakpoint and the original radii `[20, 30, 20]`.
 
-To try your own script in the kit, open the saved file and choose **S3LCD: Current file**. For a source checkout or a separate workspace, use the setup below.
+To try your own script in the extracted folder, open the saved file and choose **S3LCD: Current file**. For a source checkout or a separate workspace, use the setup below.
 
 ## Set up a source checkout
 
-Install the local package with **Extensions → … → Install from VSIX…** and select `builds/s3lcd-debug-0.16.0.vsix`. To build the package from source with the VS Code extension packaging tool installed, run `vsce package --allow-missing-repository --skip-license --out ../builds/s3lcd-debug-0.16.0.vsix` from this directory. For development, launch `code --extensionDevelopmentPath="$PWD/vscode" .` from the repository root.
+Run `make linux` or `make windows` from the repository root to build a full package. To build just the extension, run `make vscode`. Install `builds/s3lcd-debug-0.16.0.vsix` using **Extensions → … → Install from VSIX…**. For development, launch `code --extensionDevelopmentPath="$PWD/vscode" .` from the repository root.
 
 Open the repository root in VS Code. In **Run and Debug**, create a launch configuration for **S3LCD MicroPython** or add this entry to the `configurations` array in `.vscode/launch.json`.
 

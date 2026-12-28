@@ -8,18 +8,16 @@
 
 See the [v0.4.0 changelog](CHANGELOG.md) for the new VS Code debugger and separate standard and debug builds.
 
-**Start debugging in VS Code** with the [Windows kit](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/S3LCD-Windows-0.16.0.zip) or [Linux kit](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/S3LCD-Linux-0.16.0.tar.gz). Each kit includes both interpreters, the VSIX, a launch configuration and a sample project. See the [debugger guide](https://russhughes.github.io/s3lcd_sdl2/debugger.html).
+Download **v0.4.0** for your platform and extract the entire archive into a new directory. Both downloads include the standard and debug MicroPython interpreters, S3LCD, [s3raycast](https://github.com/russhughes/s3raycast), examples, fonts, Crystal Run and The Sunless Vault.
 
-For the **full desktop package** with games and examples, download **v0.4.0** for your platform and extract the entire archive into a new directory. Keep your existing folder if it contains customized demos.
-
-Both packages include MicroPython, s3lcd, [s3raycast](https://github.com/russhughes/s3raycast), drawing examples, Crystal Run and The Sunless Vault.
+**Debug in VS Code** with the included extension, launch configurations and circles demo. Open the extracted folder containing `demo.py` and `.vscode`, then follow `START-HERE.txt` or the [debugger guide](https://russhughes.github.io/s3lcd_sdl2/debugger.html).
 
 | Platform | Download | Requirements |
 | --- | --- | --- |
 | Linux x86-64 | [s3lcd-linux-x86_64.tar.gz](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/s3lcd-linux-x86_64.tar.gz) | glibc 2.38 or newer, SDL2 runtime and libffi.so.8 |
 | Windows x64 | [s3lcd-win64.zip](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/s3lcd-win64.zip) | Keep the included `SDL2.dll` beside `micropython.exe`. |
 
-[VS Code extension](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/s3lcd-debug-0.16.0.vsix) · [Offline documentation](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/s3lcd_sdl2-v0.4.0-docs.zip) · [Release notes and SHA-256 checksums](https://github.com/russhughes/s3lcd_sdl2/releases/tag/v0.4.0)
+[Standalone VS Code extension](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/s3lcd-debug-0.16.0.vsix) · [Offline documentation](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/s3lcd_sdl2-v0.4.0-docs.zip) · [Release notes and SHA-256 checksums](https://github.com/russhughes/s3lcd_sdl2/releases/tag/v0.4.0)
 
 Download `SHA256SUMS` from the same release. On Linux, run
 `sha256sum -c --ignore-missing SHA256SUMS` in the download directory.
@@ -155,7 +153,7 @@ Each bundle includes the SDL2 demos and their assets in `examples/`, the font so
 
 From the extracted directory, run `./micropython -X heapsize=8m examples/hello.py` on Linux or `micropython.exe -X heapsize=8m examples/hello.py` in Windows Command Prompt. For a JPEG example, substitute `examples/jpg_tests/jpg_logo.py`.
 
-Each target refreshes its packaged files and archive. Run `make all` to rebuild both packages and regenerate `builds/SHA256SUMS`. When upgrading, the packager saves retired `unix/` adapters under `NOTES/` and prints their location. Git ignores `builds/`. The Windows x64 build was tested under Wine with SDL dummy video. Native Windows testing is pending.
+Both platform targets build and include the VSIX. Run `make vscode` to package just the extension. Each target refreshes its packaged files and archive. Run `make all` to rebuild both packages and regenerate `builds/SHA256SUMS`. When upgrading, the packager saves retired `unix/` adapters under `NOTES/` and prints their location. Git ignores `builds/`. The Windows x64 build was tested under Wine with SDL dummy video. Native Windows testing is pending.
 
 For a standalone Linux display build, use `make -C "$MP/ports/unix" BUILD=build-sdlonly USER_C_MODULES="$PWD/src"` after building mpy-cross.
 

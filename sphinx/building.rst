@@ -102,6 +102,9 @@ Override ``MP`` or ``RAYCAST`` with the paths to other checkouts as needed.
 
 Both targets refresh the runnable folders and archives in ``builds/``,
 which Git ignores. Only the selected package files go into the archives.
+Both packages include the same VSIX, a platform-specific
+``.vscode/launch.json``, ``demo.py``, ``Debugger.md`` and ``START-HERE.txt``.
+Run ``make vscode`` to package the extension alone with Python 3.
 See :doc:`examples` for launch commands and :doc:`modules` for the inventory.
 
 Configure desktop features

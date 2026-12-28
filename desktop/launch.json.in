@@ -1,0 +1,23 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "S3LCD: Test circles",
+            "type": "s3lcd",
+            "request": "launch",
+            "interpreter": "${workspaceFolder}/micropython@SUFFIX@",
+            "program": "${workspaceFolder}/demo.py",
+            "keepDisplayResponsive": false,
+            "stopOnEntry": false
+        },
+        {
+            "name": "S3LCD: Current file",
+            "type": "s3lcd",
+            "request": "launch",
+            "interpreter": "${workspaceFolder}/micropython@SUFFIX@",
+            "program": "${file}",
+            "keepDisplayResponsive": false,
+            "stopOnEntry": true
+        }
+    ]
+}

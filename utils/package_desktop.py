@@ -8,6 +8,8 @@ import tarfile
 import tempfile
 import zipfile
 
+from package_vscode import VSIX
+
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "builds"
 GAMES = (
@@ -27,6 +29,13 @@ def assemble(folder, args):
     suffix = ".exe" if windows else ""
     shutil.copy2(args.binary, folder / ("micropython" + suffix))
     shutil.copy2(args.debug_binary, folder / ("micropython-debug" + suffix))
+    shutil.copy2(VSIX, folder / VSIX.name)
+    shutil.copy2(ROOT / "vscode/README.md", folder / "Debugger.md")
+    for name in ("demo.py", "START-HERE.txt"):
+        shutil.copy2(ROOT / "desktop" / name, folder / name)
+    launch = (ROOT / "desktop/launch.json.in").read_text(encoding="utf-8")
+    (folder / ".vscode").mkdir()
+    (folder / ".vscode/launch.json").write_text(launch.replace("@SUFFIX@", suffix), encoding="utf-8")
     for directory in ("examples", "modules", "lib"):
         shutil.copytree(ROOT / directory, folder / directory,
                         ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store", "*~"))
@@ -77,6 +86,7 @@ def assemble(folder, args):
     (folder / "README.txt").write_text(f"""s3lcd_sdl2 v0.4.0 with s3raycast v0.2.0 for {args.target}
 Extract the whole folder into a new directory. {instructions}
 Use micropython{suffix} for normal runs and micropython-debug{suffix} for debugging.
+For VS Code setup and a first breakpoint, open START-HERE.txt.
 The desktop interpreter includes s3lcd, s3raycast, framebuf, extended random,
 asyncio, select.poll and portable Python utilities. Run help("modules") at
 the MicroPython prompt to list the modules available on this platform.

@@ -9,7 +9,7 @@
 - Support stepping, conditional breakpoints, hit counts, exception stops,
   logpoints, editable variables, Watch and Debug Console assignments.
 - Add optional SDL repainting while paused, disabled by default.
-- Provide ready-to-run debugger kits and a Windows and Linux setup guide.
+- Include the VSIX, launch configurations, circles demo and debugger guide in both desktop packages.
 
 - Include third-party software notices, the Apache 2.0 license and expanded
   artwork and font credits in Linux and Windows packages.

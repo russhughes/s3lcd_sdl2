@@ -62,7 +62,7 @@
 </ul>
 </li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Debug MicroPython in VS Code</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#choose-your-starting-point">Choose your starting point</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#download-one-desktop-package">Download one desktop package</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#windows-x64">Windows x64</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#linux-x86-64">Linux x86-64</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#install-the-extension">Install the extension</a></li>
@@ -272,7 +272,7 @@
 <p>Use <strong>S3LCD MicroPython</strong> in desktop VS Code 1.85 or newer to debug a
 saved Python script on Windows x64 or Linux x86-64. The script runs on
 your computer. You do not need a connected board, a separate Python
-installation or Microsoft’s Python debugger to use the prebuilt kit.</p>
+installation or Microsoft’s Python debugger to use the prebuilt package.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Action</p></th>
@@ -294,34 +294,32 @@ installation or Microsoft’s Python debugger to use the prebuilt kit.</p>
 <p>Both executables include <code class="docutils literal notranslate"><span class="pre">s3lcd</span></code>. The debug build adds line tracing,
 local variable access and native inspection. Ctrl+F5 runs the script
 directly and ignores breakpoints.</p>
-<section id="choose-your-starting-point">
-<h2>Choose your starting point<a class="headerlink" href="#choose-your-starting-point" title="Link to this heading"></a></h2>
-<ul class="simple">
-<li><p><strong>Test kit</strong> — Download the
-<a class="reference external" href="https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/S3LCD-Windows-0.16.0.zip">Windows ZIP</a>
-or <a class="reference external" href="https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/S3LCD-Linux-0.16.0.tar.gz">Linux tarball</a>
-for debugger version 0.16.0. Each includes a VSIX, both executables in <code class="docutils literal notranslate"><span class="pre">runtime/</span></code>,
-<code class="docutils literal notranslate"><span class="pre">demo.py</span></code> and <code class="docutils literal notranslate"><span class="pre">.vscode/launch.json</span></code>. Follow the platform steps below.</p></li>
-<li><p><strong>Source checkout or standalone runtime</strong> — Install the
-<a class="reference external" href="https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/s3lcd-debug-0.16.0.vsix">standalone VSIX</a>
-and follow <a class="reference internal" href="#debugger-custom-workspace"><span class="std std-ref">Use your own project</span></a>. The driver release and debugger have
-separate version numbers. An older archive with only one interpreter
-needs upgrading for automatic selection.</p></li>
-</ul>
+<section id="download-one-desktop-package">
+<h2>Download one desktop package<a class="headerlink" href="#download-one-desktop-package" title="Link to this heading"></a></h2>
+<p>Choose the
+<a class="reference external" href="https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/s3lcd-win64.zip">Windows ZIP</a>
+or <a class="reference external" href="https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/s3lcd-linux-x86_64.tar.gz">Linux tarball</a>.
+Each v0.4.0 archive contains both executables, the VS Code extension,
+<code class="docutils literal notranslate"><span class="pre">demo.py</span></code>, <code class="docutils literal notranslate"><span class="pre">.vscode/launch.json</span></code>, examples and games. Extract into a
+new folder. Open <code class="docutils literal notranslate"><span class="pre">START-HERE.txt</span></code> for a short walkthrough or
+<code class="docutils literal notranslate"><span class="pre">Debugger.md</span></code> for the extension reference.</p>
+<p>If you already have the matching interpreters and only need the
+<a class="reference external" href="https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/s3lcd-debug-0.16.0.vsix">standalone VSIX</a>,
+install it and follow <a class="reference internal" href="#debugger-custom-workspace"><span class="std std-ref">Use your own project</span></a>.</p>
 </section>
 <section id="windows-x64">
 <h2>Windows x64<a class="headerlink" href="#windows-x64" title="Link to this heading"></a></h2>
 <ol class="arabic simple">
 <li><p>In File Explorer, use <strong>Extract All</strong> on
-<code class="docutils literal notranslate"><span class="pre">S3LCD-Windows-0.16.0.zip</span></code>. Keep <code class="docutils literal notranslate"><span class="pre">SDL2.dll</span></code> beside both executables
-in <code class="docutils literal notranslate"><span class="pre">runtime</span></code>.</p></li>
+<code class="docutils literal notranslate"><span class="pre">s3lcd-win64.zip</span></code>. Keep <code class="docutils literal notranslate"><span class="pre">SDL2.dll</span></code> beside both executables
+in the extracted folder.</p></li>
 <li><p>In VS Code, choose <strong>File → Open Folder</strong>. Select the inner
-<code class="docutils literal notranslate"><span class="pre">S3LCD-Windows</span></code> folder containing <code class="docutils literal notranslate"><span class="pre">demo.py</span></code> and <code class="docutils literal notranslate"><span class="pre">.vscode</span></code>.</p></li>
+<code class="docutils literal notranslate"><span class="pre">s3lcd-win64</span></code> folder containing <code class="docutils literal notranslate"><span class="pre">demo.py</span></code> and <code class="docutils literal notranslate"><span class="pre">.vscode</span></code>.</p></li>
 <li><p>Open <strong>Terminal → New Terminal</strong> and run these checks in PowerShell.</p></li>
 </ol>
-<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="p">.\</span><span class="n">runtime</span><span class="p">\</span><span class="n">micropython</span><span class="p">.</span><span class="n">exe</span> <span class="n">-c</span> <span class="s2">"import sys, s3lcd; print(hasattr(sys, 'settrace'))"</span>
-<span class="p">.\</span><span class="n">runtime</span><span class="p">\</span><span class="n">micropython-debug</span><span class="p">.</span><span class="n">exe</span> <span class="n">-c</span> <span class="s2">"import sys, s3lcd; print(hasattr(sys, 'settrace'))"</span>
-<span class="p">.\</span><span class="n">runtime</span><span class="p">\</span><span class="n">micropython</span><span class="p">.</span><span class="n">exe</span> <span class="n">demo</span><span class="p">.</span><span class="n">py</span>
+<div class="highlight-powershell notranslate"><div class="highlight"><pre><span></span><span class="p">.\</span><span class="n">micropython</span><span class="p">.</span><span class="n">exe</span> <span class="n">-c</span> <span class="s2">"import sys, s3lcd; print(hasattr(sys, 'settrace'))"</span>
+<span class="p">.\</span><span class="n">micropython-debug</span><span class="p">.</span><span class="n">exe</span> <span class="n">-c</span> <span class="s2">"import sys, s3lcd; print(hasattr(sys, 'settrace'))"</span>
+<span class="p">.\</span><span class="n">micropython</span><span class="p">.</span><span class="n">exe</span> <span class="n">demo</span><span class="p">.</span><span class="n">py</span>
 </pre></div>
 </div>
 <p>Expect <code class="docutils literal notranslate"><span class="pre">False</span></code>, then <code class="docutils literal notranslate"><span class="pre">True</span></code>, then three colored circles for about four
@@ -331,19 +329,19 @@ seconds. Continue with <a class="reference internal" href="#debugger-install-vsi
 <h2>Linux x86-64<a class="headerlink" href="#linux-x86-64" title="Link to this heading"></a></h2>
 <p>Use a graphical desktop with SDL2 and libffi installed. On Ubuntu 24.04
 the runtime packages are <code class="docutils literal notranslate"><span class="pre">libsdl2-2.0-0</span></code> and <code class="docutils literal notranslate"><span class="pre">libffi8</span></code>. From the
-directory containing the kit, run the following commands.</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>tar<span class="w"> </span>-xzf<span class="w"> </span>S3LCD-Linux-0.16.0.tar.gz
-<span class="nb">cd</span><span class="w"> </span>S3LCD-Linux
-./runtime/micropython<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys, s3lcd; print(hasattr(sys, 'settrace'))"</span>
-./runtime/micropython-debug<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys, s3lcd; print(hasattr(sys, 'settrace'))"</span>
-./runtime/micropython<span class="w"> </span>demo.py
+directory containing the archive, run the following commands.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>tar<span class="w"> </span>-xzf<span class="w"> </span>s3lcd-linux-x86_64.tar.gz
+<span class="nb">cd</span><span class="w"> </span>s3lcd-linux-x86_64
+./micropython<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys, s3lcd; print(hasattr(sys, 'settrace'))"</span>
+./micropython-debug<span class="w"> </span>-c<span class="w"> </span><span class="s2">"import sys, s3lcd; print(hasattr(sys, 'settrace'))"</span>
+./micropython<span class="w"> </span>demo.py
 </pre></div>
 </div>
 <p>Expect <code class="docutils literal notranslate"><span class="pre">False</span></code>, then <code class="docutils literal notranslate"><span class="pre">True</span></code>, then three colored circles for about four
 seconds. In VS Code select <strong>File → Open Folder</strong> and open
-<code class="docutils literal notranslate"><span class="pre">S3LCD-Linux</span></code>. If the shell reports <em>Permission denied</em>, check the
-execute bits with <code class="docutils literal notranslate"><span class="pre">ls</span> <span class="pre">-l</span> <span class="pre">runtime/micropython*</span></code>. Restore missing bits with
-<code class="docutils literal notranslate"><span class="pre">chmod</span> <span class="pre">+x</span> <span class="pre">runtime/micropython</span> <span class="pre">runtime/micropython-debug</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">s3lcd-linux-x86_64</span></code>. If the shell reports <em>Permission denied</em>, check the
+execute bits with <code class="docutils literal notranslate"><span class="pre">ls</span> <span class="pre">-l</span> <span class="pre">micropython*</span></code>. Restore missing bits with
+<code class="docutils literal notranslate"><span class="pre">chmod</span> <span class="pre">+x</span> <span class="pre">micropython</span> <span class="pre">micropython-debug</span></code>.</p>
 </section>
 <section id="install-the-extension">
 <span id="debugger-install-vsix"></span><h2>Install the extension<a class="headerlink" href="#install-the-extension" title="Link to this heading"></a></h2>
@@ -364,7 +362,7 @@ together. On Windows, update the accompanying DLL too.</p>
 <h2>First session<a class="headerlink" href="#first-session" title="Link to this heading"></a></h2>
 <ol class="arabic simple">
 <li><p>Open <code class="docutils literal notranslate"><span class="pre">demo.py</span></code>. Click the gutter beside <code class="docutils literal notranslate"><span class="pre">sizes[1]</span> <span class="pre">=</span> <span class="pre">radius</span></code>
-(line 11 in the kit). A red dot marks the breakpoint. Press <strong>F5</strong>.</p></li>
+(line 11 in the included demo). A red dot marks the breakpoint. Press <strong>F5</strong>.</p></li>
 <li><p>The window shows three circles. Execution stops <strong>before</strong> the assignment.
 Select <code class="docutils literal notranslate"><span class="pre">draw</span></code> in <strong>Call Stack</strong> and expand <strong>Variables → Locals</strong>.
 Check that <code class="docutils literal notranslate"><span class="pre">radius</span></code> is <code class="docutils literal notranslate"><span class="pre">30</span></code>. Expand <code class="docutils literal notranslate"><span class="pre">sizes</span></code> to see the bytearray.</p></li>
@@ -387,7 +385,7 @@ breakpoints during execution.</p>
 </section>
 <section id="use-your-own-project">
 <span id="debugger-custom-workspace"></span><h2>Use your own project<a class="headerlink" href="#use-your-own-project" title="Link to this heading"></a></h2>
-<p>In the kit, open your saved <code class="docutils literal notranslate"><span class="pre">.py</span></code> file and select <strong>S3LCD: Current file</strong>.
+<p>In the extracted folder, open your saved <code class="docutils literal notranslate"><span class="pre">.py</span></code> file and select <strong>S3LCD: Current file</strong>.
 This configuration stops on entry. Press <strong>F5</strong> again to continue to your
 breakpoint. To use another folder, open it as a workspace and add the
 configuration below to <code class="docutils literal notranslate"><span class="pre">.vscode/launch.json</span></code>. If the file already exists,
@@ -400,7 +398,7 @@ append the entry to its <code class="docutils literal notranslate"><span class="
 <span class="w">            </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"s3lcd"</span><span class="p">,</span>
 <span class="w">            </span><span class="nt">"request"</span><span class="p">:</span><span class="w"> </span><span class="s2">"launch"</span><span class="p">,</span>
 <span class="w">            </span><span class="nt">"program"</span><span class="p">:</span><span class="w"> </span><span class="s2">"${file}"</span><span class="p">,</span>
-<span class="w">            </span><span class="nt">"interpreter"</span><span class="p">:</span><span class="w"> </span><span class="s2">"${workspaceFolder}/runtime/micropython.exe"</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"interpreter"</span><span class="p">:</span><span class="w"> </span><span class="s2">"${workspaceFolder}/micropython.exe"</span><span class="p">,</span>
 <span class="w">            </span><span class="nt">"stopOnEntry"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
 <span class="w">            </span><span class="nt">"keepDisplayResponsive"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
 <span class="w">        </span><span class="p">}</span>
@@ -410,8 +408,8 @@ append the entry to its <code class="docutils literal notranslate"><span class="
 </div>
 <ul class="simple">
 <li><p><strong>Windows</strong> — Use the example with both executables and <code class="docutils literal notranslate"><span class="pre">SDL2.dll</span></code>
-in <code class="docutils literal notranslate"><span class="pre">runtime/</span></code>, or point <code class="docutils literal notranslate"><span class="pre">interpreter</span></code> at the extracted <code class="docutils literal notranslate"><span class="pre">micropython.exe</span></code>.</p></li>
-<li><p><strong>Linux</strong> — Set <code class="docutils literal notranslate"><span class="pre">interpreter</span></code> to <code class="docutils literal notranslate"><span class="pre">${workspaceFolder}/runtime/micropython</span></code>
+in the workspace root, or point <code class="docutils literal notranslate"><span class="pre">interpreter</span></code> at the extracted <code class="docutils literal notranslate"><span class="pre">micropython.exe</span></code>.</p></li>
+<li><p><strong>Linux</strong> — Set <code class="docutils literal notranslate"><span class="pre">interpreter</span></code> to <code class="docutils literal notranslate"><span class="pre">${workspaceFolder}/micropython</span></code>
 or the path to your extracted <code class="docutils literal notranslate"><span class="pre">micropython</span></code>.</p></li>
 <li><p><strong>Repository root</strong> — Omit <code class="docutils literal notranslate"><span class="pre">interpreter</span></code>. The adapter looks in
 <code class="docutils literal notranslate"><span class="pre">builds/s3lcd-win64/</span></code> or <code class="docutils literal notranslate"><span class="pre">builds/s3lcd-linux-x86_64/</span></code>. Open
@@ -424,17 +422,12 @@ workspace root. The working directory defaults to the script’s folder.
 Use <code class="docutils literal notranslate"><span class="pre">cwd</span></code> to override it and <code class="docutils literal notranslate"><span class="pre">args</span></code> for a list of script arguments.</p>
 <section id="building-from-source">
 <h3>Building from source<a class="headerlink" href="#building-from-source" title="Link to this heading"></a></h3>
-<p>Follow <a class="reference internal" href="building.html"><span class="doc">Build and package MicroPython</span></a> to generate the two executables with <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">linux</span></code>
-or <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">windows</span></code>. The VSIX is a separate build. With the VS Code extension
-packaging tool <code class="docutils literal notranslate"><span class="pre">vsce</span></code> installed, run these commands from the repository
-root after building a platform.</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>vscode
-vsce<span class="w"> </span>package<span class="w"> </span>--allow-missing-repository<span class="w"> </span>--skip-license<span class="w"> </span>--out<span class="w"> </span>../builds/s3lcd-debug-0.16.0.vsix
-</pre></div>
-</div>
-<p>Install the resulting VSIX from <code class="docutils literal notranslate"><span class="pre">builds/</span></code> using the Extensions menu.
-When cross-compiling on Linux, copy the VSIX and <code class="docutils literal notranslate"><span class="pre">s3lcd-win64.zip</span></code> to
-Windows. Extract the runtime ZIP and configure the interpreter path above.</p>
+<p>Follow <a class="reference internal" href="building.html"><span class="doc">Build and package MicroPython</span></a> to generate the full desktop package with
+<code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">linux</span></code> or <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">windows</span></code>. Both targets include the debugger.
+When cross-compiling, copy the resulting <code class="docutils literal notranslate"><span class="pre">builds/s3lcd-win64.zip</span></code> to
+Windows and extract the entire archive before opening it in VS Code.</p>
+<p>To build only the extension, run <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">vscode</span></code> from the repository root.
+Install <code class="docutils literal notranslate"><span class="pre">builds/s3lcd-debug-0.16.0.vsix</span></code> from the Extensions menu.</p>
 </section>
 </section>
 <section id="inspect-and-change-values">
