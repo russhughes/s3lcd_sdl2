@@ -56,7 +56,7 @@
 <li class="toctree-l3"><a class="reference internal" href="building.html#display-only-unix-build">Display-only Unix build</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="building.html#legacy-visual-studio-build">Legacy Visual Studio build</a></li>
+<li class="toctree-l2"><a class="reference internal" href="building.html#licenses-and-redistribution">Licenses and redistribution</a></li>
 <li class="toctree-l2"><a class="reference internal" href="building.html#rebuild-this-documentation">Rebuild this documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="building.html#maintaining-the-drawing-code">Maintaining the drawing code</a></li>
 </ul>
@@ -290,7 +290,7 @@ also shows converted variants that are not frozen into these packages.</p>
 <td><p>font2bitmap.py</p></td>
 </tr>
 <tr class="row-even"><td><p>Character Sets</p></td>
-<td><p>128 and 256 PC character sets</p></td>
+<td><p>96 or 256 characters</p></td>
 <td><p>User defined</p></td>
 </tr>
 <tr class="row-odd"><td><p>Pixel Sizes</p></td>
@@ -305,16 +305,19 @@ also shows converted variants that are not frozen into these packages.</p>
 </table>
 <section id="bitmap-fonts">
 <h2>Bitmap Fonts<a class="headerlink" href="#bitmap-fonts" title="Link to this heading"></a></h2>
-<p>Bitmap fonts are available in 128 and 256 PC character sets in 8x8, 8x16, 16x16 and 16x32 pixel sizes. They are written using the text method.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">vga1</span></code> modules contain 96 glyphs (codes 32–127). The <code class="docutils literal notranslate"><span class="pre">vga2</span></code> modules
+contain 256 glyphs (codes 0–255). Use <code class="docutils literal notranslate"><span class="pre">text()</span></code> to draw them.</p>
+<p>These adaptations of <a class="reference external" href="https://int10h.org/oldschool-pc-fonts/">VileR’s Ultimate Oldschool PC Font Pack</a>
+are distributed under <a class="reference external" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+See <a class="reference internal" href="building.html"><span class="doc">Build and package MicroPython</span></a> for the font credits.</p>
 <section id="bitmap-font-conversion">
 <h3>Bitmap Font Conversion<a class="headerlink" href="#bitmap-font-conversion" title="Link to this heading"></a></h3>
-<p>The <cite>utils</cite> directory contains the font_from_romfont.py program used to convert PC BIOS bitmap fonts from the font-bin directory of spacerace’s <a class="reference external" href="https://github.com/spacerace/romfont">https://github.com/spacerace/romfont</a> repo.</p>
-<p>The utility converts all romfont bin files in the specified -input-directory (-i) and writes python font files to the specified -output-directory (-o).</p>
-<p>Characters included can be limited by using the -first-char (-f) and -last-char (-l) options.</p>
-<p>Example:</p>
-<blockquote>
-<div><p>python3 utils/font_from_romfont.py -i font-bin -o fonts -f 32 -l 127</p>
-</div></blockquote>
+<p>The converter accepts a binary file or a directory of files. Include
+the glyph dimensions in each filename, for example <code class="docutils literal notranslate"><span class="pre">vga_8x8.bin</span></code>.
+The first and last character codes are inclusive.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>utils/font_from_romfont.py<span class="w"> </span>fonts/bitmap/vga_8x8.bin<span class="w"> </span>myfont.py<span class="w"> </span>-f<span class="w"> </span><span class="m">32</span><span class="w"> </span>-l<span class="w"> </span><span class="m">127</span>
+</pre></div>
+</div>
 <div class="literal-block-wrapper docutils container" id="id4">
 <div class="code-block-caption"><span class="caption-text">Sample converted romfont font module.</span><a class="headerlink" href="#id4" title="Link to this code"></a></div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="sd">&quot;&quot;&quot;converted from vga_8x8.bin &quot;&quot;&quot;</span>
@@ -355,7 +358,7 @@ also shows converted variants that are not frozen into these packages.</p>
 <figure class="align-center" id="id5">
 <img alt="_images/vga1_8x8.png" src="_images/vga1_8x8.png" />
 <figcaption>
-<p><span class="caption-text">vga1_8x8.py: 128 Character 8x8 Font</span><a class="headerlink" href="#id5" title="Link to this image"></a></p>
+<p><span class="caption-text">vga1_8x8.py: 96 Character 8x8 Font</span><a class="headerlink" href="#id5" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <div class="line-block">
@@ -376,7 +379,7 @@ also shows converted variants that are not frozen into these packages.</p>
 <figure class="align-center" id="id7">
 <img alt="_images/vga1_8x16.png" src="_images/vga1_8x16.png" />
 <figcaption>
-<p><span class="caption-text">vga1_8x16.py: 128 Character 8x16 Font</span><a class="headerlink" href="#id7" title="Link to this image"></a></p>
+<p><span class="caption-text">vga1_8x16.py: 96 Character 8x16 Font</span><a class="headerlink" href="#id7" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <div class="line-block">
@@ -397,7 +400,7 @@ also shows converted variants that are not frozen into these packages.</p>
 <figure class="align-center" id="id9">
 <img alt="_images/vga1_16x16.png" src="_images/vga1_16x16.png" />
 <figcaption>
-<p><span class="caption-text">vga1_16x16.py: 128 Character 16x16 Thin Font</span><a class="headerlink" href="#id9" title="Link to this image"></a></p>
+<p><span class="caption-text">vga1_16x16.py: 96 Character 16x16 Thin Font</span><a class="headerlink" href="#id9" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <div class="line-block">
@@ -406,7 +409,7 @@ also shows converted variants that are not frozen into these packages.</p>
 <figure class="align-center" id="id10">
 <img alt="_images/vga1_bold_16x16.png" src="_images/vga1_bold_16x16.png" />
 <figcaption>
-<p><span class="caption-text">vga1_bold_16x16.py: 128 Character 16x16 Bold Font</span><a class="headerlink" href="#id10" title="Link to this image"></a></p>
+<p><span class="caption-text">vga1_bold_16x16.py: 96 Character 16x16 Bold Font</span><a class="headerlink" href="#id10" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <div class="line-block">
@@ -436,7 +439,7 @@ also shows converted variants that are not frozen into these packages.</p>
 <figure class="align-center" id="id13">
 <img alt="_images/vga1_16x32.png" src="_images/vga1_16x32.png" />
 <figcaption>
-<p><span class="caption-text">vga1_16x32.py: 128 Character 16x32 Thin Font</span><a class="headerlink" href="#id13" title="Link to this image"></a></p>
+<p><span class="caption-text">vga1_16x32.py: 96 Character 16x32 Thin Font</span><a class="headerlink" href="#id13" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <div class="line-block">
@@ -445,7 +448,7 @@ also shows converted variants that are not frozen into these packages.</p>
 <figure class="align-center" id="id14">
 <img alt="_images/vga1_bold_16x32.png" src="_images/vga1_bold_16x32.png" />
 <figcaption>
-<p><span class="caption-text">vga1_bold_16x32.py: 128 Character 16x32 Bold Font</span><a class="headerlink" href="#id14" title="Link to this image"></a></p>
+<p><span class="caption-text">vga1_bold_16x32.py: 96 Character 16x32 Bold Font</span><a class="headerlink" href="#id14" title="Link to this image"></a></p>
 </figcaption>
 </figure>
 <div class="line-block">

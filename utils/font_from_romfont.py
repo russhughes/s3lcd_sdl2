@@ -3,27 +3,31 @@
 Convert fonts from the font-bin directory of spacerace's
 https://github.com/spacerace/romfont repo.
 
-Reads all romfont bin files from the specified -input-directory (-i) and writes
-python font files to the specified -output-directory (-o).  Optionally limiting
-characters included to -first-char (-f) thru -last-char (-l).
+Pass input and output paths followed by an optional inclusive range.
 
-Example:
-
-    font_from_romfont -i font-bin -o pyfont -f 32 -l 127
-
-requires argparse
+    python3 utils/font_from_romfont.py font-bin pyfont -f 32 -l 127
 """
 import os
 import re
 import argparse
 
 def convert_font(file_in, file_out, width, height, first=0x0, last=0xff):
-    chunk_size = height
+    """Write one binary font as a MicroPython module.
+
+    Args:
+        file_in: Path to byte-aligned bitmap rows.
+        file_out: Destination module path.
+        width: Glyph width in pixels.
+        height: Rows per glyph.
+        first: First character code.
+        last: Last character code, inclusive.
+    """
+    chunk_size = ((width + 7) // 8) * height
     with open(file_in, "rb") as bin_file:
-        bin_file.seek(first * height)
+        bin_file.seek(first * chunk_size)
         current = first
         with open(file_out, 'wt') as font_file:
-            print(f'"""converted from {file_in} """', file=font_file)
+            print(f'"""converted from {os.path.basename(file_in)} """', file=font_file)
             print(f'WIDTH = {width}', file=font_file)
             print(f'HEIGHT = {height}', file=font_file)
             print(f'FIRST = 0x{first:02x}', file=font_file)
@@ -42,9 +46,11 @@ def convert_font(file_in, file_out, width, height, first=0x0, last=0xff):
             print('FONT = memoryview(_FONT)', file=font_file)
 
 def auto_int(x):
+    """Parse a decimal or prefixed character code."""
     return int(x, 0)
 
 def main():
+    """Convert the specified font file or directory."""
     parser = argparse.ArgumentParser(
         description='Convert Romfont.bin font files in input to python in font_directory.')
     parser.add_argument('input', help='file or directory containing binary font file(s).')
@@ -53,12 +59,14 @@ def main():
     parser.add_argument('-l', '--last-char', type=auto_int, default=0x7f)
     args = parser.parse_args()
 
-    file_re = re.compile(r'^(.*)(\d+)x(\d+)\.bin$')
+    file_re = re.compile(r'^(.*?)(\d+)x(\d+)\.bin$')
 
     is_dir = os.path.isdir(args.input)
+    if is_dir:
+        os.makedirs(args.output, exist_ok=True)
     bin_files = os.listdir(args.input) if is_dir else [args.input]
     for bin_file_name in bin_files:
-        match = file_re.match(bin_file_name)
+        match = file_re.match(os.path.basename(bin_file_name))
         if match:
             font_width = int(match.group(2))
             font_height = int(match.group(3))
@@ -68,7 +76,7 @@ def main():
 
             if is_dir:
                 font_file_name = (
-                    args.font_directory + '/' +
+                    args.output + '/' +
                     match.group(1).rstrip('_').lower()+
                     f'_{font_width}x{font_height}.py')
             else:
@@ -84,4 +92,5 @@ def main():
                 args.first_char,
                 args.last_char)
 
-main()
+if __name__ == "__main__":
+    main()

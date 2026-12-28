@@ -7,6 +7,8 @@ $(BUILD)/fatfs_port.o: $(VARIANT_DIR)/mpconfigvariant.mk
 # MicroPython 1.29 read_mem compares an int transfer result with a size_t.
 $(BUILD)/extmod/machine_i2c.o: private CFLAGS += -Wno-error=sign-compare
 else
+# Keep local checkout paths out of MinGW assertion messages.
+CFLAGS += -fmacro-prefix-map=$(abspath $(VARIANT_DIR)/..)=.
 FROZEN_MANIFEST := $(VARIANT_DIR)/manifest.py
 SHARED_SRC_C_EXTRA += timeutils/timeutils.c
 endif

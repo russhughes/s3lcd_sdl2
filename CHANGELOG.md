@@ -1,5 +1,14 @@
 # s3lcd_sdl2 changelog
 
+## Unreleased
+
+- Include third-party software notices, the Apache 2.0 license and expanded
+  artwork and font credits in Linux and Windows packages.
+- Document the public s3raycast checkout, fix the bitmap and vector font
+  catalogs and remove the private Visual Studio build instructions.
+- Fix bitmap font directory conversion and document the positional arguments.
+- Remove local paths from the sample logo metadata and MinGW assertions.
+
 ## v0.3.0
 
 - Regenerate `builds/SHA256SUMS` after `make all` builds both archives.

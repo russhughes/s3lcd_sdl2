@@ -8,9 +8,9 @@
 
 See the [v0.3.0 changelog](CHANGELOG.md) for drawing, font and image decoding changes.
 
-Sign in to GitHub with an account that has access to this private repository. Download **v0.3.0** for your platform and extract the entire archive into a new directory. Keep your existing folder if it contains customized demos.
+Download **v0.3.0** for your platform and extract the entire archive into a new directory. Keep your existing folder if it contains customized demos.
 
-Both packages include MicroPython, s3lcd, s3raycast, drawing examples, Crystal Run and The Sunless Vault.
+Both packages include MicroPython, s3lcd, [s3raycast](https://github.com/russhughes/s3raycast), drawing examples, Crystal Run and The Sunless Vault.
 
 | Platform | Download | Requirements |
 | --- | --- | --- |
@@ -18,6 +18,12 @@ Both packages include MicroPython, s3lcd, s3raycast, drawing examples, Crystal R
 | Windows x64 | [s3lcd-win64.zip](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.3.0/s3lcd-win64.zip) | Keep the included `SDL2.dll` beside `micropython.exe`. |
 
 [Release notes and SHA-256 checksums](https://github.com/russhughes/s3lcd_sdl2/releases/tag/v0.3.0)
+
+Download `SHA256SUMS` from the same release. On Linux, run
+`sha256sum -c --ignore-missing SHA256SUMS` in the download directory.
+On Windows, compare `(Get-FileHash .\s3lcd-win64.zip -Algorithm SHA256).Hash`
+in PowerShell with the Windows entry. Keep the [v0.3.0 license supplement](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.3.0/s3lcd_sdl2-v0.3.0-licenses.zip)
+with the downloaded software. Earlier releases have their own supplements.
 
 ## Online documentation
 
@@ -104,9 +110,13 @@ The drawing code follows s3lcd v0.12.0. It covers primitives, alpha blending, po
 
 ## Building on Linux
 
-Install a C compiler, GNU Make, Python 3.8 or newer, pkg-config, SDL2 and libffi development files (Debian/Ubuntu packages `libsdl2-dev` and `libffi-dev`). Place `micropython` (v1.29.0), `s3lcd_sdl2` (v0.3.0) and `s3raycast` (v0.2.0) side by side. Run from `s3lcd_sdl2`. Both desktop targets include s3lcd, s3raycast and framebuf.
+Install a C compiler, GNU Make, Python 3.8 or newer, pkg-config, SDL2 and libffi development files (Debian/Ubuntu packages `libsdl2-dev` and `libffi-dev`). Clone the three repositories side by side. Skip any checkouts you already have. Both desktop targets include s3lcd, s3raycast and framebuf.
 
 ```sh
+git clone https://github.com/russhughes/s3lcd_sdl2.git
+git clone --branch v1.29.0 --depth 1 https://github.com/micropython/micropython.git
+git clone --branch v0.2.0 --depth 1 https://github.com/russhughes/s3raycast.git
+cd s3lcd_sdl2
 MP="$PWD/../micropython"
 make -C "$MP/ports/unix" submodules
 make linux
@@ -146,7 +156,20 @@ From the s3raycast root run the resulting interpreter with `-X heapsize=8m deskt
 
 ## Other builds and documentation
 
-The [build guide](https://russhughes.github.io/s3lcd_sdl2/building.html) covers the separate legacy Visual Studio fork and the shared desktop configuration. To rebuild the local HTML with Python 3.11 or newer, install the dependencies from `sphinx/requirements.txt` and run `bash sphinx/update_docs.sh`. Open `docs/index.html` to read the result.
+The [build guide](https://russhughes.github.io/s3lcd_sdl2/building.html) covers the Unix and MinGW builds. To rebuild the local HTML with Python 3.11 or newer, install the dependencies from `sphinx/requirements.txt` and run `bash sphinx/update_docs.sh`. Open `docs/index.html` to read the result.
+
+## Licenses and credits
+
+The driver is distributed under the [MIT License](LICENSE). Bundled code,
+fonts and artwork have their own terms. See the [driver notices](licenses/driver.txt),
+[runtime notices](licenses/runtime.txt), [artwork and font credits](licenses/artwork.txt)
+and [documentation credits](licenses/documentation.txt). PNGenc and Mbed TLS use
+[Apache 2.0](licenses/Apache-2.0.txt). The [VGA font data](fonts/bitmap/README.md)
+uses [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+The [Open Font License](fonts/truetype/LICENSE_OFL.txt) covers the listed
+TrueType and OpenType fonts. See also the [Hershey catalog](fonts/vector/README.md).
+
+Keep the entire `licenses/` folder when sharing a desktop package.
 
 ## Project Status
 

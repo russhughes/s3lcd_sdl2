@@ -1,3 +1,4 @@
+// Modified for s3lcd and the MicroPython file and memory interfaces.
 //
 // Embedded-friendly PNG Encoder
 //

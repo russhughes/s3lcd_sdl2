@@ -9,8 +9,17 @@ Windows x64 interpreter using MinGW. Each target includes ``s3lcd``,
 Prepare the source tree
 -----------------------
 
-Place these three checkouts side by side and run the commands from
-``s3lcd_sdl2``. Use s3lcd_sdl2 v0.3.0 and s3raycast v0.2.0.
+Clone the projects side by side. Skip existing checkouts. To reproduce a
+release, check out its tag in the driver repository.
+
+.. code-block:: sh
+
+   git clone https://github.com/russhughes/s3lcd_sdl2.git
+   git clone --branch v1.29.0 --depth 1 https://github.com/micropython/micropython.git
+   git clone --branch v0.2.0 --depth 1 https://github.com/russhughes/s3raycast.git
+   cd s3lcd_sdl2
+
+Run the remaining commands from ``s3lcd_sdl2``.
 The game checkout supplies ``raycast_examples/``
 and ``desktop/package.txt``. This manifest lists the runtime files copied into
 each archive, including the keyboard, controller and display adapters in
@@ -124,23 +133,21 @@ when running examples with this interpreter.
    make -C ../micropython/mpy-cross
    make -C ../micropython/ports/unix BUILD=build-sdlonly USER_C_MODULES="$PWD/src"
 
-Legacy Visual Studio build
---------------------------
+Licenses and redistribution
+---------------------------
 
-The separate Visual Studio 2022 fork has its own pinned driver and build
-settings. Use the MinGW target above to build the shared desktop profile
-from the current checkout. For the older fork, use the Visual Studio
-Developer Command Prompt with the Desktop development with C++ workload
-and SDL2 development files under ``C:\SDL2``.
+Keep the complete ``licenses/`` folder with each desktop archive. It contains
+the interpreter, driver, s3raycast and SDL2 licenses, plus notices for
+bundled libraries, fonts and artwork. For an older release, keep the
+supplemental notices from the same release alongside the archive.
 
-.. code-block:: bat
+* :download:`Driver MIT license <../LICENSE>` and :download:`driver notices <../licenses/driver.txt>`
+* :download:`Runtime notices <../licenses/runtime.txt>` and :download:`Apache 2.0 <../licenses/Apache-2.0.txt>`
+* :download:`Font and artwork credits <../licenses/artwork.txt>` and :download:`SIL Open Font License <../fonts/truetype/LICENSE_OFL.txt>`
+* :download:`Documentation notices <../licenses/documentation.txt>`
 
-   git clone https://github.com/russhughes/micropython_windows_s3lcd.git
-   cd micropython_windows_s3lcd
-   git submodule update --init lib/micropython-lib ports/windows/s3lcd_sdl2
-   msbuild mpy-cross\mpy-cross.vcxproj /p:Configuration=Release
-   cd ports\windows
-   build.bat
+The VGA font adaptations use `CC BY-SA 4.0 <https://creativecommons.org/licenses/by-sa/4.0/>`_.
+The driver and the font data have separate licenses.
 
 Rebuild this documentation
 --------------------------

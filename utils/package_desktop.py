@@ -49,7 +49,8 @@ def assemble(folder, args):
         shutil.copy2(project / "LICENSE", licenses / (name + ".txt"))
     shutil.copy2(args.mp / "lib/micropython-lib/LICENSE", licenses / "micropython-lib.txt")
     shutil.copy2(ROOT / "fonts/truetype/LICENSE_OFL.txt", licenses / "OFL.txt")
-    shutil.copy2(ROOT / "licenses/artwork.txt", licenses / "artwork.txt")
+    for notice in ("Apache-2.0.txt", "driver.txt", "runtime.txt", "artwork.txt"):
+        shutil.copy2(ROOT / "licenses" / notice, licenses / notice)
     if windows:
         shutil.copy2(args.sdl / "bin/SDL2.dll", folder / "SDL2.dll")
         shutil.copy2(args.sdl.parent / "LICENSE.txt", licenses / "SDL2.txt")
@@ -96,7 +97,10 @@ After a disconnect or focus loss, release held controls before resuming.
 Crystal Run
 Press W to walk, A/D to turn, R to replay after winning or Q to quit.
 
-Kenney Tiny Dungeon and Input Prompts artwork is CC0. See licenses.
+Licenses and credits
+Keep the licenses directory with this package. See driver.txt and runtime.txt
+there for third-party code, Apache-2.0.txt for PNGenc and Mbed TLS, and
+artwork.txt and OFL.txt for artwork and font credits.
 """)
 
 

@@ -29,7 +29,7 @@ also shows converted variants that are not frozen into these packages.
      - font_from_romfont.py
      - font2bitmap.py
    * - Character Sets
-     - 128 and 256 PC character sets
+     - 96 or 256 characters
      - User defined
    * - Pixel Sizes
      - 8x8, 8x16, 16x16, and 16x32
@@ -42,21 +42,23 @@ also shows converted variants that are not frozen into these packages.
 Bitmap Fonts
 ------------
 
-Bitmap fonts are available in 128 and 256 PC character sets in 8x8, 8x16, 16x16 and 16x32 pixel sizes. They are written using the text method.
+The ``vga1`` modules contain 96 glyphs (codes 32–127). The ``vga2`` modules
+contain 256 glyphs (codes 0–255). Use ``text()`` to draw them.
+
+These adaptations of `VileR’s Ultimate Oldschool PC Font Pack <https://int10h.org/oldschool-pc-fonts/>`_
+are distributed under `CC BY-SA 4.0 <https://creativecommons.org/licenses/by-sa/4.0/>`_.
+See :doc:`building` for the font credits.
 
 Bitmap Font Conversion
 ^^^^^^^^^^^^^^^^^^^^^^
 
-The `utils` directory contains the font_from_romfont.py program used to convert PC BIOS bitmap fonts from the font-bin directory of spacerace's https://github.com/spacerace/romfont repo.
+The converter accepts a binary file or a directory of files. Include
+the glyph dimensions in each filename, for example ``vga_8x8.bin``.
+The first and last character codes are inclusive.
 
-The utility converts all romfont bin files in the specified -input-directory (-i) and writes python font files to the specified -output-directory (-o).
+.. code-block:: sh
 
-Characters included can be limited by using the -first-char (-f) and -last-char (-l) options.
-
-Example:
-
-    python3 utils/font_from_romfont.py -i font-bin -o fonts -f 32 -l 127
-
+   python3 utils/font_from_romfont.py fonts/bitmap/vga_8x8.bin myfont.py -f 32 -l 127
 
 .. literalinclude:: romfont.py
    :linenos:
@@ -75,7 +77,7 @@ Bitmap Font Samples
 .. figure:: _static/vga1_8x8.png
    :align: center
 
-   vga1_8x8.py: 128 Character 8x8 Font
+   vga1_8x8.py: 96 Character 8x8 Font
 
 |
 
@@ -92,7 +94,7 @@ Bitmap Font Samples
 .. figure:: _static/vga1_8x16.png
    :align: center
 
-   vga1_8x16.py: 128 Character 8x16 Font
+   vga1_8x16.py: 96 Character 8x16 Font
 
 |
 
@@ -109,14 +111,14 @@ Bitmap Font Samples
 .. figure:: _static/vga1_16x16.png
    :align: center
 
-   vga1_16x16.py: 128 Character 16x16 Thin Font
+   vga1_16x16.py: 96 Character 16x16 Thin Font
 
 |
 
 .. figure:: _static/vga1_bold_16x16.png
    :align: center
 
-   vga1_bold_16x16.py: 128 Character 16x16 Bold Font
+   vga1_bold_16x16.py: 96 Character 16x16 Bold Font
 
 |
 
@@ -140,14 +142,14 @@ Bitmap Font Samples
 .. figure:: _static/vga1_16x32.png
    :align: center
 
-   vga1_16x32.py: 128 Character 16x32 Thin Font
+   vga1_16x32.py: 96 Character 16x32 Thin Font
 
 |
 
 .. figure:: _static/vga1_bold_16x32.png
    :align: center
 
-   vga1_bold_16x32.py: 128 Character 16x32 Bold Font
+   vga1_bold_16x32.py: 96 Character 16x32 Bold Font
 
 |
 

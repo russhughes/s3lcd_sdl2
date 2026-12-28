@@ -1,62 +1,37 @@
-# Included Font Files
+# Hershey vector fonts
 
-Frozen font files are included in the firmware.
+Use these modules with `display.draw()` and `display.draw_len()`.
+Dr. A. V. Hershey created the original glyphs. James Hurt created the
+distribution format. See the [font credits](../../licenses/artwork.txt).
 
-## Vector fonts for use with the Draw method
+Frozen modules can be imported directly in the desktop packages.
+For other fonts, copy the linked Python module next to your script.
 
-### Hershey Vector Fonts
-
-Frozen | Font                                     | Example
------- | ---------------------------------------- | ----------------------
-No     | [astrol.py](/fonts/vector/astrol.py)     | ![Image](/docs/astrol.svg)
-Yes    | [cyrilc.py](/fonts/vector/cyrilc.py)     | ![Image](/docs/cyrilc.svg)
-Yes    | [gotheng.py](/fonts/vector/gotheng.py)   | ![Image](/docs/gotheng.svg)
-Yes    | [gothger.py](/fonts/vector/gothger.py)   | ![Image](/docs/gothger.svg)
-Yes    | [gothita.py](/fonts/vector/gothita.py)   | ![Image](/docs/gothita.svg)
-Yes    | [greekc.py](/fonts/vector/greekc.py)     | ![Image](/docs/greekc.svg)
-Yes    | [greekcs.py](/fonts/vector/greekcs.py)   | ![Image](/docs/greekcs.svg)
-Yes    | [greekp.py](/fonts/vector/greekp.py)     | ![Image](/docs/greekp.svg)
-Yes    | [greeks.py](/fonts/vector/greeks.py)     | ![Image](/docs/greeks.svg)
-Yes    | [italicc.py](/fonts/vector/italicc.py)   | ![Image](/docs/italicc.svg)
-Yes    | [italiccs.py](/fonts/vector/italiccs.py) | ![Image](/docs/italiccs.svg)
-Yes    | [italict.py](/fonts/vector/italict.py)   | ![Image](/docs/italict.svg)
-Yes    | [lowmat.py](/fonts/vector/lowmat.py)     | ![Image](/docs/lowmat.svg)
-Yes    | [marker.py](/fonts/vector/marker.py)     | ![Image](/docs/marker.svg)
-Yes    | [meteo.py](/fonts/vector/meteo.py)       | ![Image](/docs/meteo.svg)
-Yes    | [music.py](/fonts/vector/music.py)       | ![Image](/docs/music.svg)
-Yes    | [romanc.py](/fonts/vector/romanc.py)     | ![Image](/docs/romanc.svg)
-Yes    | [romancs.py](/fonts/vector/romancs.py)   | ![Image](/docs/romancs.svg)
-Yes    | [romand.py](/fonts/vector/romand.py)     | ![Image](/docs/romand.svg)
-Yes    | [romanp.py](/fonts/vector/romanp.py)     | ![Image](/docs/romanp.svg)
-Yes    | [romans.py](/fonts/vector/romans.py)     | ![Image](/docs/romans.svg)
-Yes    | [romant.py](/fonts/vector/romant.py)	  | ![Image](/docs/romant.svg)
-Yes    | [scriptc.py](/fonts/vector/scriptc.py)   | ![Image](/docs/scriptc.svg)
-Yes    | [scripts.py](/fonts/vector/scripts.py)   | ![Image](/docs/scripts.svg)
-Yes    | [symbol.py](/fonts/vector/symbol.py)     | ![Image](/docs/symbol.svg)
-Yes    | [uppmat.py](/fonts/vector/uppmat.py)     | ![Image](/docs/uppmat.svg)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+| Module | Frozen | Preview |
+| --- | --- | --- |
+| [astrol.py](astrol.py) | No | ![astrol](../../docs/_static/astrol.svg) |
+| [cyrilc.py](cyrilc.py) | No | ![cyrilc](../../docs/_static/cyrilc.svg) |
+| [gotheng.py](gotheng.py) | No | ![gotheng](../../docs/_static/gotheng.svg) |
+| [gothger.py](gothger.py) | No | ![gothger](../../docs/_static/gothger.svg) |
+| [gothita.py](gothita.py) | No | ![gothita](../../docs/_static/gothita.svg) |
+| [greekc.py](greekc.py) | Yes | ![greekc](../../docs/_static/greekc.svg) |
+| [greekcs.py](greekcs.py) | Yes | ![greekcs](../../docs/_static/greekcs.svg) |
+| [greekp.py](greekp.py) | Yes | ![greekp](../../docs/_static/greekp.svg) |
+| [greeks.py](greeks.py) | Yes | ![greeks](../../docs/_static/greeks.svg) |
+| [italicc.py](italicc.py) | Yes | ![italicc](../../docs/_static/italicc.svg) |
+| [italiccs.py](italiccs.py) | Yes | ![italiccs](../../docs/_static/italiccs.svg) |
+| [italict.py](italict.py) | Yes | ![italict](../../docs/_static/italict.svg) |
+| [lowmat.py](lowmat.py) | No | ![lowmat](../../docs/_static/lowmat.svg) |
+| [marker.py](marker.py) | Yes | ![marker](../../docs/_static/marker.svg) |
+| [meteo.py](meteo.py) | Yes | ![meteo](../../docs/_static/meteo.svg) |
+| [music.py](music.py) | Yes | ![music](../../docs/_static/music.svg) |
+| [romanc.py](romanc.py) | Yes | ![romanc](../../docs/_static/romanc.svg) |
+| [romancs.py](romancs.py) | Yes | ![romancs](../../docs/_static/romancs.svg) |
+| [romand.py](romand.py) | Yes | ![romand](../../docs/_static/romand.svg) |
+| [romanp.py](romanp.py) | Yes | ![romanp](../../docs/_static/romanp.svg) |
+| [romans.py](romans.py) | Yes | ![romans](../../docs/_static/romans.svg) |
+| [romant.py](romant.py) | Yes | ![romant](../../docs/_static/romant.svg) |
+| [scriptc.py](scriptc.py) | Yes | ![scriptc](../../docs/_static/scriptc.svg) |
+| [scripts.py](scripts.py) | Yes | ![scripts](../../docs/_static/scripts.svg) |
+| [symbol.py](symbol.py) | Yes | ![symbol](../../docs/_static/symbol.svg) |
+| [uppmat.py](uppmat.py) | No | ![uppmat](../../docs/_static/uppmat.svg) |
