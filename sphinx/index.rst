@@ -5,6 +5,12 @@ Draw into an RGB565 framebuffer from MicroPython and view the result in
 an SDL2 window. The Linux and Windows packages include the display driver,
 fonts, controller input, graphical examples and two playable games.
 
+**Download v0.3.0** for
+`Linux x86-64 (tar.gz) <https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.3.0/s3lcd-linux-x86_64.tar.gz>`_
+or `Windows x64 (ZIP) <https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.3.0/s3lcd-win64.zip>`_.
+Find the checksums and release notes on the
+`v0.3.0 release page <https://github.com/russhughes/s3lcd_sdl2/releases/tag/v0.3.0>`_.
+
 .. note::
 
    Extract the v0.3.0 package into a new directory. This release includes
@@ -67,6 +73,10 @@ displays it at twice that size.
 
 Moving between desktop and board
 --------------------------------
+
+For a physical display, use the
+`s3lcd ESP32-S3 guide <https://russhughes.github.io/s3lcd/>`_
+to choose firmware and configure your board.
 
 Choose **s3lcd_sdl2** to reuse board configurations, image decoders,
 virtual pins and the full drawing API. The separate **s3lcd/unix**

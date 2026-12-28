@@ -33,15 +33,21 @@ The display and button helpers are frozen into both packages. See
 Play the games
 --------------
 
+Both games use `s3raycast <https://github.com/russhughes/s3raycast>`_.
+
 **Crystal Run** opens a 960 × 640 maze window. Use W to walk and A or D
 to turn. Collect the crystal and reach the arch. Press R to replay after
 winning or Q to quit.
+Follow the `Crystal Run tutorial <https://github.com/russhughes/s3raycast/blob/main/docs/tutorial.md>`_
+to build the game step by step.
 
 **The Sunless Vault** opens a 1280 × 896 window. Connect an Xbox controller
 or use the keyboard. A or Enter starts play. Move with WASD, look with the
 arrows, attack with Space and guard with Q. Esc opens the menu. See
 :doc:`input` for the full mapping. Checkpoints use the prefix
 ``.s3raycast-vault`` in the user profile or home directory.
+The `Sunless Vault player guide <https://github.com/russhughes/s3raycast/blob/main/docs/sunless-vault.md>`_
+covers combat, quests and saving your progress.
 
 .. list-table::
    :header-rows: 1

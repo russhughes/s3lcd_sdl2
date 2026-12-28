@@ -257,6 +257,11 @@
 <p>Draw into an RGB565 framebuffer from MicroPython and view the result in
 an SDL2 window. The Linux and Windows packages include the display driver,
 fonts, controller input, graphical examples and two playable games.</p>
+<p><strong>Download v0.3.0</strong> for
+<a class="reference external" href="https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.3.0/s3lcd-linux-x86_64.tar.gz">Linux x86-64 (tar.gz)</a>
+or <a class="reference external" href="https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.3.0/s3lcd-win64.zip">Windows x64 (ZIP)</a>.
+Find the checksums and release notes on the
+<a class="reference external" href="https://github.com/russhughes/s3lcd_sdl2/releases/tag/v0.3.0">v0.3.0 release page</a>.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>Extract the v0.3.0 package into a new directory. This release includes
@@ -310,6 +315,9 @@ displays it at twice that size.</p>
 </section>
 <section id="moving-between-desktop-and-board">
 <h2>Moving between desktop and board<a class="headerlink" href="#moving-between-desktop-and-board" title="Link to this heading"></a></h2>
+<p>For a physical display, use the
+<a class="reference external" href="https://russhughes.github.io/s3lcd/">s3lcd ESP32-S3 guide</a>
+to choose firmware and configure your board.</p>
 <p>Choose <strong>s3lcd_sdl2</strong> to reuse board configurations, image decoders,
 virtual pins and the full drawing API. The separate <strong>s3lcd/unix</strong>
 backend in the ESP32 repository provides a smaller SDL2 window with
