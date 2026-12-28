@@ -1,6 +1,8 @@
 Xbox, keyboard and mouse
 ========================
 
+An Xbox controller was tested successfully on native Windows with v0.4.0.
+
 Connect an Xbox controller by USB or pair it through the operating system,
 then click the SDL window. No MicroPython BLE driver is needed. Choose
 one polling method per window. All three consume the same SDL event queue.

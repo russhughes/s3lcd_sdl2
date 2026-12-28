@@ -53,6 +53,8 @@ Benefits include:
 - Linux x86-64 with SDL2 and libffi
 - Windows x64 builds cross-compiled with MinGW
 
+An Xbox controller was tested successfully on native Windows with v0.4.0. See the [controller guide](https://russhughes.github.io/s3lcd_sdl2/input.html) for setup and a sample program.
+
 ## VS Code debugging
 
 The VS Code debugger was tested successfully on native Windows with v0.4.0. Automated checks also covered both launch modes on headless Linux and under Wine.
