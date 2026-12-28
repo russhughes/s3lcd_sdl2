@@ -25,8 +25,6 @@ Download `SHA256SUMS` from the same release. On Linux, run
 `sha256sum -c --ignore-missing SHA256SUMS` in the download directory.
 On Windows, compare `(Get-FileHash .\s3lcd-win64.zip -Algorithm SHA256).Hash`
 in PowerShell with the Windows entry. The packages include their license notices.
-The optional [licenses and credits ZIP](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/s3lcd_sdl2-v0.4.0-licenses.zip)
-collects the notices in one small download.
 
 ## Online documentation
 
