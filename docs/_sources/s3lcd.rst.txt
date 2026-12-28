@@ -8,10 +8,69 @@ the top left. Positive x moves right and positive y moves down. Distances
 are logical pixels even when the window is enlarged. Call ``show()`` to
 present the frame.
 
+This reference covers v0.2.0. Rebuild native extensions with the new
+``s3lcd.h``. Replace ``frame_buffer_size`` with ``frame_buffer_size_bytes``
+and ``rotations_len`` with ``rotation_count``. Desktop DMA emulation uses
+``dma_rows`` and ``dma_buffer_count`` without a hardware DMA buffer.
+The panel gap and mirror fields and ``COLOR565_R``, ``COLOR565_G`` and
+``COLOR565_B`` masks have been removed.
+
 Pass drawing arguments by position. The defaults below show which trailing
 arguments you can omit. The constructor accepts keywords, and the JPEG
 methods accept ``detailed_errors`` by keyword. Drawing methods return
 ``None`` unless a return value is listed.
+
+Board configurations
+--------------------
+
+.. py:class:: SPI_BUS(*args, **kwargs)
+              I80_BUS(*args, **kwargs)
+              RGB_BUS(*args, **kwargs)
+
+   Each constructor returns a bus object for use with ``ESPLCD``.
+   The desktop accepts arbitrary bus arguments without validating wiring,
+   clock speeds, synchronization signals or DMA settings.
+
+.. py:class:: ESPLCD(bus, width, height, *, rotation=0, rotations=None, options=0, **kwargs)
+
+   Pass the bus first or use ``bus=``. Desktop keywords such as ``scale``
+   and ``title`` also work with a bus. The initial rotation sets the logical
+   dimensions before ``init()``.
+
+   .. code-block:: python
+
+      import s3lcd
+
+      bus = s3lcd.I80_BUS((39, 40, 41, 42, 45, 46, 47, 48), dc=7, wr=8)
+      lcd = s3lcd.ESPLCD(bus, 170, 320, rotation=1, reset=5, scale=2)
+      assert (lcd.width(), lcd.height()) == (320, 170)
+
+   A custom ``rotations`` table supplies 1 to 255 seven-field entries.
+   Each entry starts with the logical width and height and must preserve
+   the pixel count. The constructor indexes the full table, so the ESP32-S3
+   Box can select its fifth entry with ``rotation=4``. Later calls to
+   ``rotation(n)`` use ``n`` modulo four. Short tables repeat. SDL ignores
+   panel gaps, axis flags and mirroring.
+
+   The constructor accepts and ignores ``reset``, ``custom_init``,
+   ``color_space``, ``inversion_mode`` and ``idle_mode``. Call the display
+   mode methods explicitly to preview color effects. The bus type,
+   ``software_rotation`` and ``dual_cs`` determine which DMA methods are
+   available. Displays without a bus use SPI-style defaults.
+
+   The packaged desktop interpreters provide ``machine.Pin`` and
+   ``machine.freq()``. The simulated clock defaults to 240 MHz.
+   ``machine.freq(hz)`` discards fractional MHz and accepts 20, 40, 80,
+   160 or 240 MHz. Other rates raise ``ValueError`` and leave the previous
+   setting in effect. Changing the rate affects ``time.ticks_cpu()`` and
+   leaves the host CPU clock unchanged.
+
+   Board setup code can also import ``machine.SPI``, ``machine.I2C`` and
+   ``m5cores3``. The desktop accepts connection settings, discards writes
+   and returns zero-filled data for reads, including ``I2C.readfrom_mem()``.
+   An I²C scan returns an empty list. The CoreS3 module provides
+   ``M5CoreS3`` and a default ``M5`` instance with an ``i2c_sys_bus``
+   attribute. No host hardware is accessed.
 
 Windows and buffers
 -------------------
@@ -26,7 +85,8 @@ Windows and buffers
    uses the script name as the title. Set ``x`` and ``y`` to position it.
    Examples of optional flags include ``SDL_WINDOW_BORDERLESS`` and
    ``SDL_RENDERER_PRESENTVSYNC``. The ``options`` flags ``WRAP_H``,
-   ``WRAP_V`` and ``WRAP`` wrap coordinates for pixel and line primitives.
+   ``WRAP_V`` and ``WRAP`` wrap coordinates horizontally, vertically or
+   on both axes for pixels, lines, polygons and Hershey vector text.
 
    Construction allocates two bytes per pixel in native byte order.
    Use a shared ``framebuf`` view for additional operations or pixel reads.
@@ -62,19 +122,50 @@ Windows and buffers
 
 .. py:method:: Display.rotation(n)
 
-   Select an orientation modulo four. Odd orientations exchange the original
+   Select an orientation modulo four. By default odd orientations exchange the original
    width and height. The window stays upright. Redraw and recreate any
    ``framebuf`` view with the new dimensions. Rotation resets vertical scrolling.
 
 .. py:method:: Display.reset()
 
-   Compatibility call with no effect on the desktop.
+   This call has no effect on desktop SPI, I80 and busless displays.
+   An explicit ``RGB_BUS`` has no command channel, so ``reset()``,
+   ``idle_mode()``, ``vscrdef()`` and ``vscsad()`` raise
+   ``NotImplementedError`` on that bus.
 
-.. py:method:: Display.show(frame_time=0, path_name='')
+.. py:method:: Display.inversion_mode(value)
+               Display.idle_mode(value)
 
-   Upload the frame and return the remaining delay in milliseconds for
-   the requested frame interval. The caller handles the delay, for example
-   ``time.sleep_ms(lcd.show(33))``. Supply a filename prefix such as
+   Pass ``True`` to enable a mode or ``False`` to disable it. Inversion
+   complements the RGB565 colors. Idle mode uses the high bit of each
+   channel to display eight colors. Both can be active together.
+
+   The next ``show()`` applies the modes to the window and BMP captures.
+   The framebuffer and ``png_write()`` retain the original colors.
+   Inversion stays enabled across window restarts until disabled.
+   Set idle mode after ``init()``, which resets it to off.
+
+.. py:method:: Display.dma_buffers([count])
+
+   After ``init()``, query the emulated SPI or I80 staging buffer count
+   or pass ``1`` or ``2`` to set it. Both forms return the active count.
+   It starts at two when either dimension exceeds ``dma_rows`` and one
+   otherwise. Set ``dma_rows`` in the constructor (1 to 65535, default 16).
+   RGB buses raise ``NotImplementedError``. Changing the count does not
+   allocate DMA memory or affect presentation speed.
+
+   An invalid count raises ``ValueError``. Calling ``dma_buffers()`` without
+   an open display raises ``OSError(ENODEV)``. During ``pipeline()``, you
+   can query the count. Changing it or either color mode raises
+   ``OSError(EBUSY)``.
+
+.. py:method:: Display.show([frame_time[, path_name]])
+
+   ``lcd.show()`` presents the frame and returns ``None``, matching the
+   hardware driver. In v0.1.0 it returned zero. Passing a frame interval
+   in milliseconds returns the remaining delay for the caller to sleep. For example, use
+   ``time.sleep_ms(lcd.show(33))`` for a 33 ms interval. Use ``lcd.show(0)``
+   to present immediately and return ``0``. Supply a filename prefix such as
    ``lcd.show(0, "frame")`` to save numbered BMP files starting at
    ``frame_0.bmp``. Until manual polling begins, ``show()`` processes events
    and raises ``SystemExit`` on SDL quit.
@@ -87,8 +178,21 @@ Windows and buffers
 .. py:method:: Display.pipeline(draw, count)
 
    Call a zero-argument drawing function and present its result once per
-   iteration. Supply a positive frame count. Leave ``show()`` out of the
-   callback. Presentation is synchronous on SDL2.
+   iteration. Call ``init()`` first and supply a positive frame count.
+   Presentation is synchronous on SDL2. RGB buses, software rotation
+   and dual chip selects raise ``ValueError``.
+
+   Redraw the whole frame on every call. For multi-frame batches SDL
+   allocates a second RGB565 buffer (two bytes per pixel) and alternates
+   the contents between callbacks. The first callback sees the current
+   framebuffer, the second starts with black, and subsequent callbacks
+   see the frame from two calls earlier. Existing framebuffer views stay
+   valid. Use ``show()`` instead for incremental updates.
+
+   The callback may draw and use ``scroll()``. Calling ``show()``,
+   ``rotation()``, ``png()``, ``scroll_dma()``, ``show_scroll_dma()``,
+   ``vscrdef()``, ``vscsad()``, ``reset()``, ``deinit()`` or another
+   ``pipeline()`` on the same display raises ``OSError(EBUSY)``.
 
 Colors and shapes
 -----------------
@@ -99,18 +203,21 @@ Colors and shapes
    ``BLACK``, ``WHITE``, ``RED``, ``GREEN``, ``BLUE``, ``CYAN``,
    ``MAGENTA`` and ``YELLOW``. Alpha ranges from 0 (unchanged) to
    255 (opaque). Use ``TRANSPARENT`` for a text background you want to keep.
+   Blending rounds each RGB565 channel to the nearest representable value.
 
 .. py:method:: Display.clear(value=0)
 
    Repeat the low byte in both bytes of every pixel. For example,
    ``clear(0x42)`` produces ``0x4242``. Use ``fill()`` for a full color value.
+   An additional alpha argument raises ``TypeError``.
 
 .. py:method:: Display.fill(color=BLACK, alpha=255)
                Display.fill_rect(x, y, w, h, color=WHITE, alpha=255)
                Display.rect(x, y, w, h, color=WHITE, alpha=255)
 
    Fill the screen, fill a rectangle or draw its outline. Rectangle sizes
-   are widths and heights measured from the upper-left corner.
+   are widths and heights measured from the upper-left corner. ``fill_rect()``
+   clips to the display and ignores nonpositive dimensions.
 
 .. py:method:: Display.pixel(x, y, color=WHITE, alpha=255)
                Display.line(x0, y0, x1, y1, color=WHITE, alpha=255)
@@ -131,20 +238,29 @@ Colors and shapes
 
    Draw an elliptical arc or filled sector. Angles are integer **degrees**
    measured clockwise from the right. Use positive radii, a positive segment
-   count and a positive stroke width for the outline.
+   count and a positive stroke width for the outline. The stroke extends
+   inward from the specified radii. A width larger than the smaller
+   radius fills the sector. Sweeps of 360 degrees or more draw one turn.
 
 .. py:method:: Display.polygon_center(points)
 
    Return the integer centroid as ``(cx, cy)``. Use a list of coordinate
-   pairs enclosing nonzero area.
+   pairs enclosing nonzero area. A zero signed area raises ``ValueError``.
 
 .. py:method:: Display.polygon(points, x, y, color=WHITE, alpha=255, angle=0, cx=0, cy=0)
                Display.fill_polygon(points, x, y, color=WHITE, alpha=255, angle=0, cx=0, cy=0)
 
    Rotate the points in **radians** around the local pivot ``(cx, cy)``,
    then translate by ``(x, y)``. The outline joins consecutive points.
-   Repeat the first point to close it. Fill handles up to 32 intersections
-   per scan line.
+   Repeat the first point to close it. Vertices must fit signed 32-bit
+   coordinates before and after rotation. Angles use ESP32 single precision.
+   Recognized quarter turns use integer arithmetic, including repeated
+   revolutions. Other rotations use double precision for the coordinates
+   before rounding to the nearest pixel.
+
+   Fill skips paths without three non-collinear points, including paths
+   that become collinear after rounding. It handles up to 32 intersections
+   per scan line and includes single-pixel spans in either winding direction.
 
    .. code-block:: python
 
@@ -172,6 +288,10 @@ Text
                Display.draw_len(font, text, scale=1.0)
 
    Draw Hershey vector strokes, or measure their horizontal advance.
+   Translucent strokes blend each pixel once per glyph, including at joins
+   and crossings. The mask uses one bit per pixel in the glyph's bounding
+   rectangle, even across wrapped edges. Masks larger than 128 bytes
+   use temporary heap space.
    Use the same scale for measuring and drawing. See :doc:`fonts`.
 
 Images and buffers
@@ -181,11 +301,14 @@ Images and buffers
 
    Copy packed native-order RGB565 pixels, clipping to the display. Supply
    at least ``2 * width * height`` bytes for the complete source.
+   Overlapping framebuffer views are supported. When source and display
+   widths differ, the visible source region may need a temporary copy.
 
 .. py:method:: Display.bitmap(image, x, y, alpha=255)
                Display.bitmap(module, x, y, index=0, alpha=255)
 
    For a tuple ``(buffer, width, height)``, the fourth argument is alpha.
+   A fifth argument raises ``TypeError``.
    For an indexed bitmap module it selects a zero-based sprite. Pass alpha
    fifth in that case. Modules provide ``WIDTH``, ``HEIGHT``, ``BPP``,
    ``BITMAP`` and ``PALETTE``, with optional ``BITMAPS`` for sprite sheets.
@@ -196,14 +319,19 @@ Images and buffers
 
    Expand a one-bit image into a writable RGB565 buffer. Input rows are
    byte-aligned, most significant bit first. Supply two output bytes per pixel.
+   The module function also accepts a display as its first argument for
+   compatibility with ``s3lcd.map_bitarray_to_rgb565(lcd, bits, output, width)``.
+   Supplying an extra argument after the background color raises ``TypeError``.
 
 .. py:method:: Display.jpg(source, x, y, *, detailed_errors=True)
                Display.jpg_decode(source, *, detailed_errors=True)
                Display.jpg_decode(source, x, y, width, height, *, detailed_errors=True)
 
    Supply a filename string or encoded JPEG bytes. ``jpg()`` draws directly
-   at the destination. ``jpg_decode()`` returns a tuple of RGB565 bytearray,
-   width and height. Supply all four source crop arguments together.
+   at the destination, clipping to the display. ``jpg_decode()`` returns
+   an RGB565 bytearray, width and height as a tuple. Supply all four source crop arguments together.
+   Use nonnegative source coordinates and positive dimensions. The result
+   keeps the requested size and fills pixels beyond the source with black.
    Set ``detailed_errors=False`` for shorter decoder errors.
 
    .. code-block:: python
@@ -215,10 +343,18 @@ Images and buffers
                Display.png_write(filename)
                Display.png_write(filename, x, y, width, height)
 
-   Load a PNG filename or encoded bytes, including transparency.
+   Load a PNG filename or encoded bytes. Drawing clips at the display edges
+   and blends each sample once, including in interlaced Adam7 images.
+   The decoder accepts padding after the compressed stream in the final
+   IDAT chunk and checks the entire chunk's CRC. Incomplete streams and
+   checksum failures raise ``RuntimeError``. A failed decode may have
+   already drawn some pixels.
    ``png_write()`` returns the encoded size for the full framebuffer or
-   a rectangle inside it. The saved pixels exclude window scaling and
-   presentation-only scrolling.
+   a rectangle inside it. Empty or out-of-bounds rectangles return zero.
+   The encoder accepts up to 853 pixels per row. For a wider display, save
+   narrower rectangles. A wider export raises ``ValueError`` before the file
+   is opened. An I/O error can leave a partial file. The saved pixels
+   exclude window scaling and presentation-only scrolling.
 
 Scrolling
 ---------
@@ -230,7 +366,8 @@ Scrolling
    Shift the framebuffer. Positive steps move right and down. Omit the fill
    argument to keep exposed pixels, or pass a color to replace them.
    Both DMA variants run synchronously. ``show_scroll_dma()`` presents
-   the current frame before shifting it.
+   the current frame before shifting it. Invalid scroll arguments leave
+   the previously presented frame unchanged.
 
 .. py:method:: Display.vscrdef(top, rows, bottom)
                Display.vscsad(first_row)
@@ -251,7 +388,7 @@ Input
 
    See :doc:`input` for event formats, Xbox buttons and virtual pins.
 
-.. py:method:: Display.scancode_from_name()
+.. py:method:: Display.scancode_from_name(name)
 
-   The current binding rejects a key-name argument. Use
-   ``pin.bind_key("Space")`` and ``pin.info()[1]`` to obtain its scancode.
+   Return the SDL scancode for a key name such as ``"Space"``, or zero
+   if SDL does not recognize the name.

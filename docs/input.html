@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Xbox, keyboard and mouse &mdash; S3LCD_SDL2 0.1.0 documentation</title>
+  <title>Xbox, keyboard and mouse &mdash; S3LCD_SDL2 0.2.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -14,9 +14,9 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=01f34227"></script>
-      <script src="_static/doctools.js?v=9bcbadda"></script>
-      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="_static/copybutton.js?v=f281be69"></script>
     <script src="_static/js/theme.js"></script>
@@ -58,9 +58,11 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="building.html#legacy-visual-studio-build">Legacy Visual Studio build</a></li>
 <li class="toctree-l2"><a class="reference internal" href="building.html#rebuild-this-documentation">Rebuild this documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="building.html#maintaining-the-drawing-code">Maintaining the drawing code</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="modules.html">Included modules</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="modules.html#time-on-linux-and-windows">Time on Linux and Windows</a></li>
 <li class="toctree-l2"><a class="reference internal" href="modules.html#shared-modules">Shared modules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="modules.html#bundled-font-modules">Bundled font modules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="modules.html#linux-additions">Linux additions</a></li>
@@ -109,6 +111,13 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="s3lcd.html">s3lcd API reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="s3lcd.html#board-configurations">Board configurations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.SPI_BUS"><code class="docutils literal notranslate"><span class="pre">SPI_BUS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.I80_BUS"><code class="docutils literal notranslate"><span class="pre">I80_BUS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.RGB_BUS"><code class="docutils literal notranslate"><span class="pre">RGB_BUS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.ESPLCD"><code class="docutils literal notranslate"><span class="pre">ESPLCD</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="s3lcd.html#windows-and-buffers">Windows and buffers</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display"><code class="docutils literal notranslate"><span class="pre">Display</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.init"><code class="docutils literal notranslate"><span class="pre">Display.init()</span></code></a></li>
@@ -118,6 +127,9 @@
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.height"><code class="docutils literal notranslate"><span class="pre">Display.height()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.rotation"><code class="docutils literal notranslate"><span class="pre">Display.rotation()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.reset"><code class="docutils literal notranslate"><span class="pre">Display.reset()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.inversion_mode"><code class="docutils literal notranslate"><span class="pre">Display.inversion_mode()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.idle_mode"><code class="docutils literal notranslate"><span class="pre">Display.idle_mode()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.dma_buffers"><code class="docutils literal notranslate"><span class="pre">Display.dma_buffers()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.show"><code class="docutils literal notranslate"><span class="pre">Display.show()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.save"><code class="docutils literal notranslate"><span class="pre">Display.save()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.pipeline"><code class="docutils literal notranslate"><span class="pre">Display.pipeline()</span></code></a></li>
@@ -294,7 +306,7 @@ a controller is attached. It returns an 11-item tuple in this order.</p>
 </tbody>
 </table>
 <p>Each SDL button index becomes a mask with <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">&lt;&lt;</span> <span class="pre">index</span></code>. For example,
-<code class="docutils literal notranslate"><span class="pre">buttons</span> <span class="pre">&amp;</span> <span class="pre">4</span></code> tests X. In The Sunless Vault, <code class="docutils literal notranslate"><span class="pre">unix/s3pad.py</span></code> also
+<code class="docutils literal notranslate"><span class="pre">buttons</span> <span class="pre">&amp;</span> <span class="pre">4</span></code> tests X. In The Sunless Vault, <code class="docutils literal notranslate"><span class="pre">desktop/s3pad.py</span></code> also
 maps the following keys to controller actions.</p>
 <table class="docutils align-default">
 <colgroup>
@@ -347,16 +359,16 @@ once per press. Close the window or press Escape to exit. A dead zone
 filters small movements around the stick center.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">s3lcd</span><span class="o">,</span><span class="w"> </span><span class="nn">time</span>
 
-<span class="n">lcd</span> <span class="o">=</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">Display</span><span class="p">(</span><span class="mi">320</span><span class="p">,</span> <span class="mi">170</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Controller test"</span><span class="p">)</span>
+<span class="n">lcd</span> <span class="o">=</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">Display</span><span class="p">(</span><span class="mi">320</span><span class="p">,</span> <span class="mi">170</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">&quot;Controller test&quot;</span><span class="p">)</span>
 <span class="n">lcd</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>
 <span class="n">previous</span> <span class="o">=</span> <span class="kc">False</span>
 <span class="n">green</span> <span class="o">=</span> <span class="kc">True</span>
 <span class="k">try</span><span class="p">:</span>
     <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
         <span class="n">name</span><span class="p">,</span> <span class="n">buttons</span><span class="p">,</span> <span class="n">lx</span><span class="p">,</span> <span class="n">ly</span><span class="p">,</span> <span class="n">rx</span><span class="p">,</span> <span class="n">ry</span><span class="p">,</span> <span class="n">lt</span><span class="p">,</span> <span class="n">rt</span><span class="p">,</span> <span class="n">keys</span><span class="p">,</span> <span class="n">close</span><span class="p">,</span> <span class="n">focus</span> <span class="o">=</span> <span class="n">lcd</span><span class="o">.</span><span class="n">controls</span><span class="p">()</span>
-        <span class="k">if</span> <span class="n">close</span> <span class="ow">or</span> <span class="s2">"Escape"</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">close</span> <span class="ow">or</span> <span class="s2">&quot;Escape&quot;</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">:</span>
             <span class="k">break</span>
-        <span class="n">pressed</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">buttons</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"Space"</span> <span class="ow">in</span> <span class="n">keys</span>
+        <span class="n">pressed</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">buttons</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">&quot;Space&quot;</span> <span class="ow">in</span> <span class="n">keys</span>
         <span class="k">if</span> <span class="n">focus</span> <span class="ow">and</span> <span class="n">pressed</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">previous</span><span class="p">:</span>
             <span class="n">green</span> <span class="o">=</span> <span class="ow">not</span> <span class="n">green</span>
         <span class="n">previous</span> <span class="o">=</span> <span class="n">pressed</span>
@@ -372,7 +384,9 @@ filters small movements around the stick center.</p>
 </div>
 <p>If <code class="docutils literal notranslate"><span class="pre">name</span></code> stays <code class="docutils literal notranslate"><span class="pre">None</span></code>, check whether the operating system sees the
 controller and whether it is still connected to another device. Reconnect
-it while the sample runs. Vault pauses on disconnect or loss of focus.</p>
+it while the sample runs. Vault pauses on disconnect or loss of focus.
+Release held keys and buttons before pressing Enter or A to resume.
+The keyboard remains available while a controller is disconnected.</p>
 </section>
 <section id="detailed-events">
 <h2>Detailed events<a class="headerlink" href="#detailed-events" title="Link to this heading"></a></h2>
@@ -387,9 +401,9 @@ Positions and deltas are scaled to logical pixels.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">SDL_MOUSEBUTTONDOWN</span></code> and <code class="docutils literal notranslate"><span class="pre">SDL_MOUSEBUTTONUP</span></code> return
 <code class="docutils literal notranslate"><span class="pre">(type,</span> <span class="pre">x,</span> <span class="pre">y,</span> <span class="pre">button)</span></code>. Compare the button with <code class="docutils literal notranslate"><span class="pre">SDL_BUTTON_LEFT</span></code>,
 <code class="docutils literal notranslate"><span class="pre">SDL_BUTTON_MIDDLE</span></code> or <code class="docutils literal notranslate"><span class="pre">SDL_BUTTON_RIGHT</span></code>.</p></li>
-<li><p>For <code class="docutils literal notranslate"><span class="pre">SDL_MOUSEWHEEL</span></code> use only <code class="docutils literal notranslate"><span class="pre">event[:4]</span></code> for the type, horizontal
-delta, vertical delta and direction. The driver divides both deltas by
-the horizontal scale. The remaining fields are unused.</p></li>
+<li><p>For <code class="docutils literal notranslate"><span class="pre">SDL_MOUSEWHEEL</span></code>, <code class="docutils literal notranslate"><span class="pre">event[:4]</span></code> contains the type, horizontal
+delta, vertical delta and direction. Wheel deltas are independent of
+window scale. The four remaining fields contain <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
 <li><p>Other events return <code class="docutils literal notranslate"><span class="pre">(type,)</span></code>. <code class="docutils literal notranslate"><span class="pre">SDL_QUIT</span></code> raises <code class="docutils literal notranslate"><span class="pre">SystemExit</span></code>.</p></li>
 </ul>
 <p><code class="docutils literal notranslate"><span class="pre">get_mouse()</span></code> returns the last window coordinates cached by automatic
@@ -400,8 +414,9 @@ coordinates from motion events instead.</p>
 <h2>Virtual pins<a class="headerlink" href="#virtual-pins" title="Link to this heading"></a></h2>
 <dl class="py class">
 <dt class="sig sig-object py" id="s3lcd.Pin">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">s3lcd.</span></span><span class="sig-name descname"><span class="pre">Pin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">Pin.IN</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pull</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">Pin.PULL_NONE</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.Pin" title="Link to this definition"></a></dt>
-<dd><p>Map an input pin to a key or mouse button. The ID labels the virtual
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">s3lcd.</span></span><span class="sig-name descname"><span class="pre">Pin</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">Pin.IN</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pull</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">Pin.PULL_NONE</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.Pin" title="Link to this definition"></a></dt>
+<dd><p>The packaged interpreters also expose this class as <code class="docutils literal notranslate"><span class="pre">machine.Pin</span></code>.
+Map an input pin to a key or mouse button. The ID labels the virtual
 pin. Output writes have no effect. See <a class="reference internal" href="configs.html"><span class="doc">Display and button configuration</span></a> for the supplied
 button mappings.</p>
 </dd></dl>
@@ -420,7 +435,18 @@ Zero clears a binding. A key binding takes priority over a mouse binding.</p>
 <span class="sig-prename descclassname"><span class="pre">s3lcd.Pin.</span></span><span class="sig-name descname"><span class="pre">value</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.Pin.value" title="Link to this definition"></a></dt>
 <dd><p>Read an integer input level. For a simple active-high button use
 <code class="docutils literal notranslate"><span class="pre">pin</span> <span class="pre">=</span> <span class="pre">s3lcd.Pin(0)</span></code> followed by <code class="docutils literal notranslate"><span class="pre">pin.bind_key(&quot;Space&quot;)</span></code>.
-Poll SDL regularly so the keyboard state updates.</p>
+A bound pin refreshes SDL input state when read. Calling <code class="docutils literal notranslate"><span class="pre">pin()</span></code>
+is equivalent to <code class="docutils literal notranslate"><span class="pre">pin.value()</span></code>. Continue polling for window events.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">s3lcd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">machine</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pin</span>
+
+<span class="n">fire</span> <span class="o">=</span> <span class="n">Pin</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">Pin</span><span class="o">.</span><span class="n">IN</span><span class="p">,</span> <span class="n">Pin</span><span class="o">.</span><span class="n">PULL_UP</span><span class="p">)</span>
+<span class="n">fire</span><span class="o">.</span><span class="n">bind_key</span><span class="p">(</span><span class="s2">&quot;Space&quot;</span><span class="p">)</span>
+<span class="n">back</span> <span class="o">=</span> <span class="n">Pin</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">Pin</span><span class="o">.</span><span class="n">IN</span><span class="p">,</span> <span class="n">Pin</span><span class="o">.</span><span class="n">PULL_UP</span><span class="p">)</span>
+<span class="n">back</span><span class="o">.</span><span class="n">bind_mouse</span><span class="p">(</span><span class="n">s3lcd</span><span class="o">.</span><span class="n">SDL_BUTTON_LEFT</span><span class="p">)</span>
+<span class="c1"># Both inputs read 1 when released and 0 when pressed.</span>
+</pre></div>
+</div>
 </dd></dl>
 
 <dl class="py method">
@@ -434,9 +460,9 @@ Poll SDL regularly so the keyboard state updates.</p>
 <span class="sig-prename descclassname"><span class="pre">s3lcd.Pin.</span></span><span class="sig-name descname"><span class="pre">deinit</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.Pin.deinit" title="Link to this definition"></a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">init</span></code> can change the pull setting. <code class="docutils literal notranslate"><span class="pre">info()</span></code> returns
 <code class="docutils literal notranslate"><span class="pre">(pull,</span> <span class="pre">scancode,</span> <span class="pre">mouse_button)</span></code>. <code class="docutils literal notranslate"><span class="pre">deinit()</span></code> is a compatibility
-call. The current driver stores constructor pull values differently
-from <code class="docutils literal notranslate"><span class="pre">set_pull()</span></code>. For active-low keys use the constructor pattern
-in <code class="docutils literal notranslate"><span class="pre">lib/tft_buttons.py</span></code> and verify the released level.</p>
+call. Use <code class="docutils literal notranslate"><span class="pre">Pin.PULL_UP</span></code> for active-low input. Use <code class="docutils literal notranslate"><span class="pre">Pin.PULL_DOWN</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Pin.PULL_NONE</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code> for active-high input. The constructor,
+<code class="docutils literal notranslate"><span class="pre">init()</span></code> and <code class="docutils literal notranslate"><span class="pre">set_pull()</span></code> use the same values.</p>
 </dd></dl>
 
 </section>

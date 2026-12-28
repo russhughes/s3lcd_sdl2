@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Included modules &mdash; S3LCD_SDL2 0.1.0 documentation</title>
+  <title>Included modules &mdash; S3LCD_SDL2 0.2.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -14,9 +14,9 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=01f34227"></script>
-      <script src="_static/doctools.js?v=9bcbadda"></script>
-      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="_static/copybutton.js?v=f281be69"></script>
     <script src="_static/js/theme.js"></script>
@@ -58,9 +58,11 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="building.html#legacy-visual-studio-build">Legacy Visual Studio build</a></li>
 <li class="toctree-l2"><a class="reference internal" href="building.html#rebuild-this-documentation">Rebuild this documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="building.html#maintaining-the-drawing-code">Maintaining the drawing code</a></li>
 </ul>
 </li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Included modules</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#time-on-linux-and-windows">Time on Linux and Windows</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#shared-modules">Shared modules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#bundled-font-modules">Bundled font modules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#linux-additions">Linux additions</a></li>
@@ -109,6 +111,13 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="s3lcd.html">s3lcd API reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="s3lcd.html#board-configurations">Board configurations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.SPI_BUS"><code class="docutils literal notranslate"><span class="pre">SPI_BUS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.I80_BUS"><code class="docutils literal notranslate"><span class="pre">I80_BUS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.RGB_BUS"><code class="docutils literal notranslate"><span class="pre">RGB_BUS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.ESPLCD"><code class="docutils literal notranslate"><span class="pre">ESPLCD</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="s3lcd.html#windows-and-buffers">Windows and buffers</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display"><code class="docutils literal notranslate"><span class="pre">Display</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.init"><code class="docutils literal notranslate"><span class="pre">Display.init()</span></code></a></li>
@@ -118,6 +127,9 @@
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.height"><code class="docutils literal notranslate"><span class="pre">Display.height()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.rotation"><code class="docutils literal notranslate"><span class="pre">Display.rotation()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.reset"><code class="docutils literal notranslate"><span class="pre">Display.reset()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.inversion_mode"><code class="docutils literal notranslate"><span class="pre">Display.inversion_mode()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.idle_mode"><code class="docutils literal notranslate"><span class="pre">Display.idle_mode()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.dma_buffers"><code class="docutils literal notranslate"><span class="pre">Display.dma_buffers()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.show"><code class="docutils literal notranslate"><span class="pre">Display.show()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.save"><code class="docutils literal notranslate"><span class="pre">Display.save()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.pipeline"><code class="docutils literal notranslate"><span class="pre">Display.pipeline()</span></code></a></li>
@@ -251,8 +263,40 @@ filesystem-only scripts and legacy aliases are excluded.</p>
 <code class="docutils literal notranslate"><span class="pre">_build</span></code> is <code class="docutils literal notranslate"><span class="pre">'desktop'</span></code>. Use <code class="docutils literal notranslate"><span class="pre">dir(random)</span></code> after <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">random</span></code> to
 check for individual functions. The module name alone does not establish
 which optional functions are enabled.</p>
-<p>Both builds provide 112 import paths, including 35 fonts. Linux adds
-11 more for a total of 123.</p>
+<p>Both builds provide 113 import paths, including 35 fonts. Linux adds
+11 more for a total of 124.</p>
+<section id="time-on-linux-and-windows">
+<h2>Time on Linux and Windows<a class="headerlink" href="#time-on-linux-and-windows" title="Link to this heading"></a></h2>
+<p>The desktop profile reads the host UTC clock. Both <code class="docutils literal notranslate"><span class="pre">time</span></code> and <code class="docutils literal notranslate"><span class="pre">utime</span></code>
+count from 1 January 2000, as on the ESP32-S3. <code class="docutils literal notranslate"><span class="pre">time.time()</span></code> returns whole
+seconds and <code class="docutils literal notranslate"><span class="pre">time.time_ns()</span></code> returns nanoseconds at microsecond resolution.
+Add 946684800 to whole seconds to convert to a Unix timestamp. The access,
+modification and change times in <code class="docutils literal notranslate"><span class="pre">os.stat()</span></code> use the same 2000 epoch as
+<code class="docutils literal notranslate"><span class="pre">time.time()</span></code>. Pass <code class="docutils literal notranslate"><span class="pre">os.stat(path)[8]</span></code> directly to <code class="docutils literal notranslate"><span class="pre">time.localtime()</span></code>
+to get the UTC modification time. The files on disk keep their native
+timestamps.</p>
+<p><code class="docutils literal notranslate"><span class="pre">localtime()</span></code> and <code class="docutils literal notranslate"><span class="pre">gmtime()</span></code> both return eight UTC fields. The host time
+zone and daylight saving settings have no effect. Pass an integer timestamp
+or omit it to read the current time. <code class="docutils literal notranslate"><span class="pre">mktime()</span></code> accepts eight or nine
+fields and ignores the optional daylight saving flag.</p>
+<p>For programs shared with the ESP32-S3, keep dates within 1970 through 2099.
+Both desktop builds use the Gregorian calendar beyond that range, including
+the century rule that makes 2100 a common year. Outside the portable range,
+the board can wrap timestamps or interpret leap years differently.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="k">assert</span> <span class="n">time</span><span class="o">.</span><span class="n">localtime</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2000</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">year</span><span class="p">,</span> <span class="n">month</span><span class="p">,</span> <span class="n">day</span><span class="p">,</span> <span class="n">hour</span><span class="p">,</span> <span class="n">minute</span><span class="p">,</span> <span class="n">second</span><span class="p">,</span> <span class="n">weekday</span><span class="p">,</span> <span class="n">yearday</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">localtime</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>For elapsed time, use <code class="docutils literal notranslate"><span class="pre">ticks_diff()</span></code> with <code class="docutils literal notranslate"><span class="pre">ticks_ms()</span></code> or <code class="docutils literal notranslate"><span class="pre">ticks_us()</span></code>.
+Tick counters wrap at <code class="docutils literal notranslate"><span class="pre">2**30</span></code>. The desktop simulates <code class="docutils literal notranslate"><span class="pre">ticks_cpu()</span></code> at the
+configured <code class="docutils literal notranslate"><span class="pre">machine.freq()</span></code> (240 MHz by default).</p>
+<p><code class="docutils literal notranslate"><span class="pre">sleep()</span></code> takes seconds and truncates to whole milliseconds as on the
+board. Use <code class="docutils literal notranslate"><span class="pre">sleep_us()</span></code> for shorter waits. All three sleep methods check
+elapsed time on a monotonic clock after waking. Host scheduling can extend
+a wait. Use the board for hardware timing measurements.</p>
+</section>
 <section id="shared-modules">
 <h2>Shared modules<a class="headerlink" href="#shared-modules" title="Link to this heading"></a></h2>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>_asyncio  abc  argparse  array  asyncio  asyncio.core  asyncio.event
@@ -261,7 +305,7 @@ bisect  builtins  cbor2  cbor2._decoder  cbor2._encoder  cmath
 collections  collections.defaultdict  colorsys  contextlib  copy
 datetime  deflate  errno  fnmatch  framebuf  functools  gc  gzip
 hashlib  heapq  html  inspect  io  itertools  json  keyword  logging
-machine  marshal  math  micropython  operator  os  pathlib  platform
+m5cores3  machine  marshal  math  micropython  operator  os  pathlib  platform
 pprint  random  re  s3lcd  s3raycast  select  shutil  stat  string
 string.templatelib  struct  sys  tarfile  tarfile.write  tempfile
 tft_buttons  tft_config  time  traceback  types  uasyncio

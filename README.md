@@ -1,12 +1,29 @@
 # MicroPython S3LCD Display Driver Emulator using SDL2
 
-
 <p align="center">
  <img src="docs/_images/tiny_toasters.png">
 </p>
 
+## Downloads
 
-[Desktop guide](docs/index.html) · [Build instructions](docs/building.html) · [Module list](docs/modules.html) · [API reference](docs/s3lcd.html) · [Xbox and keyboard input](docs/input.html)
+See the [v0.2.0 changelog](CHANGELOG.md) for changes to time, drawing and board compatibility.
+
+Sign in to GitHub with an account that has access to this private repository. Download **v0.2.0** for your platform and extract the entire archive into a new directory. Keep your existing folder if it contains customized demos.
+
+Both packages include MicroPython, s3lcd, s3raycast, drawing examples, Crystal Run and The Sunless Vault.
+
+| Platform | Download | Requirements |
+| --- | --- | --- |
+| Linux x86-64 | [s3lcd-linux-x86_64.tar.gz](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.2.0/s3lcd-linux-x86_64.tar.gz) | glibc 2.38 or newer, SDL2 runtime and libffi.so.8 |
+| Windows x64 | [s3lcd-win64.zip](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.2.0/s3lcd-win64.zip) | Keep the included `SDL2.dll` beside `micropython.exe`. |
+
+[Release notes and SHA-256 checksums](https://github.com/russhughes/s3lcd_sdl2/releases/tag/v0.2.0)
+
+## Online documentation
+
+Start with the [Sphinx desktop guide](https://russhughes.github.io/s3lcd_sdl2/) to run a demo or open your first window.
+
+[Examples and games](https://russhughes.github.io/s3lcd_sdl2/examples.html) · [API reference](https://russhughes.github.io/s3lcd_sdl2/s3lcd.html) · [Xbox and keyboard input](https://russhughes.github.io/s3lcd_sdl2/input.html) · [Module list](https://russhughes.github.io/s3lcd_sdl2/modules.html) · [Build instructions](https://russhughes.github.io/s3lcd_sdl2/building.html)
 
 ## Overview
 
@@ -50,19 +67,44 @@ finally:
     screen.deinit()
 ```
 
+## Reusing a board configuration
+
+This section uses the current desktop build. The separate `unix/` backend in the ESP32 `s3lcd` repository provides a smaller SDL2 window for `framebuf` programs. Both import as `s3lcd`. Use `s3lcd_sdl2` for board configurations, virtual pins, image decoding and the full drawing API.
+
+Keep the original `SPI_BUS`, `I80_BUS` or `RGB_BUS` call and pass the bus to `ESPLCD`. The desktop uses the logical size, orientation and drawing options. It ignores wiring, panel initialization commands and electrical color settings. The bus type and `dma_rows` determine the emulated DMA behavior.
+
+```python
+import s3lcd
+from machine import Pin
+
+bus = s3lcd.SPI_BUS(1, sck=5, mosi=6, dc=7, cs=9, pclk=40_000_000)
+lcd = s3lcd.ESPLCD(bus, 170, 320, rotation=1, reset=8)
+fire = Pin(0, Pin.IN, Pin.PULL_UP)
+fire.bind_key("Space")
+back = Pin(1, Pin.IN, Pin.PULL_UP)
+back.bind_mouse(s3lcd.SDL_BUTTON_LEFT)
+```
+
+Call `lcd.init()` to open the 320 × 170 window. Both buttons read `0` when pressed. The packaged interpreters expose `machine.Pin` as `s3lcd.Pin` and simulate `machine.freq(hz)` at 20, 40, 80, 160 or 240 MHz without changing the host clock. The packaged `machine.SPI`, `machine.I2C` and `m5cores3` stubs let the original ESP32-S3 Box, T-RGB and M5Stack CoreS3 display configurations run unchanged.
+
+SPI and I²C reads return zero-filled data of the requested length. Writes are discarded and `I2C.scan()` returns an empty list. The CoreS3 helper exposes `m5cores3.M5.i2c_sys_bus`. Use real hardware to test peripherals and power sequencing.
+
 ## Drawing and input
 
 The drawing code follows s3lcd v0.11.0. It covers primitives, alpha blending, polygons, fixed and proportional fonts, vector text, bitmaps, clipped RGB565 blits, JPEG decoding and PNG input/output. SDL also supports arcs, BMP screenshots, mouse events and virtual pins.
 
 - A writable RGB565 buffer is available at construction. For example, `framebuf.FrameBuffer(screen, 320, 170, framebuf.RGB565)` shares it. Call `init()` before presenting. Call `deinit()` to close the window.
-- `rotation(n)` changes the logical orientation. Odd rotations exchange width and height. Redraw after rotating and recreate any framebuf view with the new dimensions. The desktop window stays upright.
+- **Time on current builds.** `time` and `utime` use the host UTC clock with the ESP32-S3 epoch. `time.time()` returns integer seconds since 2000, and `localtime()` and `gmtime()` return eight fields. The three timestamps in `os.stat()` use the same epoch, so `time.localtime(os.stat(path)[8])` gives the UTC modification time. Use `ticks_diff()` for elapsed time across counter rollover.
+- **Upgrading from v0.1.0.** A bare `show()` now returns `None`. Use `show(0)` to get an integer zero or `time.sleep_ms(screen.show(33))` to pace frames at roughly 30 FPS.
+- `rotation(n)` changes the logical orientation. Odd rotations exchange width and height by default. Redraw after rotating and recreate any framebuf view with the new dimensions. The desktop window stays upright.
 - `scroll()` changes pixels. `vscrdef(top, rows, bottom)` and `vscsad(first_row)` wrap only the presented rows on the next `show()`. The three region sizes must sum to the logical height.
 - Choose one event API. `poll_event()` returns detailed events. `poll()` returns a key name, `"Quit"` or `None`. `controls()` returns `(name, buttons, lx, ly, rx, ry, lt, rt, keys, close, focus)`. Buttons use SDL2 GameController bit positions. Keys use SDL scancode names. The first available mapped controller connects automatically, including after unplugging. Pair Bluetooth controllers through the host OS.
-- `pipeline(draw, count)` draws and presents each frame synchronously. `scroll_dma()` uses ordinary memory and `show_scroll_dma()` presents before scrolling. There is no hardware timing simulation. Bus constructors, `dma_buffers()`, `inversion_mode()` and `idle_mode()` are hardware-specific.
+- `pipeline(draw, count)` draws and presents each frame synchronously. It alternates two framebuffers for multi-frame batches, so redraw the complete frame in each callback. `scroll_dma()` uses ordinary memory and `show_scroll_dma()` presents before scrolling. For SPI, I80 and desktop displays without a bus, `dma_buffers()` reports the emulated buffer count based on `dma_rows` (default 16). Use `dma_buffers(1)` or `dma_buffers(2)` after initialization to change it. RGB displays reject `dma_buffers()`, `pipeline()`, `idle_mode()`, `reset()`, `vscrdef()` and `vscsad()`. Measure transfer timing on the board.
+- `inversion_mode(True)` inverts the displayed colors. `idle_mode(True)` reduces them to eight colors. Pass `False` to disable either mode. Both take effect on the next `show()` and leave framebuffer pixels unchanged.
 
 ## Building on Linux
 
-Install a C compiler, GNU Make, Python 3.8 or newer, pkg-config, SDL2 and libffi development files (Debian/Ubuntu packages `libsdl2-dev` and `libffi-dev`). Place `micropython` (v1.29.0), `s3lcd_sdl2` and `s3raycast` side by side. Run from `s3lcd_sdl2`. Both desktop targets include s3lcd, s3raycast and framebuf.
+Install a C compiler, GNU Make, Python 3.8 or newer, pkg-config, SDL2 and libffi development files (Debian/Ubuntu packages `libsdl2-dev` and `libffi-dev`). Place `micropython` (v1.29.0), `s3lcd_sdl2` and `s3raycast` (both v0.2.0) side by side. Run from `s3lcd_sdl2`. Both desktop targets include s3lcd, s3raycast and framebuf.
 
 ```sh
 MP="$PWD/../micropython"
@@ -90,19 +132,21 @@ Both Make targets use `desktop/mpconfigvariant.h` and `desktop/manifest.py`. Mic
 
 Linux keeps its Unix drivers for sockets, TLS, threads, FFI, terminal control and BTree. On Windows, the shared features support local tasks and timers. Network streams require a socket implementation. Pair Xbox controllers through the host OS on either platform.
 
-Each bundle includes the SDL2 demos and their assets in `examples/`, the font sources in `modules/`, the desktop display and button helpers in `lib/` and the games in `raycast_examples/`. The interpreter has the fonts and helpers built in. To try an edited module without rebuilding, copy it beside the demo script.
+Each bundle includes the SDL2 demos and their assets in `examples/`, the font sources in `modules/`, the desktop display and button helpers in `lib/` and the games in `raycast_examples/`. The s3raycast checkout supplies `desktop/package.txt`, which lists game files and the shared Windows and Linux adapters in `desktop/`. The interpreter has the fonts and helpers built in. To try an edited module without rebuilding, copy it beside the demo script.
 
 From the extracted directory, run `./micropython -X heapsize=8m examples/hello.py` on Linux or `micropython.exe -X heapsize=8m examples/hello.py` in Windows Command Prompt. For a JPEG example, substitute `examples/jpg_tests/jpg_logo.py`.
 
-Each target refreshes the packaged files and archives. Git ignores `builds/`. The Windows x64 build was tested under Wine with SDL dummy video. Native Windows testing is pending.
+Each target refreshes the packaged files and archives. When upgrading, the packager saves retired `unix/` adapters under `NOTES/` and prints their location. Git ignores `builds/`. The Windows x64 build was tested under Wine with SDL dummy video. Native Windows testing is pending.
 
 For a standalone Linux display build, use `make -C "$MP/ports/unix" BUILD=build-sdlonly USER_C_MODULES="$PWD/src"` after building mpy-cross.
 
-From the s3raycast root run the resulting interpreter with `-X heapsize=8m unix/play.py` for The Sunless Vault or `-X heapsize=4m raycast_examples/crystal_run.py --window` for Crystal Run.
+The desktop and ESP32 drivers each include local copies of the pixel, line, font and polygon helpers in `src/s3lcd_*.h`. After editing those helpers, run `make check-drawing` to compare them with `../s3lcd`. Use `make check-drawing S3LCD=/path/to/s3lcd` for a different checkout. Neither build needs the other driver installed.
+
+From the s3raycast root run the resulting interpreter with `-X heapsize=8m desktop/play.py` for The Sunless Vault or `-X heapsize=4m raycast_examples/crystal_run.py --window` for Crystal Run.
 
 ## Other builds and documentation
 
-The [build guide](sphinx/building.rst) covers the separate legacy Visual Studio fork and the shared desktop configuration. To rebuild the local HTML with Python 3.11 or newer, install the dependencies from `sphinx/requirements.txt` and run `bash sphinx/update_docs.sh`. Open `docs/index.html` to read the result.
+The [build guide](https://russhughes.github.io/s3lcd_sdl2/building.html) covers the separate legacy Visual Studio fork and the shared desktop configuration. To rebuild the local HTML with Python 3.11 or newer, install the dependencies from `sphinx/requirements.txt` and run `bash sphinx/update_docs.sh`. Open `docs/index.html` to read the result.
 
 ## Project Status
 

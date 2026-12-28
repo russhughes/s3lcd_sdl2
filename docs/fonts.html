@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fonts &mdash; S3LCD_SDL2 0.1.0 documentation</title>
+  <title>Fonts &mdash; S3LCD_SDL2 0.2.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -14,9 +14,9 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=01f34227"></script>
-      <script src="_static/doctools.js?v=9bcbadda"></script>
-      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="_static/copybutton.js?v=f281be69"></script>
     <script src="_static/js/theme.js"></script>
@@ -58,9 +58,11 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="building.html#legacy-visual-studio-build">Legacy Visual Studio build</a></li>
 <li class="toctree-l2"><a class="reference internal" href="building.html#rebuild-this-documentation">Rebuild this documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="building.html#maintaining-the-drawing-code">Maintaining the drawing code</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="modules.html">Included modules</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="modules.html#time-on-linux-and-windows">Time on Linux and Windows</a></li>
 <li class="toctree-l2"><a class="reference internal" href="modules.html#shared-modules">Shared modules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="modules.html#bundled-font-modules">Bundled font modules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="modules.html#linux-additions">Linux additions</a></li>
@@ -109,6 +111,13 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="s3lcd.html">s3lcd API reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="s3lcd.html#board-configurations">Board configurations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.SPI_BUS"><code class="docutils literal notranslate"><span class="pre">SPI_BUS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.I80_BUS"><code class="docutils literal notranslate"><span class="pre">I80_BUS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.RGB_BUS"><code class="docutils literal notranslate"><span class="pre">RGB_BUS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.ESPLCD"><code class="docutils literal notranslate"><span class="pre">ESPLCD</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="s3lcd.html#windows-and-buffers">Windows and buffers</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display"><code class="docutils literal notranslate"><span class="pre">Display</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.init"><code class="docutils literal notranslate"><span class="pre">Display.init()</span></code></a></li>
@@ -118,6 +127,9 @@
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.height"><code class="docutils literal notranslate"><span class="pre">Display.height()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.rotation"><code class="docutils literal notranslate"><span class="pre">Display.rotation()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.reset"><code class="docutils literal notranslate"><span class="pre">Display.reset()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.inversion_mode"><code class="docutils literal notranslate"><span class="pre">Display.inversion_mode()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.idle_mode"><code class="docutils literal notranslate"><span class="pre">Display.idle_mode()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.dma_buffers"><code class="docutils literal notranslate"><span class="pre">Display.dma_buffers()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.show"><code class="docutils literal notranslate"><span class="pre">Display.show()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.save"><code class="docutils literal notranslate"><span class="pre">Display.save()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.pipeline"><code class="docutils literal notranslate"><span class="pre">Display.pipeline()</span></code></a></li>
@@ -249,9 +261,9 @@ packages include all 35 modules listed in <a class="reference internal" href="mo
 also shows converted variants that are not frozen into these packages.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">romans</span><span class="o">,</span><span class="w"> </span><span class="nn">NotoSans_32</span><span class="o">,</span><span class="w"> </span><span class="nn">vga1_8x8</span>
 
-<span class="n">lcd</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">vga1_8x8</span><span class="p">,</span> <span class="s2">"HP"</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
-<span class="n">lcd</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">NotoSans_32</span><span class="p">,</span> <span class="s2">"Vault"</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">32</span><span class="p">)</span>
-<span class="n">lcd</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">romans</span><span class="p">,</span> <span class="s2">"ABC"</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">110</span><span class="p">,</span> <span class="mh">0xffff</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">)</span>
+<span class="n">lcd</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="n">vga1_8x8</span><span class="p">,</span> <span class="s2">&quot;HP&quot;</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
+<span class="n">lcd</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">NotoSans_32</span><span class="p">,</span> <span class="s2">&quot;Vault&quot;</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">32</span><span class="p">)</span>
+<span class="n">lcd</span><span class="o">.</span><span class="n">draw</span><span class="p">(</span><span class="n">romans</span><span class="p">,</span> <span class="s2">&quot;ABC&quot;</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">110</span><span class="p">,</span> <span class="mh">0xffff</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">)</span>
 <span class="n">lcd</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
 </div>
@@ -305,7 +317,7 @@ also shows converted variants that are not frozen into these packages.</p>
 </div></blockquote>
 <div class="literal-block-wrapper docutils container" id="id4">
 <div class="code-block-caption"><span class="caption-text">Sample converted romfont font module.</span><a class="headerlink" href="#id4" title="Link to this code"></a></div>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="sd">"""converted from vga_8x8.bin """</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="sd">&quot;&quot;&quot;converted from vga_8x8.bin &quot;&quot;&quot;</span>
 <span class="linenos"> 2</span>
 <span class="linenos"> 3</span><span class="c1"># font width</span>
 <span class="linenos"> 4</span><span class="n">WIDTH</span> <span class="o">=</span> <span class="mi">8</span>
@@ -321,15 +333,15 @@ also shows converted variants that are not frozen into these packages.</p>
 <span class="linenos">14</span>
 <span class="linenos">15</span><span class="c1"># bitmap of each character from FIRST to LAST</span>
 <span class="linenos">16</span><span class="n">_FONT</span> <span class="o">=</span>\
-<span class="linenos">17</span><span class="sa">b</span><span class="s1">'</span><span class="se">\x00\x00\x00\x00\x00\x00\x00\x00</span><span class="s1">'</span>\
-<span class="linenos">18</span><span class="sa">b</span><span class="s1">'</span><span class="se">\x18\x3c\x3c\x18\x18\x00\x18\x00</span><span class="s1">'</span>\
-<span class="linenos">19</span><span class="sa">b</span><span class="s1">'</span><span class="se">\x66\x66\x24\x00\x00\x00\x00\x00</span><span class="s1">'</span>\
+<span class="linenos">17</span><span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x00\x00\x00\x00\x00\x00\x00\x00</span><span class="s1">&#39;</span>\
+<span class="linenos">18</span><span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x18\x3c\x3c\x18\x18\x00\x18\x00</span><span class="s1">&#39;</span>\
+<span class="linenos">19</span><span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x66\x66\x24\x00\x00\x00\x00\x00</span><span class="s1">&#39;</span>\
 <span class="linenos">20</span>
 <span class="linenos">21</span><span class="o">...</span> <span class="n">many</span> <span class="n">more</span> <span class="n">lines</span> <span class="n">of</span> <span class="n">data</span><span class="o">...</span>
 <span class="linenos">22</span>
-<span class="linenos">23</span><span class="sa">b</span><span class="s1">'</span><span class="se">\x70\x18\x18\x0e\x18\x18\x70\x00</span><span class="s1">'</span>\
-<span class="linenos">24</span><span class="sa">b</span><span class="s1">'</span><span class="se">\x76\xdc\x00\x00\x00\x00\x00\x00</span><span class="s1">'</span>\
-<span class="linenos">25</span><span class="sa">b</span><span class="s1">'</span><span class="se">\x00\x10\x38\x6c\xc6\xc6\xfe\x00</span><span class="s1">'</span>\
+<span class="linenos">23</span><span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x70\x18\x18\x0e\x18\x18\x70\x00</span><span class="s1">&#39;</span>\
+<span class="linenos">24</span><span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x76\xdc\x00\x00\x00\x00\x00\x00</span><span class="s1">&#39;</span>\
+<span class="linenos">25</span><span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x00\x10\x38\x6c\xc6\xc6\xfe\x00</span><span class="s1">&#39;</span>\
 <span class="linenos">26</span>
 <span class="linenos">27</span><span class="n">FONT</span> <span class="o">=</span> <span class="nb">memoryview</span><span class="p">(</span><span class="n">_FONT</span><span class="p">)</span>
 </pre></div>
@@ -476,7 +488,7 @@ also shows converted variants that are not frozen into these packages.</p>
 <span class="linenos"> 3</span><span class="c1">#     ./write_font_converter.py Chango-Regular.ttf 16 -c 0x20-0x7f</span>
 <span class="linenos"> 4</span>
 <span class="linenos"> 5</span><span class="c1"># Maps the order of the character data</span>
-<span class="linenos"> 6</span><span class="n">MAP</span> <span class="o">=</span> <span class="s2">" !</span><span class="se">\"</span><span class="s2">#$%&amp;'()*+,-./0123456789:;&lt;=&gt;?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[</span><span class="se">\\</span><span class="s2">]^_`abcdefghijklmnopqrstuvwxyz{|}~"</span>
+<span class="linenos"> 6</span><span class="n">MAP</span> <span class="o">=</span> <span class="s2">&quot; !</span><span class="se">\&quot;</span><span class="s2">#$%&amp;&#39;()*+,-./0123456789:;&lt;=&gt;?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[</span><span class="se">\\</span><span class="s2">]^_`abcdefghijklmnopqrstuvwxyz{|}~&quot;</span>
 <span class="linenos"> 7</span>
 <span class="linenos"> 8</span><span class="c1"># Number of color bits per pixel, currently only 1 is used but could be</span>
 <span class="linenos"> 9</span><span class="c1"># increased to support antialiased or smoothed fonts in the future.</span>
@@ -490,30 +502,30 @@ also shows converted variants that are not frozen into these packages.</p>
 <span class="linenos">17</span>
 <span class="linenos">18</span><span class="c1"># one byte per character table of widths in the same order as the MAP string</span>
 <span class="linenos">19</span><span class="n">_WIDTHS</span> <span class="o">=</span> \
-<span class="linenos">20</span>    <span class="sa">b</span><span class="s1">'</span><span class="se">\x06\x08\x0a\x0e\x0d\x18\x10\x06\x08\x08\x0a\x0d\x06\x08\x06\x0b</span><span class="s1">'</span>\
+<span class="linenos">20</span>    <span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x06\x08\x0a\x0e\x0d\x18\x10\x06\x08\x08\x0a\x0d\x06\x08\x06\x0b</span><span class="s1">&#39;</span>\
 <span class="linenos">21</span>
 <span class="linenos">22</span>    <span class="o">...</span> <span class="n">more</span> <span class="n">lines</span> <span class="n">of</span> <span class="n">data</span><span class="o">...</span>
 <span class="linenos">23</span>
-<span class="linenos">24</span>    <span class="sa">b</span><span class="s1">'</span><span class="se">\x0d\x0d\x0b\x0a\x0b\x0e\x0c\x12\x0d\x0c\x0b\x09\x06\x09\x0e\x0b</span><span class="s1">'</span>
+<span class="linenos">24</span>    <span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x0d\x0d\x0b\x0a\x0b\x0e\x0c\x12\x0d\x0c\x0b\x09\x06\x09\x0e\x0b</span><span class="s1">&#39;</span>
 <span class="linenos">25</span>
 <span class="linenos">26</span><span class="c1"># OFFSET_WIDTH bytes per character in the same order as the MAP string</span>
 <span class="linenos">27</span><span class="c1"># to the start of each character in bits.</span>
 <span class="linenos">28</span><span class="n">OFFSET_WIDTH</span> <span class="o">=</span> <span class="mi">2</span>
 <span class="linenos">29</span><span class="n">_OFFSETS</span> <span class="o">=</span> \
-<span class="linenos">30</span>    <span class="sa">b</span><span class="s1">'</span><span class="se">\x00\x00\x00\x66\x00\xee\x01\x98\x02\x86\x03\x63\x04\xfb\x06\x0b</span><span class="s1">'</span>\
+<span class="linenos">30</span>    <span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x00\x00\x00\x66\x00\xee\x01\x98\x02\x86\x03\x63\x04\xfb\x06\x0b</span><span class="s1">&#39;</span>\
 <span class="linenos">31</span>
 <span class="linenos">32</span>    <span class="o">...</span> <span class="n">more</span> <span class="n">lines</span> <span class="n">of</span> <span class="n">data</span><span class="o">...</span>
 <span class="linenos">33</span>
-<span class="linenos">34</span>    <span class="sa">b</span><span class="s1">'</span><span class="se">\x49\x94\x4a\x71\x4b\x3d\x4b\xf8\x4c\x91\x4c\xf7\x4d\x90\x4e\x7e</span><span class="s1">'</span>
+<span class="linenos">34</span>    <span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x49\x94\x4a\x71\x4b\x3d\x4b\xf8\x4c\x91\x4c\xf7\x4d\x90\x4e\x7e</span><span class="s1">&#39;</span>
 <span class="linenos">35</span>
 <span class="linenos">36</span><span class="c1"># character bitmaps per character in the same order as the MAP string.</span>
 <span class="linenos">37</span><span class="c1"># Note: character data may not start on byte boundaries</span>
 <span class="linenos">38</span><span class="n">_BITMAPS</span> <span class="o">=</span>\
-<span class="linenos">39</span>    <span class="sa">b</span><span class="s1">'</span><span class="se">\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x61</span><span class="s1">'</span>\
+<span class="linenos">39</span>    <span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x61</span><span class="s1">&#39;</span>\
 <span class="linenos">40</span>
 <span class="linenos">41</span>    <span class="o">...</span> <span class="n">many</span> <span class="n">more</span> <span class="n">lines</span> <span class="n">of</span> <span class="n">data</span><span class="o">...</span>
 <span class="linenos">42</span>
-<span class="linenos">43</span>    <span class="sa">b</span><span class="s1">'</span><span class="se">\x3d\xe3\xfc\x00\x00\x00\x00\x00</span><span class="s1">'</span>
+<span class="linenos">43</span>    <span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x3d\xe3\xfc\x00\x00\x00\x00\x00</span><span class="s1">&#39;</span>
 <span class="linenos">44</span>
 <span class="linenos">45</span><span class="n">WIDTHS</span> <span class="o">=</span> <span class="nb">memoryview</span><span class="p">(</span><span class="n">_WIDTHS</span><span class="p">)</span>
 <span class="linenos">46</span><span class="n">OFFSETS</span> <span class="o">=</span> <span class="nb">memoryview</span><span class="p">(</span><span class="n">_OFFSETS</span><span class="p">)</span>

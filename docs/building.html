@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Build and package MicroPython &mdash; S3LCD_SDL2 0.1.0 documentation</title>
+  <title>Build and package MicroPython &mdash; S3LCD_SDL2 0.2.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -14,9 +14,9 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=01f34227"></script>
-      <script src="_static/doctools.js?v=9bcbadda"></script>
-      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="_static/copybutton.js?v=f281be69"></script>
     <script src="_static/js/theme.js"></script>
@@ -58,9 +58,11 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#legacy-visual-studio-build">Legacy Visual Studio build</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#rebuild-this-documentation">Rebuild this documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#maintaining-the-drawing-code">Maintaining the drawing code</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="modules.html">Included modules</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="modules.html#time-on-linux-and-windows">Time on Linux and Windows</a></li>
 <li class="toctree-l2"><a class="reference internal" href="modules.html#shared-modules">Shared modules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="modules.html#bundled-font-modules">Bundled font modules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="modules.html#linux-additions">Linux additions</a></li>
@@ -109,6 +111,13 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="s3lcd.html">s3lcd API reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="s3lcd.html#board-configurations">Board configurations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.SPI_BUS"><code class="docutils literal notranslate"><span class="pre">SPI_BUS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.I80_BUS"><code class="docutils literal notranslate"><span class="pre">I80_BUS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.RGB_BUS"><code class="docutils literal notranslate"><span class="pre">RGB_BUS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.ESPLCD"><code class="docutils literal notranslate"><span class="pre">ESPLCD</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="s3lcd.html#windows-and-buffers">Windows and buffers</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display"><code class="docutils literal notranslate"><span class="pre">Display</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.init"><code class="docutils literal notranslate"><span class="pre">Display.init()</span></code></a></li>
@@ -118,6 +127,9 @@
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.height"><code class="docutils literal notranslate"><span class="pre">Display.height()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.rotation"><code class="docutils literal notranslate"><span class="pre">Display.rotation()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.reset"><code class="docutils literal notranslate"><span class="pre">Display.reset()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.inversion_mode"><code class="docutils literal notranslate"><span class="pre">Display.inversion_mode()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.idle_mode"><code class="docutils literal notranslate"><span class="pre">Display.idle_mode()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.dma_buffers"><code class="docutils literal notranslate"><span class="pre">Display.dma_buffers()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.show"><code class="docutils literal notranslate"><span class="pre">Display.show()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.save"><code class="docutils literal notranslate"><span class="pre">Display.save()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.pipeline"><code class="docutils literal notranslate"><span class="pre">Display.pipeline()</span></code></a></li>
@@ -250,8 +262,13 @@ Windows x64 interpreter using MinGW. Each target includes <code class="docutils 
 <section id="prepare-the-source-tree">
 <h2>Prepare the source tree<a class="headerlink" href="#prepare-the-source-tree" title="Link to this heading"></a></h2>
 <p>Place these three checkouts side by side and run the commands from
-<code class="docutils literal notranslate"><span class="pre">s3lcd_sdl2</span></code>. Use the s3raycast checkout with <code class="docutils literal notranslate"><span class="pre">raycast_examples/</span></code>
-and the desktop launchers in <code class="docutils literal notranslate"><span class="pre">unix/</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">s3lcd_sdl2</span></code>. Use v0.2.0 of both s3lcd_sdl2 and s3raycast. The game checkout supplies <code class="docutils literal notranslate"><span class="pre">raycast_examples/</span></code>
+and <code class="docutils literal notranslate"><span class="pre">desktop/package.txt</span></code>. This manifest lists the runtime files copied into
+each archive, including the keyboard, controller and display adapters in
+<code class="docutils literal notranslate"><span class="pre">desktop/</span></code>. Keep it up to date when changing game dependencies.
+During upgrades the packager moves the retired <code class="docutils literal notranslate"><span class="pre">unix/play.py</span></code>,
+<code class="docutils literal notranslate"><span class="pre">unix/s3pad.py</span></code> and <code class="docutils literal notranslate"><span class="pre">unix/tft_config.py</span></code> into a backup directory under
+<code class="docutils literal notranslate"><span class="pre">NOTES/</span></code> and prints its location. Distribute the fresh archives.</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>workspace/
     micropython/   (v1.29.0)
     s3lcd_sdl2/
@@ -259,7 +276,11 @@ and the desktop launchers in <code class="docutils literal notranslate"><span cl
 </pre></div>
 </div>
 <p>Both targets use Git, GNU Make, a host C compiler and Python 3.8 or newer.
-Make builds the host <code class="docutils literal notranslate"><span class="pre">mpy-cross</span></code> compiler first. Initialize the shared
+Make builds the host <code class="docutils literal notranslate"><span class="pre">mpy-cross</span></code> compiler first. The desktop profile adapts
+the three POSIX file timestamps in a build copy of MicroPython’s
+<code class="docutils literal notranslate"><span class="pre">extmod/vfs_posix.c</span></code>. If you upgrade MicroPython and the timestamp check
+fails, review those conversions in <code class="docutils literal notranslate"><span class="pre">desktop/mpconfigvariant.mk</span></code>.</p>
+<p>Initialize the shared
 library checkout even when building Windows alone.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>-C<span class="w"> </span>../micropython<span class="w"> </span>submodule<span class="w"> </span>update<span class="w"> </span>--init<span class="w"> </span>lib/micropython-lib
 </pre></div>
@@ -272,7 +293,7 @@ the relevant packages include <code class="docutils literal notranslate"><span c
 <code class="docutils literal notranslate"><span class="pre">libffi-dev</span></code>. Initialize the Unix port dependencies and build.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>make<span class="w"> </span>-C<span class="w"> </span>../micropython/ports/unix<span class="w"> </span>submodules
 make<span class="w"> </span>linux
-./builds/s3lcd-linux-x86_64/micropython<span class="w"> </span>-c<span class="w"> </span><span class="s1">'import s3lcd, s3raycast, framebuf'</span>
+./builds/s3lcd-linux-x86_64/micropython<span class="w"> </span>-c<span class="w"> </span><span class="s1">&#39;import s3lcd, s3raycast, framebuf&#39;</span>
 </pre></div>
 </div>
 <p>The output directory uses the host architecture name. On x86-64 the
@@ -286,17 +307,19 @@ Extract the SDL2 MinGW development kit beside the checkouts. The following
 commands use the tested SDL2 version. Adjust the path for your SDK.
 <code class="docutils literal notranslate"><span class="pre">SDL2_DIR</span></code> must contain <code class="docutils literal notranslate"><span class="pre">include/SDL2</span></code>, <code class="docutils literal notranslate"><span class="pre">lib</span></code> and <code class="docutils literal notranslate"><span class="pre">bin/SDL2.dll</span></code>.
 Its parent must contain <code class="docutils literal notranslate"><span class="pre">LICENSE.txt</span></code>.</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">SDL</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/../SDL2-2.30.12/x86_64-w64-mingw32"</span>
-make<span class="w"> </span>windows<span class="w"> </span><span class="nv">SDL2_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$SDL</span><span class="s2">"</span>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">SDL</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/../SDL2-2.30.12/x86_64-w64-mingw32&quot;</span>
+make<span class="w"> </span>windows<span class="w"> </span><span class="nv">SDL2_DIR</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$SDL</span><span class="s2">&quot;</span>
 </pre></div>
 </div>
 <p>Extract <code class="docutils literal notranslate"><span class="pre">builds/s3lcd-win64.zip</span></code> on Windows. Keep <code class="docutils literal notranslate"><span class="pre">SDL2.dll</span></code> beside
 <code class="docutils literal notranslate"><span class="pre">micropython.exe</span></code>. In Command Prompt, open the extracted
 <code class="docutils literal notranslate"><span class="pre">s3lcd-win64</span></code> directory and check the interpreter.</p>
-<div class="highlight-bat notranslate"><div class="highlight"><pre><span></span>micropython.exe -c <span class="s2">"import s3lcd, s3raycast, framebuf, random; print(random.randint(1, 6))"</span>
+<div class="highlight-bat notranslate"><div class="highlight"><pre><span></span>micropython.exe -c <span class="s2">&quot;import s3lcd, s3raycast, framebuf, random; print(random.randint(1, 6))&quot;</span>
 </pre></div>
 </div>
-<p>The Windows package has been tested under Wine with SDL dummy video.
+<p>The Windows build replaces <code class="docutils literal notranslate"><span class="pre">SDL2.dll</span></code> by renaming a completed copy. This
+keeps the previous DLL intact for programs already running under Wine.
+The Windows package has been tested under Wine with SDL dummy video.
 Native Windows display and controller testing is pending.</p>
 </section>
 <section id="build-both-packages">
@@ -328,7 +351,7 @@ following after initializing the Unix dependencies. This command bypasses
 the desktop packaging step. Supply the helper and font modules yourself
 when running examples with this interpreter.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>make<span class="w"> </span>-C<span class="w"> </span>../micropython/mpy-cross
-make<span class="w"> </span>-C<span class="w"> </span>../micropython/ports/unix<span class="w"> </span><span class="nv">BUILD</span><span class="o">=</span>build-sdlonly<span class="w"> </span><span class="nv">USER_C_MODULES</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/src"</span>
+make<span class="w"> </span>-C<span class="w"> </span>../micropython/ports/unix<span class="w"> </span><span class="nv">BUILD</span><span class="o">=</span>build-sdlonly<span class="w"> </span><span class="nv">USER_C_MODULES</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/src&quot;</span>
 </pre></div>
 </div>
 </section>
@@ -360,6 +383,51 @@ bash<span class="w"> </span>sphinx/update_docs.sh
 <p>The script builds the hand-edited sources in <code class="docutils literal notranslate"><span class="pre">sphinx/</span></code>, treats warnings
 as errors and copies successful HTML output to <code class="docutils literal notranslate"><span class="pre">docs/</span></code>. Open
 <code class="docutils literal notranslate"><span class="pre">docs/index.html</span></code> locally. This step does not publish to a server.</p>
+</section>
+<section id="maintaining-the-drawing-code">
+<h2>Maintaining the drawing code<a class="headerlink" href="#maintaining-the-drawing-code" title="Link to this heading"></a></h2>
+<p>Each repository builds from its own copy of the drawing helpers. The
+optional comparison requires both checkouts and the <code class="docutils literal notranslate"><span class="pre">cmp</span></code> utility.
+Run it from the <code class="docutils literal notranslate"><span class="pre">s3lcd_sdl2</span></code> root after changing a shared header.</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>make<span class="w"> </span>check-drawing
+<span class="c1"># For a checkout elsewhere</span>
+make<span class="w"> </span>check-drawing<span class="w"> </span><span class="nv">S3LCD</span><span class="o">=</span>/path/to/s3lcd
+</pre></div>
+</div>
+<p>The target reports the first difference and leaves both trees unchanged.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>File in <code class="docutils literal notranslate"><span class="pre">src/</span></code></p></th>
+<th class="head"><p>Responsibility</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s3lcd.c</span></code></p></td>
+<td><p>MicroPython bindings, SDL window, input and presentation</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s3lcd.h</span></code></p></td>
+<td><p>Port-specific display state and C declarations</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s3lcd_pixels.h</span></code></p></td>
+<td><p>RGB565 blending, clipping and buffer operations</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s3lcd_lines.h</span></code></p></td>
+<td><p>Line clipping, wrapping and shared endpoints</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">s3lcd_fonts.h</span></code></p></td>
+<td><p>Glyph lookup, vector strokes and per-glyph coverage</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s3lcd_polygon.h</span></code></p></td>
+<td><p>Rotation, edge intersections, outlines and fills</p></td>
+</tr>
+</tbody>
+</table>
+<p>Keep SDL window handling and ESP32 panel transfers in their respective
+ports. After editing shared code, rebuild both desktop targets and the
+affected board firmware. Compare RGB565 output for the same clipped lines,
+wrapped text and rotated polygons, including translucent drawing.
+Use <code class="docutils literal notranslate"><span class="pre">SDL_VIDEODRIVER=dummy</span></code> for headless checks. Test window input
+interactively and measure transfer timing on the physical panel.</p>
 </section>
 </section>
 

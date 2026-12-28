@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>s3lcd on the desktop &mdash; S3LCD_SDL2 0.1.0 documentation</title>
+  <title>s3lcd on the desktop &mdash; S3LCD_SDL2 0.2.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -14,9 +14,9 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=01f34227"></script>
-      <script src="_static/doctools.js?v=9bcbadda"></script>
-      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="_static/copybutton.js?v=f281be69"></script>
     <script src="_static/js/theme.js"></script>
@@ -57,9 +57,11 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="building.html#legacy-visual-studio-build">Legacy Visual Studio build</a></li>
 <li class="toctree-l2"><a class="reference internal" href="building.html#rebuild-this-documentation">Rebuild this documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="building.html#maintaining-the-drawing-code">Maintaining the drawing code</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="modules.html">Included modules</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="modules.html#time-on-linux-and-windows">Time on Linux and Windows</a></li>
 <li class="toctree-l2"><a class="reference internal" href="modules.html#shared-modules">Shared modules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="modules.html#bundled-font-modules">Bundled font modules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="modules.html#linux-additions">Linux additions</a></li>
@@ -108,6 +110,13 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="s3lcd.html">s3lcd API reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="s3lcd.html#board-configurations">Board configurations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.SPI_BUS"><code class="docutils literal notranslate"><span class="pre">SPI_BUS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.I80_BUS"><code class="docutils literal notranslate"><span class="pre">I80_BUS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.RGB_BUS"><code class="docutils literal notranslate"><span class="pre">RGB_BUS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.ESPLCD"><code class="docutils literal notranslate"><span class="pre">ESPLCD</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="s3lcd.html#windows-and-buffers">Windows and buffers</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display"><code class="docutils literal notranslate"><span class="pre">Display</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.init"><code class="docutils literal notranslate"><span class="pre">Display.init()</span></code></a></li>
@@ -117,6 +126,9 @@
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.height"><code class="docutils literal notranslate"><span class="pre">Display.height()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.rotation"><code class="docutils literal notranslate"><span class="pre">Display.rotation()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.reset"><code class="docutils literal notranslate"><span class="pre">Display.reset()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.inversion_mode"><code class="docutils literal notranslate"><span class="pre">Display.inversion_mode()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.idle_mode"><code class="docutils literal notranslate"><span class="pre">Display.idle_mode()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.dma_buffers"><code class="docutils literal notranslate"><span class="pre">Display.dma_buffers()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.show"><code class="docutils literal notranslate"><span class="pre">Display.show()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.save"><code class="docutils literal notranslate"><span class="pre">Display.save()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="s3lcd.html#s3lcd.Display.pipeline"><code class="docutils literal notranslate"><span class="pre">Display.pipeline()</span></code></a></li>
@@ -245,6 +257,13 @@
 <p>Draw into an RGB565 framebuffer from MicroPython and view the result in
 an SDL2 window. The Linux and Windows packages include the display driver,
 fonts, controller input, graphical examples and two playable games.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Extract the v0.2.0 package into a new directory. This release includes
+board configurations, emulated buses and the ESP32-S3 time epoch.
+When upgrading, replace any use of the integer result from <code class="docutils literal notranslate"><span class="pre">show()</span></code>
+with <code class="docutils literal notranslate"><span class="pre">show(0)</span></code>. A bare <code class="docutils literal notranslate"><span class="pre">show()</span></code> now returns <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+</div>
 <figure class="align-center">
 <img alt="Flying toasters rendered by the desktop display driver" src="_images/tiny_toasters.png" />
 </figure>
@@ -274,7 +293,7 @@ displays it at twice that size.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">s3lcd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 
-<span class="n">lcd</span> <span class="o">=</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">Display</span><span class="p">(</span><span class="mi">320</span><span class="p">,</span> <span class="mi">170</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"First window"</span><span class="p">)</span>
+<span class="n">lcd</span> <span class="o">=</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">Display</span><span class="p">(</span><span class="mi">320</span><span class="p">,</span> <span class="mi">170</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">&quot;First window&quot;</span><span class="p">)</span>
 <span class="n">lcd</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>
 <span class="k">try</span><span class="p">:</span>
     <span class="n">lcd</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span>  <span class="c1"># Start manual event handling.</span>
@@ -282,7 +301,7 @@ displays it at twice that size.</p>
     <span class="n">lcd</span><span class="o">.</span><span class="n">fill_circle</span><span class="p">(</span><span class="mi">160</span><span class="p">,</span> <span class="mi">85</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">GREEN</span><span class="p">)</span>
     <span class="n">lcd</span><span class="o">.</span><span class="n">rect</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">316</span><span class="p">,</span> <span class="mi">166</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">WHITE</span><span class="p">)</span>
     <span class="n">lcd</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-    <span class="k">while</span> <span class="n">lcd</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Quit"</span><span class="p">,</span> <span class="s2">"Escape"</span><span class="p">):</span>
+    <span class="k">while</span> <span class="n">lcd</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;Quit&quot;</span><span class="p">,</span> <span class="s2">&quot;Escape&quot;</span><span class="p">):</span>
         <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
 <span class="k">finally</span><span class="p">:</span>
     <span class="n">lcd</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>
@@ -291,12 +310,18 @@ displays it at twice that size.</p>
 </section>
 <section id="moving-between-desktop-and-board">
 <h2>Moving between desktop and board<a class="headerlink" href="#moving-between-desktop-and-board" title="Link to this heading"></a></h2>
+<p>Choose <strong>s3lcd_sdl2</strong> to reuse board configurations, image decoders,
+virtual pins and the full drawing API. The separate <strong>s3lcd/unix</strong>
+backend in the ESP32 repository provides a smaller SDL2 window with
+basic drawing, keyboard and controller input for <code class="docutils literal notranslate"><span class="pre">framebuf</span></code> programs.
+Both use the module name <code class="docutils literal notranslate"><span class="pre">s3lcd</span></code>. Build one backend per interpreter.</p>
 <p>Keep drawing code in one place and create the display in a platform-specific
 configuration module. Both platforms use <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">s3lcd</span></code>. Desktop rotation
 changes the logical orientation and scrolling can be applied at presentation.
-DMA and pipeline methods run synchronously. Physical bus constructors, panel
-modes and DMA buffer selection are specific to the board. Measure transfer
-timing and tearing on the target display.</p>
+The desktop accepts the same LCD bus constructors and runs DMA and
+pipeline methods synchronously. See <a class="reference internal" href="s3lcd.html"><span class="doc">s3lcd API reference</span></a> for board configuration
+options and <a class="reference internal" href="input.html"><span class="doc">Xbox, keyboard and mouse</span></a> for virtual pins. Measure transfer timing and
+tearing on the target display.</p>
 <div class="toctree-wrapper compound">
 <p class="caption" role="heading"><span class="caption-text">Desktop guide</span></p>
 <ul>
@@ -308,9 +333,11 @@ timing and tearing on the target display.</p>
 <li class="toctree-l2"><a class="reference internal" href="building.html#configure-desktop-features">Configure desktop features</a></li>
 <li class="toctree-l2"><a class="reference internal" href="building.html#legacy-visual-studio-build">Legacy Visual Studio build</a></li>
 <li class="toctree-l2"><a class="reference internal" href="building.html#rebuild-this-documentation">Rebuild this documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="building.html#maintaining-the-drawing-code">Maintaining the drawing code</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="modules.html">Included modules</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="modules.html#time-on-linux-and-windows">Time on Linux and Windows</a></li>
 <li class="toctree-l2"><a class="reference internal" href="modules.html#shared-modules">Shared modules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="modules.html#bundled-font-modules">Bundled font modules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="modules.html#linux-additions">Linux additions</a></li>
@@ -328,6 +355,7 @@ timing and tearing on the target display.</p>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="s3lcd.html">s3lcd API reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="s3lcd.html#board-configurations">Board configurations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="s3lcd.html#windows-and-buffers">Windows and buffers</a></li>
 <li class="toctree-l2"><a class="reference internal" href="s3lcd.html#colors-and-shapes">Colors and shapes</a></li>
 <li class="toctree-l2"><a class="reference internal" href="s3lcd.html#text">Text</a></li>

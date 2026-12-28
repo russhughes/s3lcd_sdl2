@@ -1,0 +1,14 @@
+The Sunless Vault and the raycasting examples use Kenney artwork (CC0).
+
+Tiny Dungeon 1.0     https://kenney.nl/assets/tiny-dungeon
+Input Prompts 1.5A   https://kenney.nl/assets/input-prompts
+CC0                  https://creativecommons.org/publicdomain/zero/1.0/
+
+The following fonts are distributed under the SIL Open Font License 1.1.
+See OFL.txt for the full text.
+
+NotoSansSC-Regular.otf
+© 2014-2020 Adobe (http://www.adobe.com/).
+
+LibreBaskerville-Regular.ttf
+Copyright (c) 2012, Pablo Impallari (www.impallari.com|impallari@gmail.com), Copyright (c) 2012, Rodrigo Fuenzalida (www.rfuenzalida.com|hello@rfuenzalida.com), with Reserved Font Name Libre Baskerville.

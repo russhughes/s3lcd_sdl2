@@ -46,7 +46,6 @@ mp_file_t *mp_file_from_file_obj(mp_obj_t file_obj) {
     file->readinto_fn = mp_load_attr(file->file_obj, MP_QSTR_readinto);
     file->write_fn = mp_load_attr(file->file_obj, MP_QSTR_write);
     file->seek_fn = mp_load_attr(file->file_obj, MP_QSTR_seek);
-    file->tell_fn = mp_load_attr(file->file_obj, MP_QSTR_tell);
 
     return file;
 }
@@ -86,6 +85,10 @@ off_t mp_seek(mp_file_t *file, off_t offset, int whence) {
 }
 
 off_t mp_tell(mp_file_t *file) {
+    // mpremote streams support reads and seeks but do not expose tell().
+    if (file->tell_fn == MP_OBJ_NULL) {
+        file->tell_fn = mp_load_attr(file->file_obj, MP_QSTR_tell);
+    }
     return mp_obj_get_int(mp_call_function_0(file->tell_fn));
 }
 

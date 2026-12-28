@@ -11,8 +11,46 @@ Use ``import sys`` and ``print(sys.implementation)`` to confirm that
 check for individual functions. The module name alone does not establish
 which optional functions are enabled.
 
-Both builds provide 112 import paths, including 35 fonts. Linux adds
-11 more for a total of 123.
+Both builds provide 113 import paths, including 35 fonts. Linux adds
+11 more for a total of 124.
+
+Time on Linux and Windows
+-------------------------
+
+The desktop profile reads the host UTC clock. Both ``time`` and ``utime``
+count from 1 January 2000, as on the ESP32-S3. ``time.time()`` returns whole
+seconds and ``time.time_ns()`` returns nanoseconds at microsecond resolution.
+Add 946684800 to whole seconds to convert to a Unix timestamp. The access,
+modification and change times in ``os.stat()`` use the same 2000 epoch as
+``time.time()``. Pass ``os.stat(path)[8]`` directly to ``time.localtime()``
+to get the UTC modification time. The files on disk keep their native
+timestamps.
+
+``localtime()`` and ``gmtime()`` both return eight UTC fields. The host time
+zone and daylight saving settings have no effect. Pass an integer timestamp
+or omit it to read the current time. ``mktime()`` accepts eight or nine
+fields and ignores the optional daylight saving flag.
+
+For programs shared with the ESP32-S3, keep dates within 1970 through 2099.
+Both desktop builds use the Gregorian calendar beyond that range, including
+the century rule that makes 2100 a common year. Outside the portable range,
+the board can wrap timestamps or interpret leap years differently.
+
+.. code-block:: python
+
+   import time
+
+   assert time.localtime(0) == (2000, 1, 1, 0, 0, 0, 5, 1)
+   year, month, day, hour, minute, second, weekday, yearday = time.localtime()
+
+For elapsed time, use ``ticks_diff()`` with ``ticks_ms()`` or ``ticks_us()``.
+Tick counters wrap at ``2**30``. The desktop simulates ``ticks_cpu()`` at the
+configured ``machine.freq()`` (240 MHz by default).
+
+``sleep()`` takes seconds and truncates to whole milliseconds as on the
+board. Use ``sleep_us()`` for shorter waits. All three sleep methods check
+elapsed time on a monotonic clock after waking. Host scheduling can extend
+a wait. Use the board for hardware timing measurements.
 
 Shared modules
 --------------
@@ -25,7 +63,7 @@ Shared modules
    collections  collections.defaultdict  colorsys  contextlib  copy
    datetime  deflate  errno  fnmatch  framebuf  functools  gc  gzip
    hashlib  heapq  html  inspect  io  itertools  json  keyword  logging
-   machine  marshal  math  micropython  operator  os  pathlib  platform
+   m5cores3  machine  marshal  math  micropython  operator  os  pathlib  platform
    pprint  random  re  s3lcd  s3raycast  select  shutil  stat  string
    string.templatelib  struct  sys  tarfile  tarfile.write  tempfile
    tft_buttons  tft_config  time  traceback  types  uasyncio

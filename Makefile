@@ -5,6 +5,7 @@ BUILD ?= build-sdl2-desktop
 DESKTOP := $(CURDIR)/desktop
 # Windows uses a different integer layout when frozen modules are enabled.
 WINDOWS_BUILD := $(BUILD)-frozen
+WINDOWS_DLL := $(MP)/ports/windows/$(WINDOWS_BUILD)/SDL2.dll
 PYTHON ?= python3
 MODULES := $(CURDIR)/src $(abspath $(RAYCAST))/src
 PACKAGE = $(PYTHON) utils/package_desktop.py --mp "$(MP)" --game "$(RAYCAST)"
@@ -22,6 +23,14 @@ endif
 .PHONY: all linux windows mpy-cross
 all: linux windows
 
+# Optional developer check. Standalone builds need no sibling checkout.
+S3LCD ?= ../s3lcd
+.PHONY: check-drawing
+check-drawing:
+	@set -e; for part in pixels lines fonts polygon; do \
+	    file=src/s3lcd_$$part.h; cmp "$$file" "$(S3LCD)/$$file"; \
+	done
+
 mpy-cross:
 	$(MAKE) -C "$(MP)/mpy-cross" BUILD=build CROSS_COMPILE=
 
@@ -35,5 +44,6 @@ windows: mpy-cross
 	$(MAKE) -C "$(MP)/ports/windows" BUILD="$(WINDOWS_BUILD)" CROSS_COMPILE="$(CROSS_COMPILE)" \
 	    VARIANT_DIR="$(DESKTOP)" \
 	    SDL2_DIR="$(abspath $(SDL2_DIR))" USER_C_MODULES="$(MODULES)"
-	cp "$(SDL2_DIR)/bin/SDL2.dll" "$(MP)/ports/windows/$(WINDOWS_BUILD)/"
+	# Wine may still have the previous DLL mapped. Replace it in one rename.
+	tmp="$(WINDOWS_DLL).$$$$"; cp "$(SDL2_DIR)/bin/SDL2.dll" "$$tmp" && mv -f "$$tmp" "$(WINDOWS_DLL)"
 	$(PACKAGE) windows "$(MP)/ports/windows/$(WINDOWS_BUILD)/micropython.exe" --sdl "$(SDL2_DIR)"

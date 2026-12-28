@@ -105,6 +105,8 @@ struct _pngle_t {
 	uint32_t drawing_x;
 	uint32_t drawing_y;
 
+	uint8_t stream_complete; // The zlib trailer was consumed and verified.
+
 	// interlace
 	uint_fast8_t interlace_pass;
 
@@ -189,6 +191,7 @@ void pngle_reset(pngle_t *pngle)
 	pngle->n_palettes = 0;
 	pngle->n_trans_palettes = 0;
 
+	pngle->stream_complete = 0;
 	tinfl_init(&pngle->inflator);
 }
 
@@ -383,6 +386,8 @@ static int set_interlace_pass(pngle_t *pngle, uint_fast8_t pass)
 	if (pngle->scanline_ringbuf) PNGLE_FREE(pngle->scanline_ringbuf);
 
 	if ((pngle->scanline_ringbuf = PNGLE_CALLOC(pngle->scanline_ringbuf_size, 1, "scanline ringbuf")) == NULL) return PNGLE_ERROR("Insufficient memory");
+	// The first row of every pass has an all-zero previous row.
+	memset(pngle->scanline_ringbuf, 0, pngle->scanline_ringbuf_size);
 
 	pngle->drawing_x = interlace_off_x[pngle->interlace_pass];
 	pngle->drawing_y = interlace_off_y[pngle->interlace_pass];
@@ -571,46 +576,35 @@ static int pngle_handle_chunk(pngle_t *pngle, const uint8_t *buf, size_t len)
 	case PNGLE_CHUNK_IDAT:
 		// parse & decode IDAT chunk
 		if (len < 1) return 0;
+		// Padding may continue into the next feed of this same chunk.
+		// The chunk reader includes all consumed bytes in the CRC.
+		if (pngle->stream_complete) return len;
 
-		debug_printf("[pngle]   Reading IDAT (len %zd / chunk remain %u)\n", len, pngle->chunk_remain);
+		// The 64-bit inflater can read the entire IDAT while output is
+		// still pending. Drain it even when no compressed bytes remain.
+		tinfl_status status;
+		do {
+			size_t in_bytes = len - consume;
+			size_t out_bytes = pngle->avail_out;
+			status = tinfl_decompress(&pngle->inflator, buf + consume, &in_bytes,
+				pngle->lz_buf, pngle->next_out, &out_bytes,
+				TINFL_FLAG_HAS_MORE_INPUT | TINFL_FLAG_PARSE_ZLIB_HEADER);
+			if (status < TINFL_STATUS_DONE) {
+				return PNGLE_ERROR("Failed to decompress the IDAT stream");
+			}
+			consume += in_bytes;
+			pngle->next_out += out_bytes;
+			pngle->avail_out -= out_bytes;
 
-		size_t in_bytes  = len;
-		size_t out_bytes = pngle->avail_out;
-
-		//debug_printf("[pngle]     in_bytes %zd, out_bytes %zd, next_out %p\n", in_bytes, out_bytes, pngle->next_out);
-
-		// XXX: tinfl_decompress always requires (next_out - lz_buf + avail_out) == TINFL_LZ_DICT_SIZE
-		tinfl_status status = tinfl_decompress(&pngle->inflator, (const mz_uint8 *)buf, &in_bytes, pngle->lz_buf, (mz_uint8 *)pngle->next_out, &out_bytes, TINFL_FLAG_HAS_MORE_INPUT | TINFL_FLAG_PARSE_ZLIB_HEADER);
-
-		//debug_printf("[pngle]       tinfl_decompress\n");
-		//debug_printf("[pngle]       => in_bytes %zd, out_bytes %zd, next_out %p, status %d\n", in_bytes, out_bytes, pngle->next_out, status);
-
-		if (status < TINFL_STATUS_DONE) {
-			// Decompression failed.
-			debug_printf("[pngle] tinfl_decompress() failed with status %d!\n", status);
-			return PNGLE_ERROR("Failed to decompress the IDAT stream");
-		}
-
-		pngle->next_out   += out_bytes;
-		pngle->avail_out  -= out_bytes;
-
-		// debug_printf("[pngle]         => avail_out %zd, next_out %p\n", pngle->avail_out, pngle->next_out);
-
-		if (status == TINFL_STATUS_DONE || pngle->avail_out == 0) {
-			// Output buffer is full, or decompression is done, so write buffer to output file.
-			// XXX: This is the only chance to process the buffer.
-			uint8_t *read_ptr = pngle->lz_buf;
-			size_t n = TINFL_LZ_DICT_SIZE - (size_t)pngle->avail_out;
-
-			// pngle_on_data() usually returns n, otherwise -1 on error
-			if (pngle_on_data(pngle, read_ptr, n) < 0) return -1;
-
-			// XXX: tinfl_decompress always requires (next_out - lz_buf + avail_out) == TINFL_LZ_DICT_SIZE
-			pngle->next_out = pngle->lz_buf;
-			pngle->avail_out = TINFL_LZ_DICT_SIZE;
-		}
-
-		consume = in_bytes;
+			if (status == TINFL_STATUS_DONE || pngle->avail_out == 0) {
+				size_t n = TINFL_LZ_DICT_SIZE - pngle->avail_out;
+				if (pngle_on_data(pngle, pngle->lz_buf, n) < 0) return -1;
+				pngle->next_out = pngle->lz_buf;
+				pngle->avail_out = TINFL_LZ_DICT_SIZE;
+			}
+		} while (status == TINFL_STATUS_HAS_MORE_OUTPUT);
+		pngle->stream_complete = status == TINFL_STATUS_DONE;
+		if (pngle->stream_complete) consume = len;
 		break;
 
 	case PNGLE_CHUNK_PLTE:
@@ -711,10 +705,15 @@ static int pngle_feed_internal(pngle_t *pngle, const uint8_t *buf, size_t len)
 			break;
 
 		case PNGLE_CHUNK_IDAT:
-			if (pngle->chunk_remain <= 0) return PNGLE_ERROR("Invalid IDAT chunk size");
+			if (pngle->stream_complete && pngle->chunk_remain) return PNGLE_ERROR("Unexpected IDAT after zlib stream");
 			if (pngle->channels == 0) return PNGLE_ERROR("No IHDR chunk is found");
 			if (pngle->hdr.color_type == 3 && pngle->palette == NULL) return PNGLE_ERROR("No PLTE chunk is found");
 
+			// Empty IDAT chunks still carry a CRC but supply no zlib input.
+			if (pngle->chunk_remain == 0) {
+				pngle->state = PNGLE_STATE_CRC;
+				break;
+			}
 			if (pngle->next_out == NULL) {
 				// Very first IDAT
 				pngle->next_out = pngle->lz_buf;
@@ -746,7 +745,7 @@ static int pngle_feed_internal(pngle_t *pngle, const uint8_t *buf, size_t len)
 			break;
 
 		case PNGLE_CHUNK_IEND:
-			if (pngle->next_out == NULL) return PNGLE_ERROR("No IDAT chunk is found");
+			if (!pngle->stream_complete) return PNGLE_ERROR("Incomplete IDAT stream");
 			if (pngle->chunk_remain > 0) return PNGLE_ERROR("Invalid IEND chunk size");
 			break;
 

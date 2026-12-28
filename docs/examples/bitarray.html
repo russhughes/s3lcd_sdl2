@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>bitarray.py &mdash; S3LCD_SDL2 0.1.0 documentation</title>
+  <title>bitarray.py &mdash; S3LCD_SDL2 0.2.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -14,9 +14,9 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=01f34227"></script>
-      <script src="../_static/doctools.js?v=9bcbadda"></script>
-      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="../_static/copybutton.js?v=f281be69"></script>
     <script src="../_static/js/theme.js"></script>
@@ -58,9 +58,11 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../building.html#legacy-visual-studio-build">Legacy Visual Studio build</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../building.html#rebuild-this-documentation">Rebuild this documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../building.html#maintaining-the-drawing-code">Maintaining the drawing code</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../modules.html">Included modules</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../modules.html#time-on-linux-and-windows">Time on Linux and Windows</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../modules.html#shared-modules">Shared modules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../modules.html#bundled-font-modules">Bundled font modules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../modules.html#linux-additions">Linux additions</a></li>
@@ -109,6 +111,13 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../s3lcd.html">s3lcd API reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../s3lcd.html#board-configurations">Board configurations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.SPI_BUS"><code class="docutils literal notranslate"><span class="pre">SPI_BUS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.I80_BUS"><code class="docutils literal notranslate"><span class="pre">I80_BUS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.RGB_BUS"><code class="docutils literal notranslate"><span class="pre">RGB_BUS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.ESPLCD"><code class="docutils literal notranslate"><span class="pre">ESPLCD</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../s3lcd.html#windows-and-buffers">Windows and buffers</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display"><code class="docutils literal notranslate"><span class="pre">Display</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.init"><code class="docutils literal notranslate"><span class="pre">Display.init()</span></code></a></li>
@@ -118,6 +127,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.height"><code class="docutils literal notranslate"><span class="pre">Display.height()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.rotation"><code class="docutils literal notranslate"><span class="pre">Display.rotation()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.reset"><code class="docutils literal notranslate"><span class="pre">Display.reset()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.inversion_mode"><code class="docutils literal notranslate"><span class="pre">Display.inversion_mode()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.idle_mode"><code class="docutils literal notranslate"><span class="pre">Display.idle_mode()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.dma_buffers"><code class="docutils literal notranslate"><span class="pre">Display.dma_buffers()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.show"><code class="docutils literal notranslate"><span class="pre">Display.show()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.save"><code class="docutils literal notranslate"><span class="pre">Display.save()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.pipeline"><code class="docutils literal notranslate"><span class="pre">Display.pipeline()</span></code></a></li>
@@ -253,13 +265,13 @@
 <blockquote>
 <div><p>An example using map_bitarray_to_rgb565 to draw sprites.</p>
 </div></blockquote>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos">  1</span><span class="sd">"""</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos">  1</span><span class="sd">&quot;&quot;&quot;</span>
 <span class="linenos">  2</span><span class="sd">bitarray.py</span>
 <span class="linenos">  3</span><span class="sd">===========</span>
 <span class="linenos">  4</span>
 <span class="linenos">  5</span><span class="sd">    An example using map_bitarray_to_rgb565 to draw sprites.</span>
 <span class="linenos">  6</span>
-<span class="linenos">  7</span><span class="sd">"""</span>
+<span class="linenos">  7</span><span class="sd">&quot;&quot;&quot;</span>
 <span class="linenos">  8</span>
 <span class="linenos">  9</span><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
 <span class="linenos"> 10</span><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
@@ -429,11 +441,11 @@
 <span class="linenos">174</span>
 <span class="linenos">175</span>
 <span class="linenos">176</span><span class="k">def</span><span class="w"> </span><span class="nf">overlaps</span><span class="p">(</span><span class="n">sprite_a</span><span class="p">,</span> <span class="n">sprite_b</span><span class="p">):</span>
-<span class="linenos">177</span><span class="w">    </span><span class="sd">"""</span>
+<span class="linenos">177</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="linenos">178</span><span class="sd">    Return True if two sprite rectangles overlap.</span>
 <span class="linenos">179</span>
 <span class="linenos">180</span><span class="sd">    Touching edges are not considered overlap.</span>
-<span class="linenos">181</span><span class="sd">    """</span>
+<span class="linenos">181</span><span class="sd">    &quot;&quot;&quot;</span>
 <span class="linenos">182</span>
 <span class="linenos">183</span>    <span class="k">return</span> <span class="p">(</span>
 <span class="linenos">184</span>        <span class="n">sprite_a</span><span class="o">.</span><span class="n">x</span> <span class="o">&lt;</span> <span class="n">sprite_b</span><span class="o">.</span><span class="n">x</span> <span class="o">+</span> <span class="n">sprite_b</span><span class="o">.</span><span class="n">width</span>
@@ -444,9 +456,9 @@
 <span class="linenos">189</span>
 <span class="linenos">190</span>
 <span class="linenos">191</span><span class="k">class</span><span class="w"> </span><span class="nc">Pacman</span><span class="p">:</span>
-<span class="linenos">192</span><span class="w">    </span><span class="sd">"""</span>
+<span class="linenos">192</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="linenos">193</span><span class="sd">    Track one Pac-Man sprite location and animation frame.</span>
-<span class="linenos">194</span><span class="sd">    """</span>
+<span class="linenos">194</span><span class="sd">    &quot;&quot;&quot;</span>
 <span class="linenos">195</span>
 <span class="linenos">196</span>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sprites</span><span class="p">,</span> <span class="n">display_width</span><span class="p">,</span> <span class="n">display_height</span><span class="p">):</span>
 <span class="linenos">197</span>        <span class="bp">self</span><span class="o">.</span><span class="n">width</span> <span class="o">=</span> <span class="n">SPRITE_WIDTH</span>
@@ -468,9 +480,9 @@
 <span class="linenos">213</span>        <span class="bp">self</span><span class="o">.</span><span class="n">y</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">max_y</span><span class="p">)</span>
 <span class="linenos">214</span>
 <span class="linenos">215</span>    <span class="k">def</span><span class="w"> </span><span class="nf">move</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">max_x</span><span class="p">):</span>
-<span class="linenos">216</span><span class="w">        </span><span class="sd">"""</span>
+<span class="linenos">216</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="linenos">217</span><span class="sd">        Move the sprite one pixel to the right and update animation.</span>
-<span class="linenos">218</span><span class="sd">        """</span>
+<span class="linenos">218</span><span class="sd">        &quot;&quot;&quot;</span>
 <span class="linenos">219</span>
 <span class="linenos">220</span>        <span class="bp">self</span><span class="o">.</span><span class="n">frame</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">frame</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="n">SPRITE_FRAMES</span>
 <span class="linenos">221</span>        <span class="bp">self</span><span class="o">.</span><span class="n">x</span> <span class="o">+=</span> <span class="mi">1</span>
@@ -480,9 +492,9 @@
 <span class="linenos">225</span>            <span class="bp">self</span><span class="o">.</span><span class="n">frame</span> <span class="o">=</span> <span class="n">BLANK_FRAME</span>
 <span class="linenos">226</span>
 <span class="linenos">227</span>    <span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tft</span><span class="p">,</span> <span class="n">frames</span><span class="p">):</span>
-<span class="linenos">228</span><span class="w">        </span><span class="sd">"""</span>
-<span class="linenos">229</span><span class="sd">        Draw the sprite's current frame.</span>
-<span class="linenos">230</span><span class="sd">        """</span>
+<span class="linenos">228</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos">229</span><span class="sd">        Draw the sprite&#39;s current frame.</span>
+<span class="linenos">230</span><span class="sd">        &quot;&quot;&quot;</span>
 <span class="linenos">231</span>
 <span class="linenos">232</span>        <span class="n">tft</span><span class="o">.</span><span class="n">blit_buffer</span><span class="p">(</span>
 <span class="linenos">233</span>            <span class="n">frames</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">frame</span><span class="p">],</span>
@@ -494,9 +506,9 @@
 <span class="linenos">239</span>
 <span class="linenos">240</span>
 <span class="linenos">241</span><span class="k">def</span><span class="w"> </span><span class="nf">create_frames</span><span class="p">(</span><span class="n">tft</span><span class="p">):</span>
-<span class="linenos">242</span><span class="w">    </span><span class="sd">"""</span>
+<span class="linenos">242</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="linenos">243</span><span class="sd">    Convert 1-bit sprite bitmaps into RGB565 blitable buffers.</span>
-<span class="linenos">244</span><span class="sd">    """</span>
+<span class="linenos">244</span><span class="sd">    &quot;&quot;&quot;</span>
 <span class="linenos">245</span>
 <span class="linenos">246</span>    <span class="n">frames</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="linenos">247</span>
@@ -517,9 +529,9 @@
 <span class="linenos">262</span>
 <span class="linenos">263</span>
 <span class="linenos">264</span><span class="k">def</span><span class="w"> </span><span class="nf">create_sprites</span><span class="p">(</span><span class="n">display_width</span><span class="p">,</span> <span class="n">display_height</span><span class="p">):</span>
-<span class="linenos">265</span><span class="w">    </span><span class="sd">"""</span>
+<span class="linenos">265</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="linenos">266</span><span class="sd">    Create randomly placed Pac-Man sprites.</span>
-<span class="linenos">267</span><span class="sd">    """</span>
+<span class="linenos">267</span><span class="sd">    &quot;&quot;&quot;</span>
 <span class="linenos">268</span>
 <span class="linenos">269</span>    <span class="n">sprite_count</span> <span class="o">=</span> <span class="n">display_width</span> <span class="o">//</span> <span class="n">SPRITE_WIDTH</span>
 <span class="linenos">270</span>    <span class="n">sprite_count</span> <span class="o">*=</span> <span class="n">display_height</span> <span class="o">//</span> <span class="n">SPRITE_HEIGHT</span>
@@ -534,9 +546,9 @@
 <span class="linenos">279</span>
 <span class="linenos">280</span>
 <span class="linenos">281</span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
-<span class="linenos">282</span><span class="w">    </span><span class="sd">"""</span>
+<span class="linenos">282</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="linenos">283</span><span class="sd">    Draw sprites using map_bitarray_to_rgb565.</span>
-<span class="linenos">284</span><span class="sd">    """</span>
+<span class="linenos">284</span><span class="sd">    &quot;&quot;&quot;</span>
 <span class="linenos">285</span>
 <span class="linenos">286</span>    <span class="n">tft</span> <span class="o">=</span> <span class="kc">None</span>
 <span class="linenos">287</span>

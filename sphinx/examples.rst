@@ -57,7 +57,7 @@ arrows, attack with Space and guard with Q. Esc opens the menu. See
      - ``The Sunless Vault.cmd``
 
 The game sources live in ``raycast_examples/``. Vault starts through
-``unix/play.py`` on both platforms, using its own display and gamepad
+``desktop/play.py`` on both platforms, using its own display and gamepad
 adapters. The display demos live in ``examples/``.
 
 Example source code

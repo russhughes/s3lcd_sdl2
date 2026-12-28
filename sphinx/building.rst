@@ -10,8 +10,13 @@ Prepare the source tree
 -----------------------
 
 Place these three checkouts side by side and run the commands from
-``s3lcd_sdl2``. Use the s3raycast checkout with ``raycast_examples/``
-and the desktop launchers in ``unix/``.
+``s3lcd_sdl2``. Use v0.2.0 of both s3lcd_sdl2 and s3raycast. The game checkout supplies ``raycast_examples/``
+and ``desktop/package.txt``. This manifest lists the runtime files copied into
+each archive, including the keyboard, controller and display adapters in
+``desktop/``. Keep it up to date when changing game dependencies.
+During upgrades the packager moves the retired ``unix/play.py``,
+``unix/s3pad.py`` and ``unix/tft_config.py`` into a backup directory under
+``NOTES/`` and prints its location. Distribute the fresh archives.
 
 .. code-block:: text
 
@@ -21,7 +26,12 @@ and the desktop launchers in ``unix/``.
        s3raycast/
 
 Both targets use Git, GNU Make, a host C compiler and Python 3.8 or newer.
-Make builds the host ``mpy-cross`` compiler first. Initialize the shared
+Make builds the host ``mpy-cross`` compiler first. The desktop profile adapts
+the three POSIX file timestamps in a build copy of MicroPython's
+``extmod/vfs_posix.c``. If you upgrade MicroPython and the timestamp check
+fails, review those conversions in ``desktop/mpconfigvariant.mk``.
+
+Initialize the shared
 library checkout even when building Windows alone.
 
 .. code-block:: sh
@@ -67,6 +77,8 @@ Extract ``builds/s3lcd-win64.zip`` on Windows. Keep ``SDL2.dll`` beside
 
    micropython.exe -c "import s3lcd, s3raycast, framebuf, random; print(random.randint(1, 6))"
 
+The Windows build replaces ``SDL2.dll`` by renaming a completed copy. This
+keeps the previous DLL intact for programs already running under Wine.
 The Windows package has been tested under Wine with SDL dummy video.
 Native Windows display and controller testing is pending.
 
@@ -142,3 +154,43 @@ documentation dependencies installed.
 The script builds the hand-edited sources in ``sphinx/``, treats warnings
 as errors and copies successful HTML output to ``docs/``. Open
 ``docs/index.html`` locally. This step does not publish to a server.
+
+Maintaining the drawing code
+----------------------------
+
+Each repository builds from its own copy of the drawing helpers. The
+optional comparison requires both checkouts and the ``cmp`` utility.
+Run it from the ``s3lcd_sdl2`` root after changing a shared header.
+
+.. code-block:: sh
+
+   make check-drawing
+   # For a checkout elsewhere
+   make check-drawing S3LCD=/path/to/s3lcd
+
+The target reports the first difference and leaves both trees unchanged.
+
+.. list-table::
+   :header-rows: 1
+
+   * - File in ``src/``
+     - Responsibility
+   * - ``s3lcd.c``
+     - MicroPython bindings, SDL window, input and presentation
+   * - ``s3lcd.h``
+     - Port-specific display state and C declarations
+   * - ``s3lcd_pixels.h``
+     - RGB565 blending, clipping and buffer operations
+   * - ``s3lcd_lines.h``
+     - Line clipping, wrapping and shared endpoints
+   * - ``s3lcd_fonts.h``
+     - Glyph lookup, vector strokes and per-glyph coverage
+   * - ``s3lcd_polygon.h``
+     - Rotation, edge intersections, outlines and fills
+
+Keep SDL window handling and ESP32 panel transfers in their respective
+ports. After editing shared code, rebuild both desktop targets and the
+affected board firmware. Compare RGB565 output for the same clipped lines,
+wrapped text and rotated polygons, including translucent drawing.
+Use ``SDL_VIDEODRIVER=dummy`` for headless checks. Test window input
+interactively and measure transfer timing on the physical panel.

@@ -1,5 +1,6 @@
 # Add all C files to SRC_USERMOD.
 SRC_USERMOD += $(USERMOD_DIR)/s3lcd.c
+SRC_USERMOD += $(USERMOD_DIR)/desktop_buses.c
 SRC_USERMOD += $(USERMOD_DIR)/mpfile.c
 SRC_USERMOD += $(USERMOD_DIR)/jpg/tjpgd565.c
 SRC_USERMOD += $(USERMOD_DIR)/png/pngle.c

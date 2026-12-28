@@ -41,7 +41,7 @@ a controller is attached. It returns an 11-item tuple in this order.
      - True when the SDL window has keyboard focus. The application decides whether to pause.
 
 Each SDL button index becomes a mask with ``1 << index``. For example,
-``buttons & 4`` tests X. In The Sunless Vault, ``unix/s3pad.py`` also
+``buttons & 4`` tests X. In The Sunless Vault, ``desktop/s3pad.py`` also
 maps the following keys to controller actions.
 
 .. list-table::
@@ -109,6 +109,8 @@ filters small movements around the stick center.
 If ``name`` stays ``None``, check whether the operating system sees the
 controller and whether it is still connected to another device. Reconnect
 it while the sample runs. Vault pauses on disconnect or loss of focus.
+Release held keys and buttons before pressing Enter or A to resume.
+The keyboard remains available while a controller is disconnected.
 
 Detailed events
 ---------------
@@ -124,9 +126,9 @@ type before reading additional fields.
 * ``SDL_MOUSEBUTTONDOWN`` and ``SDL_MOUSEBUTTONUP`` return
   ``(type, x, y, button)``. Compare the button with ``SDL_BUTTON_LEFT``,
   ``SDL_BUTTON_MIDDLE`` or ``SDL_BUTTON_RIGHT``.
-* For ``SDL_MOUSEWHEEL`` use only ``event[:4]`` for the type, horizontal
-  delta, vertical delta and direction. The driver divides both deltas by
-  the horizontal scale. The remaining fields are unused.
+* For ``SDL_MOUSEWHEEL``, ``event[:4]`` contains the type, horizontal
+  delta, vertical delta and direction. Wheel deltas are independent of
+  window scale. The four remaining fields contain ``None``.
 * Other events return ``(type,)``. ``SDL_QUIT`` raises ``SystemExit``.
 
 ``get_mouse()`` returns the last window coordinates cached by automatic
@@ -138,6 +140,7 @@ Virtual pins
 
 .. py:class:: s3lcd.Pin(id=0, mode=Pin.IN, pull=Pin.PULL_NONE, *, value=0, alt=0)
 
+   The packaged interpreters also expose this class as ``machine.Pin``.
    Map an input pin to a key or mouse button. The ID labels the virtual
    pin. Output writes have no effect. See :doc:`configs` for the supplied
    button mappings.
@@ -152,7 +155,19 @@ Virtual pins
 
    Read an integer input level. For a simple active-high button use
    ``pin = s3lcd.Pin(0)`` followed by ``pin.bind_key("Space")``.
-   Poll SDL regularly so the keyboard state updates.
+   A bound pin refreshes SDL input state when read. Calling ``pin()``
+   is equivalent to ``pin.value()``. Continue polling for window events.
+
+   .. code-block:: python
+
+      import s3lcd
+      from machine import Pin
+
+      fire = Pin(0, Pin.IN, Pin.PULL_UP)
+      fire.bind_key("Space")
+      back = Pin(1, Pin.IN, Pin.PULL_UP)
+      back.bind_mouse(s3lcd.SDL_BUTTON_LEFT)
+      # Both inputs read 1 when released and 0 when pressed.
 
 .. py:method:: s3lcd.Pin.init(mode=Pin.IN, pull=Pin.PULL_NONE)
                s3lcd.Pin.set_pull(pull)
@@ -161,6 +176,6 @@ Virtual pins
 
    ``init`` can change the pull setting. ``info()`` returns
    ``(pull, scancode, mouse_button)``. ``deinit()`` is a compatibility
-   call. The current driver stores constructor pull values differently
-   from ``set_pull()``. For active-low keys use the constructor pattern
-   in ``lib/tft_buttons.py`` and verify the released level.
+   call. Use ``Pin.PULL_UP`` for active-low input. Use ``Pin.PULL_DOWN``,
+   ``Pin.PULL_NONE`` or ``None`` for active-high input. The constructor,
+   ``init()`` and ``set_pull()`` use the same values.

@@ -4,6 +4,7 @@ add_library(usermod_s3lcd_sdl2 INTERFACE)
 # Add our source files to the lib
 target_sources(usermod_s3lcd_sdl2 INTERFACE
     ${CMAKE_CURRENT_LIST_DIR}/s3lcd.c
+    ${CMAKE_CURRENT_LIST_DIR}/desktop_buses.c
     ${CMAKE_CURRENT_LIST_DIR}/mpfile.c
     ${CMAKE_CURRENT_LIST_DIR}/jpg/tjpgd565.c
     ${CMAKE_CURRENT_LIST_DIR}/png/pngle.c

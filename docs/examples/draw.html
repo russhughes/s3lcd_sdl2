@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>draw.py &mdash; S3LCD_SDL2 0.1.0 documentation</title>
+  <title>draw.py &mdash; S3LCD_SDL2 0.2.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -14,9 +14,9 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=01f34227"></script>
-      <script src="../_static/doctools.js?v=9bcbadda"></script>
-      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="../_static/copybutton.js?v=f281be69"></script>
     <script src="../_static/js/theme.js"></script>
@@ -58,9 +58,11 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../building.html#legacy-visual-studio-build">Legacy Visual Studio build</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../building.html#rebuild-this-documentation">Rebuild this documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../building.html#maintaining-the-drawing-code">Maintaining the drawing code</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../modules.html">Included modules</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../modules.html#time-on-linux-and-windows">Time on Linux and Windows</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../modules.html#shared-modules">Shared modules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../modules.html#bundled-font-modules">Bundled font modules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../modules.html#linux-additions">Linux additions</a></li>
@@ -109,6 +111,13 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../s3lcd.html">s3lcd API reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../s3lcd.html#board-configurations">Board configurations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.SPI_BUS"><code class="docutils literal notranslate"><span class="pre">SPI_BUS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.I80_BUS"><code class="docutils literal notranslate"><span class="pre">I80_BUS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.RGB_BUS"><code class="docutils literal notranslate"><span class="pre">RGB_BUS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.ESPLCD"><code class="docutils literal notranslate"><span class="pre">ESPLCD</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../s3lcd.html#windows-and-buffers">Windows and buffers</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display"><code class="docutils literal notranslate"><span class="pre">Display</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.init"><code class="docutils literal notranslate"><span class="pre">Display.init()</span></code></a></li>
@@ -118,6 +127,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.height"><code class="docutils literal notranslate"><span class="pre">Display.height()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.rotation"><code class="docutils literal notranslate"><span class="pre">Display.rotation()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.reset"><code class="docutils literal notranslate"><span class="pre">Display.reset()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.inversion_mode"><code class="docutils literal notranslate"><span class="pre">Display.inversion_mode()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.idle_mode"><code class="docutils literal notranslate"><span class="pre">Display.idle_mode()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.dma_buffers"><code class="docutils literal notranslate"><span class="pre">Display.dma_buffers()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.show"><code class="docutils literal notranslate"><span class="pre">Display.show()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.save"><code class="docutils literal notranslate"><span class="pre">Display.save()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.pipeline"><code class="docutils literal notranslate"><span class="pre">Display.pipeline()</span></code></a></li>
@@ -253,13 +265,13 @@
 <blockquote>
 <div><p>Decode and draw text using lines from a Hershey font module.</p>
 </div></blockquote>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos">  1</span><span class="sd">"""</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos">  1</span><span class="sd">&quot;&quot;&quot;</span>
 <span class="linenos">  2</span><span class="sd">draw.py</span>
 <span class="linenos">  3</span><span class="sd">=======</span>
 <span class="linenos">  4</span>
 <span class="linenos">  5</span><span class="sd">    Decode and draw text using lines from a Hershey font module.</span>
 <span class="linenos">  6</span>
-<span class="linenos">  7</span><span class="sd">"""</span>
+<span class="linenos">  7</span><span class="sd">&quot;&quot;&quot;</span>
 <span class="linenos">  8</span>
 <span class="linenos">  9</span><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="linenos"> 10</span>
@@ -278,25 +290,25 @@
 <span class="linenos"> 23</span>
 <span class="linenos"> 24</span>
 <span class="linenos"> 25</span><span class="k">def</span><span class="w"> </span><span class="nf">_u8</span><span class="p">(</span><span class="n">buf</span><span class="p">,</span> <span class="n">offset</span><span class="p">):</span>
-<span class="linenos"> 26</span><span class="w">    </span><span class="sd">"""</span>
+<span class="linenos"> 26</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="linenos"> 27</span><span class="sd">    Return unsigned byte at offset.</span>
-<span class="linenos"> 28</span><span class="sd">    """</span>
+<span class="linenos"> 28</span><span class="sd">    &quot;&quot;&quot;</span>
 <span class="linenos"> 29</span>
 <span class="linenos"> 30</span>    <span class="k">return</span> <span class="n">buf</span><span class="p">[</span><span class="n">offset</span><span class="p">]</span> <span class="o">&amp;</span> <span class="mh">0xFF</span>
 <span class="linenos"> 31</span>
 <span class="linenos"> 32</span>
 <span class="linenos"> 33</span><span class="k">def</span><span class="w"> </span><span class="nf">_u16</span><span class="p">(</span><span class="n">buf</span><span class="p">,</span> <span class="n">offset</span><span class="p">):</span>
-<span class="linenos"> 34</span><span class="w">    </span><span class="sd">"""</span>
+<span class="linenos"> 34</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="linenos"> 35</span><span class="sd">    Return unsigned 16-bit little-endian value at offset.</span>
-<span class="linenos"> 36</span><span class="sd">    """</span>
+<span class="linenos"> 36</span><span class="sd">    &quot;&quot;&quot;</span>
 <span class="linenos"> 37</span>
 <span class="linenos"> 38</span>    <span class="k">return</span> <span class="n">_u8</span><span class="p">(</span><span class="n">buf</span><span class="p">,</span> <span class="n">offset</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">_u8</span><span class="p">(</span><span class="n">buf</span><span class="p">,</span> <span class="n">offset</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="mi">8</span><span class="p">)</span>
 <span class="linenos"> 39</span>
 <span class="linenos"> 40</span>
 <span class="linenos"> 41</span><span class="k">def</span><span class="w"> </span><span class="nf">_s8</span><span class="p">(</span><span class="n">buf</span><span class="p">,</span> <span class="n">offset</span><span class="p">):</span>
-<span class="linenos"> 42</span><span class="w">    </span><span class="sd">"""</span>
+<span class="linenos"> 42</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="linenos"> 43</span><span class="sd">    Return signed byte at offset.</span>
-<span class="linenos"> 44</span><span class="sd">    """</span>
+<span class="linenos"> 44</span><span class="sd">    &quot;&quot;&quot;</span>
 <span class="linenos"> 45</span>
 <span class="linenos"> 46</span>    <span class="n">value</span> <span class="o">=</span> <span class="n">buf</span><span class="p">[</span><span class="n">offset</span><span class="p">]</span> <span class="o">&amp;</span> <span class="mh">0xFF</span>
 <span class="linenos"> 47</span>
@@ -307,20 +319,20 @@
 <span class="linenos"> 52</span>
 <span class="linenos"> 53</span>
 <span class="linenos"> 54</span><span class="k">def</span><span class="w"> </span><span class="nf">scaled</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">scale</span><span class="p">):</span>
-<span class="linenos"> 55</span><span class="w">    </span><span class="sd">"""</span>
+<span class="linenos"> 55</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="linenos"> 56</span><span class="sd">    Scale a Hershey coordinate and round to the nearest integer.</span>
-<span class="linenos"> 57</span><span class="sd">    """</span>
+<span class="linenos"> 57</span><span class="sd">    &quot;&quot;&quot;</span>
 <span class="linenos"> 58</span>
 <span class="linenos"> 59</span>    <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">scale</span> <span class="o">*</span> <span class="n">value</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span>
 <span class="linenos"> 60</span>
 <span class="linenos"> 61</span>
 <span class="linenos"> 62</span><span class="k">def</span><span class="w"> </span><span class="nf">draw_hershey</span><span class="p">(</span><span class="n">tft</span><span class="p">,</span> <span class="n">font</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">s3lcd</span><span class="o">.</span><span class="n">RED</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mf">1.0</span><span class="p">):</span>
-<span class="linenos"> 63</span><span class="w">    </span><span class="sd">"""</span>
+<span class="linenos"> 63</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="linenos"> 64</span><span class="sd">    Draw text using a Hershey vector font.</span>
 <span class="linenos"> 65</span>
 <span class="linenos"> 66</span><span class="sd">    The display is updated after each line segment so the drawing process</span>
 <span class="linenos"> 67</span><span class="sd">    is visible.</span>
-<span class="linenos"> 68</span><span class="sd">    """</span>
+<span class="linenos"> 68</span><span class="sd">    &quot;&quot;&quot;</span>
 <span class="linenos"> 69</span>
 <span class="linenos"> 70</span>    <span class="n">index</span> <span class="o">=</span> <span class="n">font</span><span class="o">.</span><span class="n">INDEX</span>
 <span class="linenos"> 71</span>    <span class="n">font_data</span> <span class="o">=</span> <span class="n">font</span><span class="o">.</span><span class="n">FONT</span>
@@ -377,9 +389,9 @@
 <span class="linenos">122</span>
 <span class="linenos">123</span>
 <span class="linenos">124</span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
-<span class="linenos">125</span><span class="w">    </span><span class="sd">"""</span>
+<span class="linenos">125</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="linenos">126</span><span class="sd">    Initialize the display and draw text using a Hershey font.</span>
-<span class="linenos">127</span><span class="sd">    """</span>
+<span class="linenos">127</span><span class="sd">    &quot;&quot;&quot;</span>
 <span class="linenos">128</span>
 <span class="linenos">129</span>    <span class="n">tft</span> <span class="o">=</span> <span class="kc">None</span>
 <span class="linenos">130</span>
@@ -391,7 +403,7 @@
 <span class="linenos">136</span>        <span class="n">draw_hershey</span><span class="p">(</span>
 <span class="linenos">137</span>            <span class="n">tft</span><span class="p">,</span>
 <span class="linenos">138</span>            <span class="n">scripts</span><span class="p">,</span>
-<span class="linenos">139</span>            <span class="s2">"Hello"</span><span class="p">,</span>
+<span class="linenos">139</span>            <span class="s2">&quot;Hello&quot;</span><span class="p">,</span>
 <span class="linenos">140</span>            <span class="mi">60</span><span class="p">,</span>
 <span class="linenos">141</span>            <span class="mi">100</span><span class="p">,</span>
 <span class="linenos">142</span>            <span class="n">s3lcd</span><span class="o">.</span><span class="n">RED</span><span class="p">,</span>

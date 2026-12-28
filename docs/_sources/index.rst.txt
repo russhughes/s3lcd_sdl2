@@ -5,6 +5,13 @@ Draw into an RGB565 framebuffer from MicroPython and view the result in
 an SDL2 window. The Linux and Windows packages include the display driver,
 fonts, controller input, graphical examples and two playable games.
 
+.. note::
+
+   Extract the v0.2.0 package into a new directory. This release includes
+   board configurations, emulated buses and the ESP32-S3 time epoch.
+   When upgrading, replace any use of the integer result from ``show()``
+   with ``show(0)``. A bare ``show()`` now returns ``None``.
+
 .. figure:: _static/tiny_toasters.png
    :align: center
    :alt: Flying toasters rendered by the desktop display driver
@@ -61,12 +68,19 @@ displays it at twice that size.
 Moving between desktop and board
 --------------------------------
 
+Choose **s3lcd_sdl2** to reuse board configurations, image decoders,
+virtual pins and the full drawing API. The separate **s3lcd/unix**
+backend in the ESP32 repository provides a smaller SDL2 window with
+basic drawing, keyboard and controller input for ``framebuf`` programs.
+Both use the module name ``s3lcd``. Build one backend per interpreter.
+
 Keep drawing code in one place and create the display in a platform-specific
 configuration module. Both platforms use ``import s3lcd``. Desktop rotation
 changes the logical orientation and scrolling can be applied at presentation.
-DMA and pipeline methods run synchronously. Physical bus constructors, panel
-modes and DMA buffer selection are specific to the board. Measure transfer
-timing and tearing on the target display.
+The desktop accepts the same LCD bus constructors and runs DMA and
+pipeline methods synchronously. See :doc:`s3lcd` for board configuration
+options and :doc:`input` for virtual pins. Measure transfer timing and
+tearing on the target display.
 
 .. toctree::
    :maxdepth: 2

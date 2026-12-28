@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>s3lcd API reference &mdash; S3LCD_SDL2 0.1.0 documentation</title>
+  <title>s3lcd API reference &mdash; S3LCD_SDL2 0.2.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -14,9 +14,9 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=01f34227"></script>
-      <script src="_static/doctools.js?v=9bcbadda"></script>
-      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="_static/copybutton.js?v=f281be69"></script>
     <script src="_static/js/theme.js"></script>
@@ -58,9 +58,11 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="building.html#legacy-visual-studio-build">Legacy Visual Studio build</a></li>
 <li class="toctree-l2"><a class="reference internal" href="building.html#rebuild-this-documentation">Rebuild this documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="building.html#maintaining-the-drawing-code">Maintaining the drawing code</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="modules.html">Included modules</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="modules.html#time-on-linux-and-windows">Time on Linux and Windows</a></li>
 <li class="toctree-l2"><a class="reference internal" href="modules.html#shared-modules">Shared modules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="modules.html#bundled-font-modules">Bundled font modules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="modules.html#linux-additions">Linux additions</a></li>
@@ -109,6 +111,13 @@
 </ul>
 </li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">s3lcd API reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#board-configurations">Board configurations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#s3lcd.SPI_BUS"><code class="docutils literal notranslate"><span class="pre">SPI_BUS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#s3lcd.I80_BUS"><code class="docutils literal notranslate"><span class="pre">I80_BUS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#s3lcd.RGB_BUS"><code class="docutils literal notranslate"><span class="pre">RGB_BUS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#s3lcd.ESPLCD"><code class="docutils literal notranslate"><span class="pre">ESPLCD</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="#windows-and-buffers">Windows and buffers</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#s3lcd.Display"><code class="docutils literal notranslate"><span class="pre">Display</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#s3lcd.Display.init"><code class="docutils literal notranslate"><span class="pre">Display.init()</span></code></a></li>
@@ -118,6 +127,9 @@
 <li class="toctree-l3"><a class="reference internal" href="#s3lcd.Display.height"><code class="docutils literal notranslate"><span class="pre">Display.height()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#s3lcd.Display.rotation"><code class="docutils literal notranslate"><span class="pre">Display.rotation()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#s3lcd.Display.reset"><code class="docutils literal notranslate"><span class="pre">Display.reset()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#s3lcd.Display.inversion_mode"><code class="docutils literal notranslate"><span class="pre">Display.inversion_mode()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#s3lcd.Display.idle_mode"><code class="docutils literal notranslate"><span class="pre">Display.idle_mode()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#s3lcd.Display.dma_buffers"><code class="docutils literal notranslate"><span class="pre">Display.dma_buffers()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#s3lcd.Display.show"><code class="docutils literal notranslate"><span class="pre">Display.show()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#s3lcd.Display.save"><code class="docutils literal notranslate"><span class="pre">Display.save()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#s3lcd.Display.pipeline"><code class="docutils literal notranslate"><span class="pre">Display.pipeline()</span></code></a></li>
@@ -247,15 +259,74 @@
 the top left. Positive x moves right and positive y moves down. Distances
 are logical pixels even when the window is enlarged. Call <code class="docutils literal notranslate"><span class="pre">show()</span></code> to
 present the frame.</p>
+<p>This reference covers v0.2.0. Rebuild native extensions with the new
+<code class="docutils literal notranslate"><span class="pre">s3lcd.h</span></code>. Replace <code class="docutils literal notranslate"><span class="pre">frame_buffer_size</span></code> with <code class="docutils literal notranslate"><span class="pre">frame_buffer_size_bytes</span></code>
+and <code class="docutils literal notranslate"><span class="pre">rotations_len</span></code> with <code class="docutils literal notranslate"><span class="pre">rotation_count</span></code>. Desktop DMA emulation uses
+<code class="docutils literal notranslate"><span class="pre">dma_rows</span></code> and <code class="docutils literal notranslate"><span class="pre">dma_buffer_count</span></code> without a hardware DMA buffer.
+The panel gap and mirror fields and <code class="docutils literal notranslate"><span class="pre">COLOR565_R</span></code>, <code class="docutils literal notranslate"><span class="pre">COLOR565_G</span></code> and
+<code class="docutils literal notranslate"><span class="pre">COLOR565_B</span></code> masks have been removed.</p>
 <p>Pass drawing arguments by position. The defaults below show which trailing
 arguments you can omit. The constructor accepts keywords, and the JPEG
 methods accept <code class="docutils literal notranslate"><span class="pre">detailed_errors</span></code> by keyword. Drawing methods return
 <code class="docutils literal notranslate"><span class="pre">None</span></code> unless a return value is listed.</p>
+<section id="board-configurations">
+<h2>Board configurations<a class="headerlink" href="#board-configurations" title="Link to this heading"></a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="s3lcd.SPI_BUS">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">s3lcd.</span></span><span class="sig-name descname"><span class="pre">SPI_BUS</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.SPI_BUS" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="s3lcd.I80_BUS">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">s3lcd.</span></span><span class="sig-name descname"><span class="pre">I80_BUS</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.I80_BUS" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="s3lcd.RGB_BUS">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">s3lcd.</span></span><span class="sig-name descname"><span class="pre">RGB_BUS</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.RGB_BUS" title="Link to this definition"></a></dt>
+<dd><p>Each constructor returns a bus object for use with <code class="docutils literal notranslate"><span class="pre">ESPLCD</span></code>.
+The desktop accepts arbitrary bus arguments without validating wiring,
+clock speeds, synchronization signals or DMA settings.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="s3lcd.ESPLCD">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">s3lcd.</span></span><span class="sig-name descname"><span class="pre">ESPLCD</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bus</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">rotation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rotations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.ESPLCD" title="Link to this definition"></a></dt>
+<dd><p>Pass the bus first or use <code class="docutils literal notranslate"><span class="pre">bus=</span></code>. Desktop keywords such as <code class="docutils literal notranslate"><span class="pre">scale</span></code>
+and <code class="docutils literal notranslate"><span class="pre">title</span></code> also work with a bus. The initial rotation sets the logical
+dimensions before <code class="docutils literal notranslate"><span class="pre">init()</span></code>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">s3lcd</span>
+
+<span class="n">bus</span> <span class="o">=</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">I80_BUS</span><span class="p">((</span><span class="mi">39</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">41</span><span class="p">,</span> <span class="mi">42</span><span class="p">,</span> <span class="mi">45</span><span class="p">,</span> <span class="mi">46</span><span class="p">,</span> <span class="mi">47</span><span class="p">,</span> <span class="mi">48</span><span class="p">),</span> <span class="n">dc</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">wr</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">lcd</span> <span class="o">=</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">ESPLCD</span><span class="p">(</span><span class="n">bus</span><span class="p">,</span> <span class="mi">170</span><span class="p">,</span> <span class="mi">320</span><span class="p">,</span> <span class="n">rotation</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">reset</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="k">assert</span> <span class="p">(</span><span class="n">lcd</span><span class="o">.</span><span class="n">width</span><span class="p">(),</span> <span class="n">lcd</span><span class="o">.</span><span class="n">height</span><span class="p">())</span> <span class="o">==</span> <span class="p">(</span><span class="mi">320</span><span class="p">,</span> <span class="mi">170</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>A custom <code class="docutils literal notranslate"><span class="pre">rotations</span></code> table supplies 1 to 255 seven-field entries.
+Each entry starts with the logical width and height and must preserve
+the pixel count. The constructor indexes the full table, so the ESP32-S3
+Box can select its fifth entry with <code class="docutils literal notranslate"><span class="pre">rotation=4</span></code>. Later calls to
+<code class="docutils literal notranslate"><span class="pre">rotation(n)</span></code> use <code class="docutils literal notranslate"><span class="pre">n</span></code> modulo four. Short tables repeat. SDL ignores
+panel gaps, axis flags and mirroring.</p>
+<p>The constructor accepts and ignores <code class="docutils literal notranslate"><span class="pre">reset</span></code>, <code class="docutils literal notranslate"><span class="pre">custom_init</span></code>,
+<code class="docutils literal notranslate"><span class="pre">color_space</span></code>, <code class="docutils literal notranslate"><span class="pre">inversion_mode</span></code> and <code class="docutils literal notranslate"><span class="pre">idle_mode</span></code>. Call the display
+mode methods explicitly to preview color effects. The bus type,
+<code class="docutils literal notranslate"><span class="pre">software_rotation</span></code> and <code class="docutils literal notranslate"><span class="pre">dual_cs</span></code> determine which DMA methods are
+available. Displays without a bus use SPI-style defaults.</p>
+<p>The packaged desktop interpreters provide <code class="docutils literal notranslate"><span class="pre">machine.Pin</span></code> and
+<code class="docutils literal notranslate"><span class="pre">machine.freq()</span></code>. The simulated clock defaults to 240 MHz.
+<code class="docutils literal notranslate"><span class="pre">machine.freq(hz)</span></code> discards fractional MHz and accepts 20, 40, 80,
+160 or 240 MHz. Other rates raise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> and leave the previous
+setting in effect. Changing the rate affects <code class="docutils literal notranslate"><span class="pre">time.ticks_cpu()</span></code> and
+leaves the host CPU clock unchanged.</p>
+<p>Board setup code can also import <code class="docutils literal notranslate"><span class="pre">machine.SPI</span></code>, <code class="docutils literal notranslate"><span class="pre">machine.I2C</span></code> and
+<code class="docutils literal notranslate"><span class="pre">m5cores3</span></code>. The desktop accepts connection settings, discards writes
+and returns zero-filled data for reads, including <code class="docutils literal notranslate"><span class="pre">I2C.readfrom_mem()</span></code>.
+An I²C scan returns an empty list. The CoreS3 module provides
+<code class="docutils literal notranslate"><span class="pre">M5CoreS3</span></code> and a default <code class="docutils literal notranslate"><span class="pre">M5</span></code> instance with an <code class="docutils literal notranslate"><span class="pre">i2c_sys_bus</span></code>
+attribute. No host hardware is accessed.</p>
+</dd></dl>
+
+</section>
 <section id="windows-and-buffers">
 <h2>Windows and buffers<a class="headerlink" href="#windows-and-buffers" title="Link to this heading"></a></h2>
 <dl class="py class">
 <dt class="sig sig-object py" id="s3lcd.Display">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">s3lcd.</span></span><span class="sig-name descname"><span class="pre">Display</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x_scale</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y_scale</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_flags</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">render_flags</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.Display" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">s3lcd.</span></span><span class="sig-name descname"><span class="pre">Display</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x_scale</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y_scale</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window_flags</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">render_flags</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.Display" title="Link to this definition"></a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">ESPLCD</span></code> is an alias for <code class="docutils literal notranslate"><span class="pre">Display</span></code>. Supply positive dimensions.
 Integer scales range from 1 to 16. Each scaled dimension may be at most
 8192 pixels. Both axes use <code class="docutils literal notranslate"><span class="pre">scale</span></code> unless overridden individually.</p>
@@ -263,15 +334,16 @@ Integer scales range from 1 to 16. Each scaled dimension may be at most
 uses the script name as the title. Set <code class="docutils literal notranslate"><span class="pre">x</span></code> and <code class="docutils literal notranslate"><span class="pre">y</span></code> to position it.
 Examples of optional flags include <code class="docutils literal notranslate"><span class="pre">SDL_WINDOW_BORDERLESS</span></code> and
 <code class="docutils literal notranslate"><span class="pre">SDL_RENDERER_PRESENTVSYNC</span></code>. The <code class="docutils literal notranslate"><span class="pre">options</span></code> flags <code class="docutils literal notranslate"><span class="pre">WRAP_H</span></code>,
-<code class="docutils literal notranslate"><span class="pre">WRAP_V</span></code> and <code class="docutils literal notranslate"><span class="pre">WRAP</span></code> wrap coordinates for pixel and line primitives.</p>
+<code class="docutils literal notranslate"><span class="pre">WRAP_V</span></code> and <code class="docutils literal notranslate"><span class="pre">WRAP</span></code> wrap coordinates horizontally, vertically or
+on both axes for pixels, lines, polygons and Hershey vector text.</p>
 <p>Construction allocates two bytes per pixel in native byte order.
 Use a shared <code class="docutils literal notranslate"><span class="pre">framebuf</span></code> view for additional operations or pixel reads.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">s3lcd</span><span class="o">,</span><span class="w"> </span><span class="nn">framebuf</span>
 
-<span class="n">lcd</span> <span class="o">=</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">Display</span><span class="p">(</span><span class="mi">320</span><span class="p">,</span> <span class="mi">170</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Shared pixels"</span><span class="p">)</span>
+<span class="n">lcd</span> <span class="o">=</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">Display</span><span class="p">(</span><span class="mi">320</span><span class="p">,</span> <span class="mi">170</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">&quot;Shared pixels&quot;</span><span class="p">)</span>
 <span class="n">fb</span> <span class="o">=</span> <span class="n">framebuf</span><span class="o">.</span><span class="n">FrameBuffer</span><span class="p">(</span><span class="n">lcd</span><span class="p">,</span> <span class="mi">320</span><span class="p">,</span> <span class="mi">170</span><span class="p">,</span> <span class="n">framebuf</span><span class="o">.</span><span class="n">RGB565</span><span class="p">)</span>
 <span class="n">lcd</span><span class="o">.</span><span class="n">fill</span><span class="p">(</span><span class="n">s3lcd</span><span class="o">.</span><span class="n">BLUE</span><span class="p">)</span>
-<span class="n">fb</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="s2">"Ready"</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">WHITE</span><span class="p">)</span>
+<span class="n">fb</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="s2">&quot;Ready&quot;</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">WHITE</span><span class="p">)</span>
 <span class="k">assert</span> <span class="n">fb</span><span class="o">.</span><span class="n">pixel</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">==</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">BLUE</span>
 </pre></div>
 </div>
@@ -308,7 +380,7 @@ valid. You can call <code class="docutils literal notranslate"><span class="pre"
 <dl class="py method">
 <dt class="sig sig-object py" id="s3lcd.Display.rotation">
 <span class="sig-prename descclassname"><span class="pre">Display.</span></span><span class="sig-name descname"><span class="pre">rotation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.Display.rotation" title="Link to this definition"></a></dt>
-<dd><p>Select an orientation modulo four. Odd orientations exchange the original
+<dd><p>Select an orientation modulo four. By default odd orientations exchange the original
 width and height. The window stays upright. Redraw and recreate any
 <code class="docutils literal notranslate"><span class="pre">framebuf</span></code> view with the new dimensions. Rotation resets vertical scrolling.</p>
 </dd></dl>
@@ -316,15 +388,49 @@ width and height. The window stays upright. Redraw and recreate any
 <dl class="py method">
 <dt class="sig sig-object py" id="s3lcd.Display.reset">
 <span class="sig-prename descclassname"><span class="pre">Display.</span></span><span class="sig-name descname"><span class="pre">reset</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.Display.reset" title="Link to this definition"></a></dt>
-<dd><p>Compatibility call with no effect on the desktop.</p>
+<dd><p>This call has no effect on desktop SPI, I80 and busless displays.
+An explicit <code class="docutils literal notranslate"><span class="pre">RGB_BUS</span></code> has no command channel, so <code class="docutils literal notranslate"><span class="pre">reset()</span></code>,
+<code class="docutils literal notranslate"><span class="pre">idle_mode()</span></code>, <code class="docutils literal notranslate"><span class="pre">vscrdef()</span></code> and <code class="docutils literal notranslate"><span class="pre">vscsad()</span></code> raise
+<code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code> on that bus.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="s3lcd.Display.inversion_mode">
+<span class="sig-prename descclassname"><span class="pre">Display.</span></span><span class="sig-name descname"><span class="pre">inversion_mode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.Display.inversion_mode" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="s3lcd.Display.idle_mode">
+<span class="sig-prename descclassname"><span class="pre">Display.</span></span><span class="sig-name descname"><span class="pre">idle_mode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.Display.idle_mode" title="Link to this definition"></a></dt>
+<dd><p>Pass <code class="docutils literal notranslate"><span class="pre">True</span></code> to enable a mode or <code class="docutils literal notranslate"><span class="pre">False</span></code> to disable it. Inversion
+complements the RGB565 colors. Idle mode uses the high bit of each
+channel to display eight colors. Both can be active together.</p>
+<p>The next <code class="docutils literal notranslate"><span class="pre">show()</span></code> applies the modes to the window and BMP captures.
+The framebuffer and <code class="docutils literal notranslate"><span class="pre">png_write()</span></code> retain the original colors.
+Inversion stays enabled across window restarts until disabled.
+Set idle mode after <code class="docutils literal notranslate"><span class="pre">init()</span></code>, which resets it to off.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="s3lcd.Display.dma_buffers">
+<span class="sig-prename descclassname"><span class="pre">Display.</span></span><span class="sig-name descname"><span class="pre">dma_buffers</span></span><span class="sig-paren">(</span><span class="optional">[</span><em class="sig-param"><span class="n"><span class="pre">count</span></span></em><span class="optional">]</span><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.Display.dma_buffers" title="Link to this definition"></a></dt>
+<dd><p>After <code class="docutils literal notranslate"><span class="pre">init()</span></code>, query the emulated SPI or I80 staging buffer count
+or pass <code class="docutils literal notranslate"><span class="pre">1</span></code> or <code class="docutils literal notranslate"><span class="pre">2</span></code> to set it. Both forms return the active count.
+It starts at two when either dimension exceeds <code class="docutils literal notranslate"><span class="pre">dma_rows</span></code> and one
+otherwise. Set <code class="docutils literal notranslate"><span class="pre">dma_rows</span></code> in the constructor (1 to 65535, default 16).
+RGB buses raise <code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code>. Changing the count does not
+allocate DMA memory or affect presentation speed.</p>
+<p>An invalid count raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>. Calling <code class="docutils literal notranslate"><span class="pre">dma_buffers()</span></code> without
+an open display raises <code class="docutils literal notranslate"><span class="pre">OSError(ENODEV)</span></code>. During <code class="docutils literal notranslate"><span class="pre">pipeline()</span></code>, you
+can query the count. Changing it or either color mode raises
+<code class="docutils literal notranslate"><span class="pre">OSError(EBUSY)</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="s3lcd.Display.show">
-<span class="sig-prename descclassname"><span class="pre">Display.</span></span><span class="sig-name descname"><span class="pre">show</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">frame_time</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.Display.show" title="Link to this definition"></a></dt>
-<dd><p>Upload the frame and return the remaining delay in milliseconds for
-the requested frame interval. The caller handles the delay, for example
-<code class="docutils literal notranslate"><span class="pre">time.sleep_ms(lcd.show(33))</span></code>. Supply a filename prefix such as
+<span class="sig-prename descclassname"><span class="pre">Display.</span></span><span class="sig-name descname"><span class="pre">show</span></span><span class="sig-paren">(</span><span class="optional">[</span><em class="sig-param"><span class="n"><span class="pre">frame_time</span></span></em><span class="optional">[</span>, <em class="sig-param"><span class="n"><span class="pre">path_name</span></span></em><span class="optional">]</span><span class="optional">]</span><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.Display.show" title="Link to this definition"></a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">lcd.show()</span></code> presents the frame and returns <code class="docutils literal notranslate"><span class="pre">None</span></code>, matching the
+hardware driver. In v0.1.0 it returned zero. Passing a frame interval
+in milliseconds returns the remaining delay for the caller to sleep. For example, use
+<code class="docutils literal notranslate"><span class="pre">time.sleep_ms(lcd.show(33))</span></code> for a 33 ms interval. Use <code class="docutils literal notranslate"><span class="pre">lcd.show(0)</span></code>
+to present immediately and return <code class="docutils literal notranslate"><span class="pre">0</span></code>. Supply a filename prefix such as
 <code class="docutils literal notranslate"><span class="pre">lcd.show(0,</span> <span class="pre">&quot;frame&quot;)</span></code> to save numbered BMP files starting at
 <code class="docutils literal notranslate"><span class="pre">frame_0.bmp</span></code>. Until manual polling begins, <code class="docutils literal notranslate"><span class="pre">show()</span></code> processes events
 and raises <code class="docutils literal notranslate"><span class="pre">SystemExit</span></code> on SDL quit.</p>
@@ -341,8 +447,19 @@ Call <code class="docutils literal notranslate"><span class="pre">show()</span><
 <dt class="sig sig-object py" id="s3lcd.Display.pipeline">
 <span class="sig-prename descclassname"><span class="pre">Display.</span></span><span class="sig-name descname"><span class="pre">pipeline</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">draw</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">count</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.Display.pipeline" title="Link to this definition"></a></dt>
 <dd><p>Call a zero-argument drawing function and present its result once per
-iteration. Supply a positive frame count. Leave <code class="docutils literal notranslate"><span class="pre">show()</span></code> out of the
-callback. Presentation is synchronous on SDL2.</p>
+iteration. Call <code class="docutils literal notranslate"><span class="pre">init()</span></code> first and supply a positive frame count.
+Presentation is synchronous on SDL2. RGB buses, software rotation
+and dual chip selects raise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
+<p>Redraw the whole frame on every call. For multi-frame batches SDL
+allocates a second RGB565 buffer (two bytes per pixel) and alternates
+the contents between callbacks. The first callback sees the current
+framebuffer, the second starts with black, and subsequent callbacks
+see the frame from two calls earlier. Existing framebuffer views stay
+valid. Use <code class="docutils literal notranslate"><span class="pre">show()</span></code> instead for incremental updates.</p>
+<p>The callback may draw and use <code class="docutils literal notranslate"><span class="pre">scroll()</span></code>. Calling <code class="docutils literal notranslate"><span class="pre">show()</span></code>,
+<code class="docutils literal notranslate"><span class="pre">rotation()</span></code>, <code class="docutils literal notranslate"><span class="pre">png()</span></code>, <code class="docutils literal notranslate"><span class="pre">scroll_dma()</span></code>, <code class="docutils literal notranslate"><span class="pre">show_scroll_dma()</span></code>,
+<code class="docutils literal notranslate"><span class="pre">vscrdef()</span></code>, <code class="docutils literal notranslate"><span class="pre">vscsad()</span></code>, <code class="docutils literal notranslate"><span class="pre">reset()</span></code>, <code class="docutils literal notranslate"><span class="pre">deinit()</span></code> or another
+<code class="docutils literal notranslate"><span class="pre">pipeline()</span></code> on the same display raises <code class="docutils literal notranslate"><span class="pre">OSError(EBUSY)</span></code>.</p>
 </dd></dl>
 
 </section>
@@ -354,14 +471,16 @@ callback. Presentation is synchronous on SDL2.</p>
 <dd><p>Convert three 8-bit channels to one RGB565 integer. The module provides
 <code class="docutils literal notranslate"><span class="pre">BLACK</span></code>, <code class="docutils literal notranslate"><span class="pre">WHITE</span></code>, <code class="docutils literal notranslate"><span class="pre">RED</span></code>, <code class="docutils literal notranslate"><span class="pre">GREEN</span></code>, <code class="docutils literal notranslate"><span class="pre">BLUE</span></code>, <code class="docutils literal notranslate"><span class="pre">CYAN</span></code>,
 <code class="docutils literal notranslate"><span class="pre">MAGENTA</span></code> and <code class="docutils literal notranslate"><span class="pre">YELLOW</span></code>. Alpha ranges from 0 (unchanged) to
-255 (opaque). Use <code class="docutils literal notranslate"><span class="pre">TRANSPARENT</span></code> for a text background you want to keep.</p>
+255 (opaque). Use <code class="docutils literal notranslate"><span class="pre">TRANSPARENT</span></code> for a text background you want to keep.
+Blending rounds each RGB565 channel to the nearest representable value.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="s3lcd.Display.clear">
 <span class="sig-prename descclassname"><span class="pre">Display.</span></span><span class="sig-name descname"><span class="pre">clear</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.Display.clear" title="Link to this definition"></a></dt>
 <dd><p>Repeat the low byte in both bytes of every pixel. For example,
-<code class="docutils literal notranslate"><span class="pre">clear(0x42)</span></code> produces <code class="docutils literal notranslate"><span class="pre">0x4242</span></code>. Use <code class="docutils literal notranslate"><span class="pre">fill()</span></code> for a full color value.</p>
+<code class="docutils literal notranslate"><span class="pre">clear(0x42)</span></code> produces <code class="docutils literal notranslate"><span class="pre">0x4242</span></code>. Use <code class="docutils literal notranslate"><span class="pre">fill()</span></code> for a full color value.
+An additional alpha argument raises <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -372,7 +491,8 @@ callback. Presentation is synchronous on SDL2.</p>
 <dt class="sig sig-object py" id="s3lcd.Display.rect">
 <span class="sig-prename descclassname"><span class="pre">Display.</span></span><span class="sig-name descname"><span class="pre">rect</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">w</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">WHITE</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">255</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.Display.rect" title="Link to this definition"></a></dt>
 <dd><p>Fill the screen, fill a rectangle or draw its outline. Rectangle sizes
-are widths and heights measured from the upper-left corner.</p>
+are widths and heights measured from the upper-left corner. <code class="docutils literal notranslate"><span class="pre">fill_rect()</span></code>
+clips to the display and ignores nonpositive dimensions.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -404,14 +524,16 @@ Read a point with <code class="docutils literal notranslate"><span class="pre">f
 <span class="sig-prename descclassname"><span class="pre">Display.</span></span><span class="sig-name descname"><span class="pre">fill_arc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">segments</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ry</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.Display.fill_arc" title="Link to this definition"></a></dt>
 <dd><p>Draw an elliptical arc or filled sector. Angles are integer <strong>degrees</strong>
 measured clockwise from the right. Use positive radii, a positive segment
-count and a positive stroke width for the outline.</p>
+count and a positive stroke width for the outline. The stroke extends
+inward from the specified radii. A width larger than the smaller
+radius fills the sector. Sweeps of 360 degrees or more draw one turn.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="s3lcd.Display.polygon_center">
 <span class="sig-prename descclassname"><span class="pre">Display.</span></span><span class="sig-name descname"><span class="pre">polygon_center</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">points</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.Display.polygon_center" title="Link to this definition"></a></dt>
 <dd><p>Return the integer centroid as <code class="docutils literal notranslate"><span class="pre">(cx,</span> <span class="pre">cy)</span></code>. Use a list of coordinate
-pairs enclosing nonzero area.</p>
+pairs enclosing nonzero area. A zero signed area raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -421,8 +543,14 @@ pairs enclosing nonzero area.</p>
 <span class="sig-prename descclassname"><span class="pre">Display.</span></span><span class="sig-name descname"><span class="pre">fill_polygon</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">points</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">WHITE</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">255</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">angle</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cx</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.Display.fill_polygon" title="Link to this definition"></a></dt>
 <dd><p>Rotate the points in <strong>radians</strong> around the local pivot <code class="docutils literal notranslate"><span class="pre">(cx,</span> <span class="pre">cy)</span></code>,
 then translate by <code class="docutils literal notranslate"><span class="pre">(x,</span> <span class="pre">y)</span></code>. The outline joins consecutive points.
-Repeat the first point to close it. Fill handles up to 32 intersections
-per scan line.</p>
+Repeat the first point to close it. Vertices must fit signed 32-bit
+coordinates before and after rotation. Angles use ESP32 single precision.
+Recognized quarter turns use integer arithmetic, including repeated
+revolutions. Other rotations use double precision for the coordinates
+before rounding to the nearest pixel.</p>
+<p>Fill skips paths without three non-collinear points, including paths
+that become collinear after rounding. It handles up to 32 intersections
+per scan line and includes single-pixel spans in either winding direction.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">points</span> <span class="o">=</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">24</span><span class="p">)]</span>
 <span class="n">lcd</span><span class="o">.</span><span class="n">fill_polygon</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">GREEN</span><span class="p">,</span> <span class="mi">180</span><span class="p">)</span>
 <span class="n">lcd</span><span class="o">.</span><span class="n">polygon</span><span class="p">(</span><span class="n">points</span> <span class="o">+</span> <span class="p">[</span><span class="n">points</span><span class="p">[</span><span class="mi">0</span><span class="p">]],</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
@@ -457,6 +585,10 @@ measures the text without drawing it.</p>
 <dt class="sig sig-object py" id="s3lcd.Display.draw_len">
 <span class="sig-prename descclassname"><span class="pre">Display.</span></span><span class="sig-name descname"><span class="pre">draw_len</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">font</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.Display.draw_len" title="Link to this definition"></a></dt>
 <dd><p>Draw Hershey vector strokes, or measure their horizontal advance.
+Translucent strokes blend each pixel once per glyph, including at joins
+and crossings. The mask uses one bit per pixel in the glyph’s bounding
+rectangle, even across wrapped edges. Masks larger than 128 bytes
+use temporary heap space.
 Use the same scale for measuring and drawing. See <a class="reference internal" href="fonts.html"><span class="doc">Fonts</span></a>.</p>
 </dd></dl>
 
@@ -467,7 +599,9 @@ Use the same scale for measuring and drawing. See <a class="reference internal" 
 <dt class="sig sig-object py" id="s3lcd.Display.blit_buffer">
 <span class="sig-prename descclassname"><span class="pre">Display.</span></span><span class="sig-name descname"><span class="pre">blit_buffer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">buffer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">255</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.Display.blit_buffer" title="Link to this definition"></a></dt>
 <dd><p>Copy packed native-order RGB565 pixels, clipping to the display. Supply
-at least <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">width</span> <span class="pre">*</span> <span class="pre">height</span></code> bytes for the complete source.</p>
+at least <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">width</span> <span class="pre">*</span> <span class="pre">height</span></code> bytes for the complete source.
+Overlapping framebuffer views are supported. When source and display
+widths differ, the visible source region may need a temporary copy.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -476,6 +610,7 @@ at least <code class="docutils literal notranslate"><span class="pre">2</span> <
 <dt class="sig sig-object py">
 <span class="sig-prename descclassname"><span class="pre">Display.</span></span><span class="sig-name descname"><span class="pre">bitmap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">module</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">index</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">255</span></span></em><span class="sig-paren">)</span></dt>
 <dd><p>For a tuple <code class="docutils literal notranslate"><span class="pre">(buffer,</span> <span class="pre">width,</span> <span class="pre">height)</span></code>, the fourth argument is alpha.
+A fifth argument raises <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>.
 For an indexed bitmap module it selects a zero-based sprite. Pass alpha
 fifth in that case. Modules provide <code class="docutils literal notranslate"><span class="pre">WIDTH</span></code>, <code class="docutils literal notranslate"><span class="pre">HEIGHT</span></code>, <code class="docutils literal notranslate"><span class="pre">BPP</span></code>,
 <code class="docutils literal notranslate"><span class="pre">BITMAP</span></code> and <code class="docutils literal notranslate"><span class="pre">PALETTE</span></code>, with optional <code class="docutils literal notranslate"><span class="pre">BITMAPS</span></code> for sprite sheets.</p>
@@ -490,7 +625,10 @@ fifth in that case. Modules provide <code class="docutils literal notranslate"><
 <dt class="sig sig-object py" id="s3lcd.Display.map_bitarray_to_rgb565">
 <span class="sig-prename descclassname"><span class="pre">Display.</span></span><span class="sig-name descname"><span class="pre">map_bitarray_to_rgb565</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bits</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">WHITE</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bg_color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">BLACK</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.Display.map_bitarray_to_rgb565" title="Link to this definition"></a></dt>
 <dd><p>Expand a one-bit image into a writable RGB565 buffer. Input rows are
-byte-aligned, most significant bit first. Supply two output bytes per pixel.</p>
+byte-aligned, most significant bit first. Supply two output bytes per pixel.
+The module function also accepts a display as its first argument for
+compatibility with <code class="docutils literal notranslate"><span class="pre">s3lcd.map_bitarray_to_rgb565(lcd,</span> <span class="pre">bits,</span> <span class="pre">output,</span> <span class="pre">width)</span></code>.
+Supplying an extra argument after the background color raises <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -501,10 +639,12 @@ byte-aligned, most significant bit first. Supply two output bytes per pixel.</p>
 <dt class="sig sig-object py">
 <span class="sig-prename descclassname"><span class="pre">Display.</span></span><span class="sig-name descname"><span class="pre">jpg_decode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">detailed_errors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span></dt>
 <dd><p>Supply a filename string or encoded JPEG bytes. <code class="docutils literal notranslate"><span class="pre">jpg()</span></code> draws directly
-at the destination. <code class="docutils literal notranslate"><span class="pre">jpg_decode()</span></code> returns a tuple of RGB565 bytearray,
-width and height. Supply all four source crop arguments together.
+at the destination, clipping to the display. <code class="docutils literal notranslate"><span class="pre">jpg_decode()</span></code> returns
+an RGB565 bytearray, width and height as a tuple. Supply all four source crop arguments together.
+Use nonnegative source coordinates and positive dimensions. The result
+keeps the requested size and fills pixels beyond the source with black.
 Set <code class="docutils literal notranslate"><span class="pre">detailed_errors=False</span></code> for shorter decoder errors.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">tile</span> <span class="o">=</span> <span class="n">lcd</span><span class="o">.</span><span class="n">jpg_decode</span><span class="p">(</span><span class="s2">"examples/jpg_tests/logo-64x64.jpg"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">32</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">tile</span> <span class="o">=</span> <span class="n">lcd</span><span class="o">.</span><span class="n">jpg_decode</span><span class="p">(</span><span class="s2">&quot;examples/jpg_tests/logo-64x64.jpg&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">32</span><span class="p">)</span>
 <span class="n">lcd</span><span class="o">.</span><span class="n">bitmap</span><span class="p">(</span><span class="n">tile</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">192</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -517,10 +657,18 @@ Set <code class="docutils literal notranslate"><span class="pre">detailed_errors
 <span class="sig-prename descclassname"><span class="pre">Display.</span></span><span class="sig-name descname"><span class="pre">png_write</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.Display.png_write" title="Link to this definition"></a></dt>
 <dt class="sig sig-object py">
 <span class="sig-prename descclassname"><span class="pre">Display.</span></span><span class="sig-name descname"><span class="pre">png_write</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span></em><span class="sig-paren">)</span></dt>
-<dd><p>Load a PNG filename or encoded bytes, including transparency.
+<dd><p>Load a PNG filename or encoded bytes. Drawing clips at the display edges
+and blends each sample once, including in interlaced Adam7 images.
+The decoder accepts padding after the compressed stream in the final
+IDAT chunk and checks the entire chunk’s CRC. Incomplete streams and
+checksum failures raise <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code>. A failed decode may have
+already drawn some pixels.
 <code class="docutils literal notranslate"><span class="pre">png_write()</span></code> returns the encoded size for the full framebuffer or
-a rectangle inside it. The saved pixels exclude window scaling and
-presentation-only scrolling.</p>
+a rectangle inside it. Empty or out-of-bounds rectangles return zero.
+The encoder accepts up to 853 pixels per row. For a wider display, save
+narrower rectangles. A wider export raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> before the file
+is opened. An I/O error can leave a partial file. The saved pixels
+exclude window scaling and presentation-only scrolling.</p>
 </dd></dl>
 
 </section>
@@ -536,7 +684,8 @@ presentation-only scrolling.</p>
 <dd><p>Shift the framebuffer. Positive steps move right and down. Omit the fill
 argument to keep exposed pixels, or pass a color to replace them.
 Both DMA variants run synchronously. <code class="docutils literal notranslate"><span class="pre">show_scroll_dma()</span></code> presents
-the current frame before shifting it.</p>
+the current frame before shifting it. Invalid scroll arguments leave
+the previously presented frame unchanged.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -568,9 +717,9 @@ and <code class="docutils literal notranslate"><span class="pre">lcd.vscsad(12)<
 
 <dl class="py method">
 <dt class="sig sig-object py" id="s3lcd.Display.scancode_from_name">
-<span class="sig-prename descclassname"><span class="pre">Display.</span></span><span class="sig-name descname"><span class="pre">scancode_from_name</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.Display.scancode_from_name" title="Link to this definition"></a></dt>
-<dd><p>The current binding rejects a key-name argument. Use
-<code class="docutils literal notranslate"><span class="pre">pin.bind_key(&quot;Space&quot;)</span></code> and <code class="docutils literal notranslate"><span class="pre">pin.info()[1]</span></code> to obtain its scancode.</p>
+<span class="sig-prename descclassname"><span class="pre">Display.</span></span><span class="sig-name descname"><span class="pre">scancode_from_name</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.Display.scancode_from_name" title="Link to this definition"></a></dt>
+<dd><p>Return the SDL scancode for a key name such as <code class="docutils literal notranslate"><span class="pre">&quot;Space&quot;</span></code>, or zero
+if SDL does not recognize the name.</p>
 </dd></dl>
 
 </section>

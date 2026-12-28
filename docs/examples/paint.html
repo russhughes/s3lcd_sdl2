@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>paint.py &mdash; S3LCD_SDL2 0.1.0 documentation</title>
+  <title>paint.py &mdash; S3LCD_SDL2 0.2.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -14,9 +14,9 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=01f34227"></script>
-      <script src="../_static/doctools.js?v=9bcbadda"></script>
-      <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
       <script src="../_static/copybutton.js?v=f281be69"></script>
     <script src="../_static/js/theme.js"></script>
@@ -58,9 +58,11 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="../building.html#legacy-visual-studio-build">Legacy Visual Studio build</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../building.html#rebuild-this-documentation">Rebuild this documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../building.html#maintaining-the-drawing-code">Maintaining the drawing code</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../modules.html">Included modules</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../modules.html#time-on-linux-and-windows">Time on Linux and Windows</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../modules.html#shared-modules">Shared modules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../modules.html#bundled-font-modules">Bundled font modules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../modules.html#linux-additions">Linux additions</a></li>
@@ -109,6 +111,13 @@
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../s3lcd.html">s3lcd API reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../s3lcd.html#board-configurations">Board configurations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.SPI_BUS"><code class="docutils literal notranslate"><span class="pre">SPI_BUS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.I80_BUS"><code class="docutils literal notranslate"><span class="pre">I80_BUS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.RGB_BUS"><code class="docutils literal notranslate"><span class="pre">RGB_BUS</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.ESPLCD"><code class="docutils literal notranslate"><span class="pre">ESPLCD</span></code></a></li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="../s3lcd.html#windows-and-buffers">Windows and buffers</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display"><code class="docutils literal notranslate"><span class="pre">Display</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.init"><code class="docutils literal notranslate"><span class="pre">Display.init()</span></code></a></li>
@@ -118,6 +127,9 @@
 <li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.height"><code class="docutils literal notranslate"><span class="pre">Display.height()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.rotation"><code class="docutils literal notranslate"><span class="pre">Display.rotation()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.reset"><code class="docutils literal notranslate"><span class="pre">Display.reset()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.inversion_mode"><code class="docutils literal notranslate"><span class="pre">Display.inversion_mode()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.idle_mode"><code class="docutils literal notranslate"><span class="pre">Display.idle_mode()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.dma_buffers"><code class="docutils literal notranslate"><span class="pre">Display.dma_buffers()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.show"><code class="docutils literal notranslate"><span class="pre">Display.show()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.save"><code class="docutils literal notranslate"><span class="pre">Display.save()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="../s3lcd.html#s3lcd.Display.pipeline"><code class="docutils literal notranslate"><span class="pre">Display.pipeline()</span></code></a></li>
@@ -253,13 +265,13 @@
 <blockquote>
 <div><p>A very simple paint program to demonstrate using SDL2 mouse events.</p>
 </div></blockquote>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos">  1</span><span class="sd">"""</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos">  1</span><span class="sd">&quot;&quot;&quot;</span>
 <span class="linenos">  2</span><span class="sd">paint.py</span>
 <span class="linenos">  3</span><span class="sd">========</span>
 <span class="linenos">  4</span>
 <span class="linenos">  5</span><span class="sd">    A very simple paint program to demonstrate using SDL2 mouse events.</span>
 <span class="linenos">  6</span>
-<span class="linenos">  7</span><span class="sd">"""</span>
+<span class="linenos">  7</span><span class="sd">&quot;&quot;&quot;</span>
 <span class="linenos">  8</span>
 <span class="linenos">  9</span><span class="kn">from</span><span class="w"> </span><span class="nn">micropython</span><span class="w"> </span><span class="kn">import</span> <span class="n">const</span>
 <span class="linenos"> 10</span>
@@ -281,12 +293,12 @@
 <span class="linenos"> 26</span>
 <span class="linenos"> 27</span>
 <span class="linenos"> 28</span><span class="k">def</span><span class="w"> </span><span class="nf">compute_swatches</span><span class="p">(</span><span class="n">display_width</span><span class="p">,</span> <span class="n">display_height</span><span class="p">,</span> <span class="n">colors</span><span class="p">):</span>
-<span class="linenos"> 29</span><span class="w">    </span><span class="sd">"""</span>
+<span class="linenos"> 29</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="linenos"> 30</span><span class="sd">    Return swatch geometry based on display size.</span>
 <span class="linenos"> 31</span>
 <span class="linenos"> 32</span><span class="sd">    Returns:</span>
 <span class="linenos"> 33</span><span class="sd">        count, swatch_width, swatch_height, swatch_y</span>
-<span class="linenos"> 34</span><span class="sd">    """</span>
+<span class="linenos"> 34</span><span class="sd">    &quot;&quot;&quot;</span>
 <span class="linenos"> 35</span>
 <span class="linenos"> 36</span>    <span class="n">count</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">colors</span><span class="p">)</span>
 <span class="linenos"> 37</span>    <span class="n">swatch_height</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">MIN_SWATCH_SIZE</span><span class="p">,</span> <span class="n">display_height</span> <span class="o">//</span> <span class="mi">8</span><span class="p">)</span>
@@ -297,9 +309,9 @@
 <span class="linenos"> 42</span>
 <span class="linenos"> 43</span>
 <span class="linenos"> 44</span><span class="k">def</span><span class="w"> </span><span class="nf">draw_swatches</span><span class="p">(</span><span class="n">tft</span><span class="p">,</span> <span class="n">colors</span><span class="p">,</span> <span class="n">swatch_width</span><span class="p">,</span> <span class="n">swatch_height</span><span class="p">,</span> <span class="n">swatch_y</span><span class="p">):</span>
-<span class="linenos"> 45</span><span class="w">    </span><span class="sd">"""</span>
+<span class="linenos"> 45</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="linenos"> 46</span><span class="sd">    Draw the color swatches along the bottom of the display.</span>
-<span class="linenos"> 47</span><span class="sd">    """</span>
+<span class="linenos"> 47</span><span class="sd">    &quot;&quot;&quot;</span>
 <span class="linenos"> 48</span>
 <span class="linenos"> 49</span>    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">color</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">colors</span><span class="p">):</span>
 <span class="linenos"> 50</span>        <span class="n">x</span> <span class="o">=</span> <span class="n">index</span> <span class="o">*</span> <span class="n">swatch_width</span>
@@ -307,18 +319,18 @@
 <span class="linenos"> 52</span>
 <span class="linenos"> 53</span>
 <span class="linenos"> 54</span><span class="k">def</span><span class="w"> </span><span class="nf">draw_swatch</span><span class="p">(</span><span class="n">tft</span><span class="p">,</span> <span class="n">index</span><span class="p">,</span> <span class="n">color</span><span class="p">,</span> <span class="n">swatch_width</span><span class="p">,</span> <span class="n">swatch_height</span><span class="p">,</span> <span class="n">swatch_y</span><span class="p">):</span>
-<span class="linenos"> 55</span><span class="w">    </span><span class="sd">"""</span>
+<span class="linenos"> 55</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="linenos"> 56</span><span class="sd">    Draw one normal, unhighlighted swatch.</span>
-<span class="linenos"> 57</span><span class="sd">    """</span>
+<span class="linenos"> 57</span><span class="sd">    &quot;&quot;&quot;</span>
 <span class="linenos"> 58</span>
 <span class="linenos"> 59</span>    <span class="n">x</span> <span class="o">=</span> <span class="n">index</span> <span class="o">*</span> <span class="n">swatch_width</span>
 <span class="linenos"> 60</span>    <span class="n">tft</span><span class="o">.</span><span class="n">fill_rect</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">swatch_y</span><span class="p">,</span> <span class="n">swatch_width</span><span class="p">,</span> <span class="n">swatch_height</span><span class="p">,</span> <span class="n">color</span><span class="p">)</span>
 <span class="linenos"> 61</span>
 <span class="linenos"> 62</span>
 <span class="linenos"> 63</span><span class="k">def</span><span class="w"> </span><span class="nf">draw_selected_swatch</span><span class="p">(</span><span class="n">tft</span><span class="p">,</span> <span class="n">index</span><span class="p">,</span> <span class="n">color</span><span class="p">,</span> <span class="n">swatch_width</span><span class="p">,</span> <span class="n">swatch_height</span><span class="p">,</span> <span class="n">swatch_y</span><span class="p">):</span>
-<span class="linenos"> 64</span><span class="w">    </span><span class="sd">"""</span>
+<span class="linenos"> 64</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="linenos"> 65</span><span class="sd">    Highlight one swatch by drawing a white border around its color.</span>
-<span class="linenos"> 66</span><span class="sd">    """</span>
+<span class="linenos"> 66</span><span class="sd">    &quot;&quot;&quot;</span>
 <span class="linenos"> 67</span>
 <span class="linenos"> 68</span>    <span class="n">x</span> <span class="o">=</span> <span class="n">index</span> <span class="o">*</span> <span class="n">swatch_width</span>
 <span class="linenos"> 69</span>    <span class="n">border</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="nb">min</span><span class="p">(</span><span class="n">swatch_width</span><span class="p">,</span> <span class="n">swatch_height</span><span class="p">)</span> <span class="o">//</span> <span class="mi">8</span><span class="p">)</span>
@@ -346,12 +358,12 @@
 <span class="linenos"> 91</span>    <span class="n">swatch_height</span><span class="p">,</span>
 <span class="linenos"> 92</span>    <span class="n">swatch_y</span><span class="p">,</span>
 <span class="linenos"> 93</span><span class="p">):</span>
-<span class="linenos"> 94</span><span class="w">    </span><span class="sd">"""</span>
+<span class="linenos"> 94</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="linenos"> 95</span><span class="sd">    Select a color based on the x coordinate of a swatch click.</span>
 <span class="linenos"> 96</span>
 <span class="linenos"> 97</span><span class="sd">    Returns:</span>
 <span class="linenos"> 98</span><span class="sd">        new_index, new_color</span>
-<span class="linenos"> 99</span><span class="sd">    """</span>
+<span class="linenos"> 99</span><span class="sd">    &quot;&quot;&quot;</span>
 <span class="linenos">100</span>
 <span class="linenos">101</span>    <span class="n">new_index</span> <span class="o">=</span> <span class="n">x</span> <span class="o">//</span> <span class="n">swatch_width</span>
 <span class="linenos">102</span>
@@ -383,12 +395,12 @@
 <span class="linenos">128</span>
 <span class="linenos">129</span>
 <span class="linenos">130</span><span class="k">def</span><span class="w"> </span><span class="nf">draw_interface</span><span class="p">(</span><span class="n">tft</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">):</span>
-<span class="linenos">131</span><span class="w">    </span><span class="sd">"""</span>
+<span class="linenos">131</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="linenos">132</span><span class="sd">    Clear the display and draw the swatch bar.</span>
 <span class="linenos">133</span>
 <span class="linenos">134</span><span class="sd">    Returns:</span>
 <span class="linenos">135</span><span class="sd">        swatch_count, swatch_width, swatch_height, swatch_y</span>
-<span class="linenos">136</span><span class="sd">    """</span>
+<span class="linenos">136</span><span class="sd">    &quot;&quot;&quot;</span>
 <span class="linenos">137</span>
 <span class="linenos">138</span>    <span class="n">tft</span><span class="o">.</span><span class="n">fill</span><span class="p">(</span><span class="n">s3lcd</span><span class="o">.</span><span class="n">BLACK</span><span class="p">)</span>
 <span class="linenos">139</span>
@@ -404,11 +416,11 @@
 <span class="linenos">149</span>
 <span class="linenos">150</span>
 <span class="linenos">151</span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
-<span class="linenos">152</span><span class="w">    </span><span class="sd">"""</span>
+<span class="linenos">152</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="linenos">153</span><span class="sd">    Interactive paint program.</span>
 <span class="linenos">154</span>
 <span class="linenos">155</span><span class="sd">    Click a swatch to change color. Drag above the swatches to draw.</span>
-<span class="linenos">156</span><span class="sd">    """</span>
+<span class="linenos">156</span><span class="sd">    &quot;&quot;&quot;</span>
 <span class="linenos">157</span>
 <span class="linenos">158</span>    <span class="n">tft</span> <span class="o">=</span> <span class="kc">None</span>
 <span class="linenos">159</span>

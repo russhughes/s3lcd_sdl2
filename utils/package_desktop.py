@@ -10,13 +10,8 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "builds"
-EXAMPLES = (
-    "__init__.py", "crystal_run.py", "guition.py", "rpg.py", "dungeon.py",
-    "quest.py", "player.py", "caves.bin", "stone.bin", "vault.py", "vaultart.py",
-    "vaultbuttons.py", "vaultkeys.py", "vaultsmall.py", "vaultworld.py",
-)
 GAMES = (
-    ("vault", "The Sunless Vault", "-X heapsize=8m unix/play.py"),
+    ("vault", "The Sunless Vault", "-X heapsize=8m desktop/play.py"),
     ("crystal-run", "Crystal Run", "-X heapsize=4m raycast_examples/crystal_run.py --window"),
 )
 
@@ -33,16 +28,28 @@ def assemble(folder, args):
     for directory in ("examples", "modules", "lib"):
         shutil.copytree(ROOT / directory, folder / directory,
                         ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store", "*~"))
-    for subdir, names in (("raycast_examples", EXAMPLES), ("unix", ("play.py", "s3pad.py", "tft_config.py"))):
-        (folder / subdir).mkdir()
-        for name in names:
-            shutil.copy2(args.game / subdir / name, folder / subdir / name)
+    # Keep the games' runtime dependencies with the games themselves.
+    manifest = args.game / "desktop/package.txt"
+    if not manifest.is_file():
+        raise SystemExit(f"Missing {manifest}. Use the s3raycast v0.2.0 checkout.")
+    entries = manifest.read_text(encoding="utf-8").splitlines()
+    for launcher in ("desktop/play.py", "raycast_examples/crystal_run.py"):
+        if launcher not in entries:
+            raise SystemExit(f"Missing launcher {launcher} in {manifest}")
+    for entry in entries:
+        path = Path(entry)
+        if path.parent not in (Path("desktop"), Path("raycast_examples")):
+            raise ValueError(f"Unexpected game path in {manifest}: {entry}")
+        (folder / path.parent).mkdir(exist_ok=True)
+        shutil.copy2(args.game / path, folder / path)
 
     licenses = folder / "licenses"
     licenses.mkdir()
     for name, project in (("MicroPython", args.mp), ("s3lcd", ROOT), ("s3raycast", args.game)):
         shutil.copy2(project / "LICENSE", licenses / (name + ".txt"))
     shutil.copy2(args.mp / "lib/micropython-lib/LICENSE", licenses / "micropython-lib.txt")
+    shutil.copy2(ROOT / "fonts/truetype/LICENSE_OFL.txt", licenses / "OFL.txt")
+    shutil.copy2(ROOT / "licenses/artwork.txt", licenses / "artwork.txt")
     if windows:
         shutil.copy2(args.sdl / "bin/SDL2.dll", folder / "SDL2.dll")
         shutil.copy2(args.sdl.parent / "LICENSE.txt", licenses / "SDL2.txt")
@@ -64,8 +71,8 @@ def assemble(folder, args):
                               f'exec ./micropython {options}\n')
             script.chmod(0o755)
 
-    (folder / "README.txt").write_text(f"""s3lcd_sdl2 with s3raycast for {args.target}
-Extract the whole folder. {instructions}
+    (folder / "README.txt").write_text(f"""s3lcd_sdl2 v0.2.0 with s3raycast v0.2.0 for {args.target}
+Extract the whole folder into a new directory. {instructions}
 The desktop interpreter includes s3lcd, s3raycast, framebuf, extended random,
 asyncio, select.poll and portable Python utilities. Run help("modules") at
 the MicroPython prompt to list the modules available on this platform.
@@ -77,13 +84,14 @@ Run these commands from the extracted folder.
 Use the window close button to exit a looping demo.
 The interpreter includes the fonts in modules/ and the SDL2 helpers in lib/.
 To override a frozen module, copy its .py file beside the demo script.
-The two games use raycast_examples/ and their own launchers.
+The games use raycast_examples/ and the Vault adapters in desktop/.
 
 The Sunless Vault
 Connect your Xbox controller via USB or Bluetooth.
 Press A or Enter to play. WASD moves, arrows look, Space attacks, Q guards.
 H uses a potion. Esc opens the menu. Tab opens the journal.
 Checkpoints use the .s3raycast-vault prefix in your home directory.
+After a disconnect or focus loss, release held controls before resuming.
 
 Crystal Run
 Press W to walk, A/D to turn, R to replay after winning or Q to quit.
@@ -121,6 +129,17 @@ def main():
             with tarfile.open(archive, "w:gz") as bundle:
                 for path in files:
                     bundle.add(path, arcname=path.relative_to(work))
+
+        # Preserve edits to the retired v0.1.0 adapters outside the runnable tree.
+        legacy = OUTPUT / name / "unix"
+        if legacy.is_dir() and not legacy.is_symlink():
+            retired = [legacy / file for file in ("play.py", "s3pad.py", "tft_config.py")]
+            saved = [path for path in retired if path.is_file() and not path.is_symlink()]
+            if saved:
+                backup = Path(tempfile.mkdtemp(dir=notes, prefix=f"{name}-unix-"))
+                print(f"Saving retired adapters in {backup}")
+                for path in saved:
+                    path.replace(backup / path.name)
 
         # Replace individual files so running binaries and unrelated files survive.
         for path in files:
