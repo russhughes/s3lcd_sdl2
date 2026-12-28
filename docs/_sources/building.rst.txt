@@ -90,8 +90,9 @@ Extract ``builds/s3lcd-win64.zip`` on Windows. Keep ``SDL2.dll`` beside
 
 The Windows build replaces ``SDL2.dll`` by renaming a completed copy. This
 keeps the previous DLL intact for programs already running under Wine.
-The Windows package has been tested under Wine with SDL dummy video.
-Native Windows display and controller testing is pending.
+The VS Code debugger was tested successfully on native Windows with
+v0.4.0. Automated tests also covered both launch modes under Wine with
+SDL dummy video. Native Windows controller testing remains pending.
 
 Build both packages
 -------------------

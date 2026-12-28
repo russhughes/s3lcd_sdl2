@@ -51,9 +51,11 @@ Benefits include:
 ## Supported Platforms
 
 - Linux x86-64 with SDL2 and libffi
-- Windows x64 cross-compiled with MinGW and tested under Wine
+- Windows x64 builds cross-compiled with MinGW
 
 ## VS Code debugging
+
+The VS Code debugger was tested successfully on native Windows with v0.4.0. Automated checks also covered both launch modes on headless Linux and under Wine.
 
 Follow the [Windows and Linux installation guide](sphinx/debugger.rst) to check both interpreters, install the VSIX, run the circles demo and configure your own workspace. The [extension reference](vscode/README.md) covers expressions, breakpoints and native display controls.
 
@@ -153,7 +155,7 @@ Each bundle includes the SDL2 demos and their assets in `examples/`, the font so
 
 From the extracted directory, run `./micropython -X heapsize=8m examples/hello.py` on Linux or `micropython.exe -X heapsize=8m examples/hello.py` in Windows Command Prompt. For a JPEG example, substitute `examples/jpg_tests/jpg_logo.py`.
 
-Both platform targets build and include the VSIX. Run `make vscode` to package just the extension. Each target refreshes its packaged files and archive. Run `make all` to rebuild both packages and regenerate `builds/SHA256SUMS`. When upgrading, the packager saves retired `unix/` adapters under `NOTES/` and prints their location. Git ignores `builds/`. The Windows x64 build was tested under Wine with SDL dummy video. Native Windows testing is pending.
+Both platform targets build and include the VSIX. Run `make vscode` to package just the extension. Each target refreshes its packaged files and archive. Run `make all` to rebuild both packages and regenerate `builds/SHA256SUMS`. When upgrading, the packager saves retired `unix/` adapters under `NOTES/` and prints their location. Git ignores `builds/`.
 
 For a standalone Linux display build, use `make -C "$MP/ports/unix" BUILD=build-sdlonly USER_C_MODULES="$PWD/src"` after building mpy-cross.
 

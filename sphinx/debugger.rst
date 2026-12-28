@@ -41,6 +41,9 @@ install it and follow :ref:`debugger-custom-workspace`.
 Windows x64
 -----------
 
+The S3LCD VS Code debugger 0.16.0 was tested successfully on native
+Windows with the v0.4.0 desktop package.
+
 1. In File Explorer, use **Extract All** on
    ``s3lcd-win64.zip``. Keep ``SDL2.dll`` beside both executables
    in the extracted folder.
