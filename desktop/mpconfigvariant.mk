@@ -30,3 +30,26 @@ $(BUILD)/extmod/desktop_vfs_posix.c: $(TOP)/extmod/vfs_posix.c $(VARIANT_DIR)/mp
 	$(Q)mv "$@.tmp" "$@"
 
 $(BUILD)/extmod/vfs_posix.o: private CFLAGS += -include shared/timeutils/timeutils.h
+
+ifeq ($(S3LCD_DEBUG),1)
+CFLAGS += -DMICROPY_PY_SYS_SETTRACE=1
+
+# Build a private overlay for desktop frame.f_locals. All translation units
+# must see the same extended prelude, including generated frozen modules.
+LOCALS_DIR := $(BUILD)/desktop-locals
+INC += -I$(LOCALS_DIR)
+QSTR_DEFS += $(VARIANT_DIR)/desktop_qstrdefs.h
+QSTR_GLOBAL_REQUIREMENTS += $(LOCALS_DIR)/py/bc.h
+LOCALS_FILES := bc.h emitbc.c profile.c
+$(addprefix $(LOCALS_DIR)/py/,$(LOCALS_FILES)) &: $(addprefix $(TOP)/py/,$(LOCALS_FILES)) $(VARIANT_DIR)/frame_locals.patch
+	$(Q)mkdir -p $(LOCALS_DIR)/py $(LOCALS_DIR)/stage
+	$(Q)cp $(addprefix $(TOP)/py/,$(LOCALS_FILES)) $(LOCALS_DIR)/stage/
+	$(Q)patch --batch --fuzz=0 -d $(LOCALS_DIR)/stage -p0 < $(VARIANT_DIR)/frame_locals.patch
+	$(Q)mv $(addprefix $(LOCALS_DIR)/stage/,$(LOCALS_FILES)) $(LOCALS_DIR)/py/
+
+$(BUILD)/py/emitbc.o: $(LOCALS_DIR)/py/emitbc.c
+	$(call compile_c)
+
+$(BUILD)/py/profile.o: $(LOCALS_DIR)/py/profile.c
+	$(call compile_c)
+endif

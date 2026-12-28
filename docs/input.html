@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Xbox, keyboard and mouse &mdash; S3LCD_SDL2 0.3.0 documentation</title>
+  <title>Xbox, keyboard and mouse &mdash; S3LCD_SDL2 0.4.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=e259d695"></script>
+      <script src="_static/documentation_options.js?v=6c02275b"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,6 +59,20 @@
 <li class="toctree-l2"><a class="reference internal" href="building.html#licenses-and-redistribution">Licenses and redistribution</a></li>
 <li class="toctree-l2"><a class="reference internal" href="building.html#rebuild-this-documentation">Rebuild this documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="building.html#maintaining-the-drawing-code">Maintaining the drawing code</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="debugger.html">Debug MicroPython in VS Code</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#choose-your-starting-point">Choose your starting point</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#windows-x64">Windows x64</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#linux-x86-64">Linux x86-64</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#install-the-extension">Install the extension</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#first-session">First session</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#use-your-own-project">Use your own project</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="debugger.html#building-from-source">Building from source</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#inspect-and-change-values">Inspect and change values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#troubleshooting">Troubleshooting</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="modules.html">Included modules</a><ul>
@@ -359,16 +373,16 @@ once per press. Close the window or press Escape to exit. A dead zone
 filters small movements around the stick center.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">s3lcd</span><span class="o">,</span><span class="w"> </span><span class="nn">time</span>
 
-<span class="n">lcd</span> <span class="o">=</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">Display</span><span class="p">(</span><span class="mi">320</span><span class="p">,</span> <span class="mi">170</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">&quot;Controller test&quot;</span><span class="p">)</span>
+<span class="n">lcd</span> <span class="o">=</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">Display</span><span class="p">(</span><span class="mi">320</span><span class="p">,</span> <span class="mi">170</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Controller test"</span><span class="p">)</span>
 <span class="n">lcd</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>
 <span class="n">previous</span> <span class="o">=</span> <span class="kc">False</span>
 <span class="n">green</span> <span class="o">=</span> <span class="kc">True</span>
 <span class="k">try</span><span class="p">:</span>
     <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
         <span class="n">name</span><span class="p">,</span> <span class="n">buttons</span><span class="p">,</span> <span class="n">lx</span><span class="p">,</span> <span class="n">ly</span><span class="p">,</span> <span class="n">rx</span><span class="p">,</span> <span class="n">ry</span><span class="p">,</span> <span class="n">lt</span><span class="p">,</span> <span class="n">rt</span><span class="p">,</span> <span class="n">keys</span><span class="p">,</span> <span class="n">close</span><span class="p">,</span> <span class="n">focus</span> <span class="o">=</span> <span class="n">lcd</span><span class="o">.</span><span class="n">controls</span><span class="p">()</span>
-        <span class="k">if</span> <span class="n">close</span> <span class="ow">or</span> <span class="s2">&quot;Escape&quot;</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">close</span> <span class="ow">or</span> <span class="s2">"Escape"</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">:</span>
             <span class="k">break</span>
-        <span class="n">pressed</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">buttons</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">&quot;Space&quot;</span> <span class="ow">in</span> <span class="n">keys</span>
+        <span class="n">pressed</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">buttons</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"Space"</span> <span class="ow">in</span> <span class="n">keys</span>
         <span class="k">if</span> <span class="n">focus</span> <span class="ow">and</span> <span class="n">pressed</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">previous</span><span class="p">:</span>
             <span class="n">green</span> <span class="o">=</span> <span class="ow">not</span> <span class="n">green</span>
         <span class="n">previous</span> <span class="o">=</span> <span class="n">pressed</span>
@@ -441,7 +455,7 @@ is equivalent to <code class="docutils literal notranslate"><span class="pre">pi
 <span class="kn">from</span><span class="w"> </span><span class="nn">machine</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pin</span>
 
 <span class="n">fire</span> <span class="o">=</span> <span class="n">Pin</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">Pin</span><span class="o">.</span><span class="n">IN</span><span class="p">,</span> <span class="n">Pin</span><span class="o">.</span><span class="n">PULL_UP</span><span class="p">)</span>
-<span class="n">fire</span><span class="o">.</span><span class="n">bind_key</span><span class="p">(</span><span class="s2">&quot;Space&quot;</span><span class="p">)</span>
+<span class="n">fire</span><span class="o">.</span><span class="n">bind_key</span><span class="p">(</span><span class="s2">"Space"</span><span class="p">)</span>
 <span class="n">back</span> <span class="o">=</span> <span class="n">Pin</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">Pin</span><span class="o">.</span><span class="n">IN</span><span class="p">,</span> <span class="n">Pin</span><span class="o">.</span><span class="n">PULL_UP</span><span class="p">)</span>
 <span class="n">back</span><span class="o">.</span><span class="n">bind_mouse</span><span class="p">(</span><span class="n">s3lcd</span><span class="o">.</span><span class="n">SDL_BUTTON_LEFT</span><span class="p">)</span>
 <span class="c1"># Both inputs read 1 when released and 0 when pressed.</span>

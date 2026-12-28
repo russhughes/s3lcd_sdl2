@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>mono_fonts.py &mdash; S3LCD_SDL2 0.3.0 documentation</title>
+  <title>mono_fonts.py &mdash; S3LCD_SDL2 0.4.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=e259d695"></script>
+      <script src="../_static/documentation_options.js?v=6c02275b"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,6 +59,20 @@
 <li class="toctree-l2"><a class="reference internal" href="../building.html#licenses-and-redistribution">Licenses and redistribution</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../building.html#rebuild-this-documentation">Rebuild this documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../building.html#maintaining-the-drawing-code">Maintaining the drawing code</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../debugger.html">Debug MicroPython in VS Code</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../debugger.html#choose-your-starting-point">Choose your starting point</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../debugger.html#windows-x64">Windows x64</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../debugger.html#linux-x86-64">Linux x86-64</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../debugger.html#install-the-extension">Install the extension</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../debugger.html#first-session">First session</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../debugger.html#use-your-own-project">Use your own project</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../debugger.html#building-from-source">Building from source</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../debugger.html#inspect-and-change-values">Inspect and change values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../debugger.html#troubleshooting">Troubleshooting</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../modules.html">Included modules</a><ul>
@@ -268,7 +282,7 @@
 See the newer method in prop_fonts/chango.py that works with
 monospaced and proportional fonts using the write method.</p>
 </div></blockquote>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="sd">&quot;&quot;&quot;</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="sd">"""</span>
 <span class="linenos"> 2</span><span class="sd">mono_fonts.py</span>
 <span class="linenos"> 3</span><span class="sd">=============</span>
 <span class="linenos"> 4</span>
@@ -278,7 +292,7 @@ monospaced and proportional fonts using the write method.</p>
 <span class="linenos"> 8</span><span class="sd">    See the newer method in prop_fonts/chango.py that works with</span>
 <span class="linenos"> 9</span><span class="sd">    monospaced and proportional fonts using the write method.</span>
 <span class="linenos">10</span>
-<span class="linenos">11</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos">11</span><span class="sd">"""</span>
 <span class="linenos">12</span>
 <span class="linenos">13</span><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="linenos">14</span>
@@ -296,9 +310,9 @@ monospaced and proportional fonts using the write method.</p>
 <span class="linenos">26</span>
 <span class="linenos">27</span>
 <span class="linenos">28</span><span class="k">def</span><span class="w"> </span><span class="nf">display_font</span><span class="p">(</span><span class="n">tft</span><span class="p">,</span> <span class="n">font</span><span class="p">,</span> <span class="n">fast</span><span class="p">):</span>
-<span class="linenos">29</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos">29</span><span class="w">    </span><span class="sd">"""</span>
 <span class="linenos">30</span><span class="sd">    Display all characters from a monospaced bitmap font.</span>
-<span class="linenos">31</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos">31</span><span class="sd">    """</span>
 <span class="linenos">32</span>
 <span class="linenos">33</span>    <span class="n">tft</span><span class="o">.</span><span class="n">fill</span><span class="p">(</span><span class="n">s3lcd</span><span class="o">.</span><span class="n">BLUE</span><span class="p">)</span>
 <span class="linenos">34</span>
@@ -324,9 +338,9 @@ monospaced and proportional fonts using the write method.</p>
 <span class="linenos">54</span>
 <span class="linenos">55</span>
 <span class="linenos">56</span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
-<span class="linenos">57</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos">57</span><span class="w">    </span><span class="sd">"""</span>
 <span class="linenos">58</span><span class="sd">    Display the Inconsolata test fonts, alternating slow and fast modes.</span>
-<span class="linenos">59</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos">59</span><span class="sd">    """</span>
 <span class="linenos">60</span>
 <span class="linenos">61</span>    <span class="n">tft</span> <span class="o">=</span> <span class="kc">None</span>
 <span class="linenos">62</span>    <span class="n">fast</span> <span class="o">=</span> <span class="kc">False</span>

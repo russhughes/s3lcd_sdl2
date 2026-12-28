@@ -5,7 +5,8 @@ BUILD ?= build-sdl2-desktop
 DESKTOP := $(CURDIR)/desktop
 # Windows uses a different integer layout when frozen modules are enabled.
 WINDOWS_BUILD := $(BUILD)-frozen
-WINDOWS_DLL := $(MP)/ports/windows/$(WINDOWS_BUILD)/SDL2.dll
+LINUX_DIR := $(MP)/ports/unix/$(BUILD)
+WINDOWS_DIR := $(MP)/ports/windows/$(WINDOWS_BUILD)
 PYTHON ?= python3
 MODULES := $(CURDIR)/src $(abspath $(RAYCAST))/src
 PACKAGE = $(PYTHON) utils/package_desktop.py --mp "$(MP)" --game "$(RAYCAST)"
@@ -16,7 +17,7 @@ SDL2_DIR ?= $(firstword $(wildcard ../SDL2-*/x86_64-w64-mingw32 NOTES/windows/SD
 CROSS_COMPILE ?= x86_64-w64-mingw32-
 ifeq ($(shell command -v $(CROSS_COMPILE)gcc),)
 ifneq ($(wildcard NOTES/windows/toolchain/usr/bin/$(CROSS_COMPILE)gcc),)
-windows: export PATH := $(CURDIR)/NOTES/windows/toolchain/usr/bin:$(PATH)
+windows-standard windows-debug: export PATH := $(CURDIR)/NOTES/windows/toolchain/usr/bin:$(PATH)
 endif
 endif
 
@@ -35,16 +36,23 @@ check-drawing:
 mpy-cross:
 	$(MAKE) -C "$(MP)/mpy-cross" BUILD=build CROSS_COMPILE=
 
-linux: mpy-cross
-	$(MAKE) -C "$(MP)/ports/unix" SDL2_DIR= CROSS_COMPILE= BUILD="$(BUILD)" \
-	    VARIANT_DIR="$(DESKTOP)" USER_C_MODULES="$(MODULES)"
-	$(PACKAGE) linux "$(MP)/ports/unix/$(BUILD)/micropython"
+# Each profile needs its own generated headers, frozen code and object files.
+.PHONY: linux-standard linux-debug windows-standard windows-debug
+linux-standard linux-debug: linux-%: mpy-cross
+	$(MAKE) -C "$(MP)/ports/unix" SDL2_DIR= CROSS_COMPILE= BUILD="$(BUILD)-$*" \
+	    S3LCD_DEBUG=$(if $(filter debug,$*),1,0) VARIANT_DIR="$(DESKTOP)" USER_C_MODULES="$(MODULES)"
 
-windows: mpy-cross
+linux: linux-standard linux-debug
+	$(PACKAGE) linux "$(LINUX_DIR)-standard/micropython" --debug-binary "$(LINUX_DIR)-debug/micropython"
+
+windows-standard windows-debug: windows-%: mpy-cross
 	@test -f "$(SDL2_DIR)/bin/SDL2.dll" || { echo 'Set SDL2_DIR to the MinGW SDL2 target directory'; exit 1; }
-	$(MAKE) -C "$(MP)/ports/windows" BUILD="$(WINDOWS_BUILD)" CROSS_COMPILE="$(CROSS_COMPILE)" \
-	    VARIANT_DIR="$(DESKTOP)" \
+	$(MAKE) -C "$(MP)/ports/windows" BUILD="$(WINDOWS_BUILD)-$*" CROSS_COMPILE="$(CROSS_COMPILE)" \
+	    S3LCD_DEBUG=$(if $(filter debug,$*),1,0) VARIANT_DIR="$(DESKTOP)" \
 	    SDL2_DIR="$(abspath $(SDL2_DIR))" USER_C_MODULES="$(MODULES)"
 	# Wine may still have the previous DLL mapped. Replace it in one rename.
-	tmp="$(WINDOWS_DLL).$$$$"; cp "$(SDL2_DIR)/bin/SDL2.dll" "$$tmp" && mv -f "$$tmp" "$(WINDOWS_DLL)"
-	$(PACKAGE) windows "$(MP)/ports/windows/$(WINDOWS_BUILD)/micropython.exe" --sdl "$(SDL2_DIR)"
+	dll="$(WINDOWS_DIR)-$*/SDL2.dll"; tmp="$$dll.$$$$"; cp "$(SDL2_DIR)/bin/SDL2.dll" "$$tmp" && mv -f "$$tmp" "$$dll"
+
+windows: windows-standard windows-debug
+	$(PACKAGE) windows "$(WINDOWS_DIR)-standard/micropython.exe" \
+	    --debug-binary "$(WINDOWS_DIR)-debug/micropython.exe" --sdl "$(SDL2_DIR)"

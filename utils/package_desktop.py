@@ -24,7 +24,9 @@ def assemble(folder, args):
         args: Parsed build paths and target platform.
     """
     windows = args.target == "windows"
-    shutil.copy2(args.binary, folder / args.binary.name)
+    suffix = ".exe" if windows else ""
+    shutil.copy2(args.binary, folder / ("micropython" + suffix))
+    shutil.copy2(args.debug_binary, folder / ("micropython-debug" + suffix))
     for directory in ("examples", "modules", "lib"):
         shutil.copytree(ROOT / directory, folder / directory,
                         ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store", "*~"))
@@ -72,8 +74,9 @@ def assemble(folder, args):
                               f'exec ./micropython {options}\n')
             script.chmod(0o755)
 
-    (folder / "README.txt").write_text(f"""s3lcd_sdl2 v0.3.0 with s3raycast v0.2.0 for {args.target}
+    (folder / "README.txt").write_text(f"""s3lcd_sdl2 v0.4.0 with s3raycast v0.2.0 for {args.target}
 Extract the whole folder into a new directory. {instructions}
+Use micropython{suffix} for normal runs and micropython-debug{suffix} for debugging.
 The desktop interpreter includes s3lcd, s3raycast, framebuf, extended random,
 asyncio, select.poll and portable Python utilities. Run help("modules") at
 the MicroPython prompt to list the modules available on this platform.
@@ -109,6 +112,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("target", choices=("linux", "windows"))
     parser.add_argument("binary", type=Path)
+    parser.add_argument("--debug-binary", type=Path, required=True)
     parser.add_argument("--mp", type=Path, required=True)
     parser.add_argument("--game", type=Path, required=True)
     parser.add_argument("--sdl", type=Path)

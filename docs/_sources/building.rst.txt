@@ -1,8 +1,8 @@
 Build and package MicroPython
 =============================
 
-The Makefile builds a native Linux interpreter and cross-compiles a
-Windows x64 interpreter using MinGW. Each target includes ``s3lcd``,
+The Makefile builds standard and debug interpreters for Linux and
+cross-compiles both for Windows x64 using MinGW. Each target includes ``s3lcd``,
 ``s3raycast`` and ``framebuf``. To run an existing package, start with
 :doc:`index`.
 
@@ -36,7 +36,7 @@ During upgrades the packager moves the retired ``unix/play.py``,
        s3lcd_sdl2/
        s3raycast/
 
-Both targets use Git, GNU Make, a host C compiler and Python 3.8 or newer.
+Both targets use Git, GNU Make 4.3 or newer, patch, a host C compiler and Python 3.8 or newer.
 Make builds the host ``mpy-cross`` compiler first. The desktop profile adapts
 the three POSIX file timestamps in a build copy of MicroPython's
 ``extmod/vfs_posix.c``. If you upgrade MicroPython and the timestamp check
@@ -118,7 +118,10 @@ Use a fresh build directory after changing compiler flags or switching
 variants, for example ``make linux BUILD=build-desktop-test``. Windows
 appends ``-frozen`` to the selected build directory to avoid mixing
 object files compiled with different integer layouts. The final bundle
-names stay the same.
+names stay the same. Each profile adds a final ``-standard`` or ``-debug``
+suffix to its build directory. Only the debug profile applies
+``desktop/frame_locals.patch`` to private build copies and enables tracing.
+See :doc:`debugger` to install the VSIX and select a launch configuration.
 
 Display-only Unix build
 ~~~~~~~~~~~~~~~~~~~~~~~

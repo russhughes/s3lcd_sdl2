@@ -5,16 +5,17 @@ Draw into an RGB565 framebuffer from MicroPython and view the result in
 an SDL2 window. The Linux and Windows packages include the display driver,
 fonts, controller input, graphical examples and two playable games.
 
-**Download v0.3.0** for
-`Linux x86-64 (tar.gz) <https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.3.0/s3lcd-linux-x86_64.tar.gz>`_
-or `Windows x64 (ZIP) <https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.3.0/s3lcd-win64.zip>`_.
+**Download v0.4.0** for
+`Linux x86-64 (tar.gz) <https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/s3lcd-linux-x86_64.tar.gz>`_
+or `Windows x64 (ZIP) <https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/s3lcd-win64.zip>`_.
 Find the checksums and release notes on the
-`v0.3.0 release page <https://github.com/russhughes/s3lcd_sdl2/releases/tag/v0.3.0>`_.
+`v0.4.0 release page <https://github.com/russhughes/s3lcd_sdl2/releases/tag/v0.4.0>`_.
 
 .. note::
 
-   Extract the v0.3.0 package into a new directory. This release includes
-   board configurations, emulated buses and the ESP32-S3 time epoch.
+   Extract the v0.4.0 package into a new directory. Both platforms include
+   standard and debug interpreters. See :doc:`debugger` for the VS Code
+   extension and ready-to-run debugger kits.
    When upgrading from versions before v0.2.0, replace any use of the integer result from ``show()``
    with ``show(0)``. A bare ``show()`` now returns ``None``.
 
@@ -44,7 +45,8 @@ Open Command Prompt in the extracted folder.
 
 Click the window to focus it. Close it to stop the demo. To play a game,
 see :doc:`examples`. To compile the packages, see :doc:`building` for
-Linux and MinGW instructions.
+Linux and MinGW instructions. See :doc:`debugger` to install the VS Code
+extension and step through a script on Windows or Linux.
 
 Your first window
 -----------------
@@ -97,6 +99,7 @@ tearing on the target display.
    :caption: Desktop guide
 
    building
+   debugger
    modules
    examples
    configs

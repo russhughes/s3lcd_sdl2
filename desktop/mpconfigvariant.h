@@ -7,7 +7,6 @@
 #define MICROPY_ENABLE_SCHEDULER (1)
 #define MICROPY_PY_ASYNCIO (1)
 #define MICROPY_PY_SELECT (1)
-#define MICROPY_PY_SYS_SETTRACE (1)
 #define MICROPY_PY_WEBSOCKET (1)
 // Use the same Gregorian calendar on both 64-bit ports.
 #define MICROPY_TIME_SUPPORT_Y1969_AND_BEFORE (1)

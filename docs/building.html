@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Build and package MicroPython &mdash; S3LCD_SDL2 0.3.0 documentation</title>
+  <title>Build and package MicroPython &mdash; S3LCD_SDL2 0.4.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=e259d695"></script>
+      <script src="_static/documentation_options.js?v=6c02275b"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -22,7 +22,7 @@
     <script src="_static/js/theme.js"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Included modules" href="modules.html" />
+    <link rel="next" title="Debug MicroPython in VS Code" href="debugger.html" />
     <link rel="prev" title="s3lcd on the desktop" href="index.html" /> 
 </head>
 
@@ -59,6 +59,20 @@
 <li class="toctree-l2"><a class="reference internal" href="#licenses-and-redistribution">Licenses and redistribution</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#rebuild-this-documentation">Rebuild this documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#maintaining-the-drawing-code">Maintaining the drawing code</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="debugger.html">Debug MicroPython in VS Code</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#choose-your-starting-point">Choose your starting point</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#windows-x64">Windows x64</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#linux-x86-64">Linux x86-64</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#install-the-extension">Install the extension</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#first-session">First session</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#use-your-own-project">Use your own project</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="debugger.html#building-from-source">Building from source</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#inspect-and-change-values">Inspect and change values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#troubleshooting">Troubleshooting</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="modules.html">Included modules</a><ul>
@@ -255,8 +269,8 @@
              
   <section id="build-and-package-micropython">
 <h1>Build and package MicroPython<a class="headerlink" href="#build-and-package-micropython" title="Link to this heading"></a></h1>
-<p>The Makefile builds a native Linux interpreter and cross-compiles a
-Windows x64 interpreter using MinGW. Each target includes <code class="docutils literal notranslate"><span class="pre">s3lcd</span></code>,
+<p>The Makefile builds standard and debug interpreters for Linux and
+cross-compiles both for Windows x64 using MinGW. Each target includes <code class="docutils literal notranslate"><span class="pre">s3lcd</span></code>,
 <code class="docutils literal notranslate"><span class="pre">s3raycast</span></code> and <code class="docutils literal notranslate"><span class="pre">framebuf</span></code>. To run an existing package, start with
 <a class="reference internal" href="index.html"><span class="doc">s3lcd on the desktop</span></a>.</p>
 <section id="prepare-the-source-tree">
@@ -284,7 +298,7 @@ During upgrades the packager moves the retired <code class="docutils literal not
     s3raycast/
 </pre></div>
 </div>
-<p>Both targets use Git, GNU Make, a host C compiler and Python 3.8 or newer.
+<p>Both targets use Git, GNU Make 4.3 or newer, patch, a host C compiler and Python 3.8 or newer.
 Make builds the host <code class="docutils literal notranslate"><span class="pre">mpy-cross</span></code> compiler first. The desktop profile adapts
 the three POSIX file timestamps in a build copy of MicroPython’s
 <code class="docutils literal notranslate"><span class="pre">extmod/vfs_posix.c</span></code>. If you upgrade MicroPython and the timestamp check
@@ -302,7 +316,7 @@ the relevant packages include <code class="docutils literal notranslate"><span c
 <code class="docutils literal notranslate"><span class="pre">libffi-dev</span></code>. Initialize the Unix port dependencies and build.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>make<span class="w"> </span>-C<span class="w"> </span>../micropython/ports/unix<span class="w"> </span>submodules
 make<span class="w"> </span>linux
-./builds/s3lcd-linux-x86_64/micropython<span class="w"> </span>-c<span class="w"> </span><span class="s1">&#39;import s3lcd, s3raycast, framebuf&#39;</span>
+./builds/s3lcd-linux-x86_64/micropython<span class="w"> </span>-c<span class="w"> </span><span class="s1">'import s3lcd, s3raycast, framebuf'</span>
 </pre></div>
 </div>
 <p>The output directory uses the host architecture name. On x86-64 the
@@ -316,14 +330,14 @@ Extract the SDL2 MinGW development kit beside the checkouts. The following
 commands use the tested SDL2 version. Adjust the path for your SDK.
 <code class="docutils literal notranslate"><span class="pre">SDL2_DIR</span></code> must contain <code class="docutils literal notranslate"><span class="pre">include/SDL2</span></code>, <code class="docutils literal notranslate"><span class="pre">lib</span></code> and <code class="docutils literal notranslate"><span class="pre">bin/SDL2.dll</span></code>.
 Its parent must contain <code class="docutils literal notranslate"><span class="pre">LICENSE.txt</span></code>.</p>
-<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">SDL</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/../SDL2-2.30.12/x86_64-w64-mingw32&quot;</span>
-make<span class="w"> </span>windows<span class="w"> </span><span class="nv">SDL2_DIR</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$SDL</span><span class="s2">&quot;</span>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="nv">SDL</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/../SDL2-2.30.12/x86_64-w64-mingw32"</span>
+make<span class="w"> </span>windows<span class="w"> </span><span class="nv">SDL2_DIR</span><span class="o">=</span><span class="s2">"</span><span class="nv">$SDL</span><span class="s2">"</span>
 </pre></div>
 </div>
 <p>Extract <code class="docutils literal notranslate"><span class="pre">builds/s3lcd-win64.zip</span></code> on Windows. Keep <code class="docutils literal notranslate"><span class="pre">SDL2.dll</span></code> beside
 <code class="docutils literal notranslate"><span class="pre">micropython.exe</span></code>. In Command Prompt, open the extracted
 <code class="docutils literal notranslate"><span class="pre">s3lcd-win64</span></code> directory and check the interpreter.</p>
-<div class="highlight-bat notranslate"><div class="highlight"><pre><span></span>micropython.exe -c <span class="s2">&quot;import s3lcd, s3raycast, framebuf, random; print(random.randint(1, 6))&quot;</span>
+<div class="highlight-bat notranslate"><div class="highlight"><pre><span></span>micropython.exe -c <span class="s2">"import s3lcd, s3raycast, framebuf, random; print(random.randint(1, 6))"</span>
 </pre></div>
 </div>
 <p>The Windows build replaces <code class="docutils literal notranslate"><span class="pre">SDL2.dll</span></code> by renaming a completed copy. This
@@ -352,7 +366,10 @@ includes the root <code class="docutils literal notranslate"><span class="pre">m
 variants, for example <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">linux</span> <span class="pre">BUILD=build-desktop-test</span></code>. Windows
 appends <code class="docutils literal notranslate"><span class="pre">-frozen</span></code> to the selected build directory to avoid mixing
 object files compiled with different integer layouts. The final bundle
-names stay the same.</p>
+names stay the same. Each profile adds a final <code class="docutils literal notranslate"><span class="pre">-standard</span></code> or <code class="docutils literal notranslate"><span class="pre">-debug</span></code>
+suffix to its build directory. Only the debug profile applies
+<code class="docutils literal notranslate"><span class="pre">desktop/frame_locals.patch</span></code> to private build copies and enables tracing.
+See <a class="reference internal" href="debugger.html"><span class="doc">Debug MicroPython in VS Code</span></a> to install the VSIX and select a launch configuration.</p>
 <section id="display-only-unix-build">
 <h3>Display-only Unix build<a class="headerlink" href="#display-only-unix-build" title="Link to this heading"></a></h3>
 <p>To embed only the SDL driver in a standard Unix interpreter, run the
@@ -360,7 +377,7 @@ following after initializing the Unix dependencies. This command bypasses
 the desktop packaging step. Supply the helper and font modules yourself
 when running examples with this interpreter.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>make<span class="w"> </span>-C<span class="w"> </span>../micropython/mpy-cross
-make<span class="w"> </span>-C<span class="w"> </span>../micropython/ports/unix<span class="w"> </span><span class="nv">BUILD</span><span class="o">=</span>build-sdlonly<span class="w"> </span><span class="nv">USER_C_MODULES</span><span class="o">=</span><span class="s2">&quot;</span><span class="nv">$PWD</span><span class="s2">/src&quot;</span>
+make<span class="w"> </span>-C<span class="w"> </span>../micropython/ports/unix<span class="w"> </span><span class="nv">BUILD</span><span class="o">=</span>build-sdlonly<span class="w"> </span><span class="nv">USER_C_MODULES</span><span class="o">=</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/src"</span>
 </pre></div>
 </div>
 </section>
@@ -444,7 +461,7 @@ interactively and measure transfer timing on the physical panel.</p>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="index.html" class="btn btn-neutral float-left" title="s3lcd on the desktop" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="modules.html" class="btn btn-neutral float-right" title="Included modules" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="debugger.html" class="btn btn-neutral float-right" title="Debug MicroPython in VS Code" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

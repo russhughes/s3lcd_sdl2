@@ -6,24 +6,27 @@
 
 ## Downloads
 
-See the [v0.3.0 changelog](CHANGELOG.md) for drawing, font and image decoding changes.
+See the [v0.4.0 changelog](CHANGELOG.md) for the new VS Code debugger and separate standard and debug builds.
 
-Download **v0.3.0** for your platform and extract the entire archive into a new directory. Keep your existing folder if it contains customized demos.
+**Start debugging in VS Code** with the [Windows kit](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/S3LCD-Windows-0.16.0.zip) or [Linux kit](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/S3LCD-Linux-0.16.0.tar.gz). Each kit includes both interpreters, the VSIX, a launch configuration and a sample project. See the [debugger guide](https://russhughes.github.io/s3lcd_sdl2/debugger.html).
+
+For the **full desktop package** with games and examples, download **v0.4.0** for your platform and extract the entire archive into a new directory. Keep your existing folder if it contains customized demos.
 
 Both packages include MicroPython, s3lcd, [s3raycast](https://github.com/russhughes/s3raycast), drawing examples, Crystal Run and The Sunless Vault.
 
 | Platform | Download | Requirements |
 | --- | --- | --- |
-| Linux x86-64 | [s3lcd-linux-x86_64.tar.gz](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.3.0/s3lcd-linux-x86_64.tar.gz) | glibc 2.38 or newer, SDL2 runtime and libffi.so.8 |
-| Windows x64 | [s3lcd-win64.zip](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.3.0/s3lcd-win64.zip) | Keep the included `SDL2.dll` beside `micropython.exe`. |
+| Linux x86-64 | [s3lcd-linux-x86_64.tar.gz](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/s3lcd-linux-x86_64.tar.gz) | glibc 2.38 or newer, SDL2 runtime and libffi.so.8 |
+| Windows x64 | [s3lcd-win64.zip](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/s3lcd-win64.zip) | Keep the included `SDL2.dll` beside `micropython.exe`. |
 
-[Release notes and SHA-256 checksums](https://github.com/russhughes/s3lcd_sdl2/releases/tag/v0.3.0)
+[VS Code extension](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/s3lcd-debug-0.16.0.vsix) · [Offline documentation](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/s3lcd_sdl2-v0.4.0-docs.zip) · [Release notes and SHA-256 checksums](https://github.com/russhughes/s3lcd_sdl2/releases/tag/v0.4.0)
 
 Download `SHA256SUMS` from the same release. On Linux, run
 `sha256sum -c --ignore-missing SHA256SUMS` in the download directory.
 On Windows, compare `(Get-FileHash .\s3lcd-win64.zip -Algorithm SHA256).Hash`
-in PowerShell with the Windows entry. Keep the [v0.3.0 license supplement](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.3.0/s3lcd_sdl2-v0.3.0-licenses.zip)
-with the downloaded software. Earlier releases have their own supplements.
+in PowerShell with the Windows entry. The packages include their license notices.
+The optional [licenses and credits ZIP](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/s3lcd_sdl2-v0.4.0-licenses.zip)
+collects the notices in one small download.
 
 ## Online documentation
 
@@ -53,6 +56,14 @@ Benefits include:
 
 - Linux x86-64 with SDL2 and libffi
 - Windows x64 cross-compiled with MinGW and tested under Wine
+
+## VS Code debugging
+
+Follow the [Windows and Linux installation guide](sphinx/debugger.rst) to check both interpreters, install the VSIX, run the circles demo and configure your own workspace. The [extension reference](vscode/README.md) covers expressions, breakpoints and native display controls.
+
+Use the [S3LCD MicroPython Debugger](vscode/README.md) to set source breakpoints, step through desktop scripts and inspect or edit locals and globals in VS Code. Each platform bundle has two executables. With the S3LCD launch configuration selected, **F5** uses `micropython-debug` and **Ctrl+F5** runs the script directly with `micropython` (both have the `.exe` suffix on Windows). Game launchers use the standard interpreter.
+
+Only the debug build includes `sys.settrace`, the S3LCD inspection and repaint helpers, `frame.f_locals` snapshots and `frame.f_setlocal` for editing live bindings while paused. The debug build applies `desktop/frame_locals.patch` to private copies of MicroPython 1.29.0 sources in the build directory.
 
 ## First window
 
@@ -110,7 +121,7 @@ The drawing code follows s3lcd v0.12.0. It covers primitives, alpha blending, po
 
 ## Building on Linux
 
-Install a C compiler, GNU Make, Python 3.8 or newer, pkg-config, SDL2 and libffi development files (Debian/Ubuntu packages `libsdl2-dev` and `libffi-dev`). Clone the three repositories side by side. Skip any checkouts you already have. Both desktop targets include s3lcd, s3raycast and framebuf.
+Install a C compiler, GNU Make 4.3 or newer, GNU patch, Python 3.8 or newer, pkg-config, SDL2 and libffi development files (Debian/Ubuntu packages `libsdl2-dev` and `libffi-dev`). Clone the three repositories side by side. Skip any checkouts you already have. Both desktop targets include s3lcd, s3raycast and framebuf.
 
 ```sh
 git clone https://github.com/russhughes/s3lcd_sdl2.git
@@ -138,7 +149,7 @@ Run `make` or `make all` to build and package both platforms. To specify the Win
 - `make linux` produces `builds/s3lcd-linux-x86_64/` and a matching `.tar.gz` archive on x86-64. Run `./vault` or `./crystal-run` from the extracted folder.
 - `make windows` produces `builds/s3lcd-win64/` and `builds/s3lcd-win64.zip`. Extract the entire ZIP and open `The Sunless Vault.cmd` or `Crystal Run.cmd`. Keep `SDL2.dll` beside `micropython.exe`.
 
-Both Make targets use `desktop/mpconfigvariant.h` and `desktop/manifest.py`. MicroPython 1.29.0 supplies the `EVERYTHING` feature preset. The shared profile adds automatic random seeding on Windows and includes the extended random functions, `framebuf`, `select.poll`, `asyncio`, scheduling, regex groups, `weakref`, `sys.settrace` and `sys.getsizeof`. The manifest adds portable libraries including `colorsys`, `datetime`, `pathlib`, `struct.Struct`, `gzip`, `zlib` and `unittest`. These are MicroPython implementations with subsets of the CPython APIs. Run `help("modules")` at the prompt to list installed modules.
+Both Make targets use `desktop/mpconfigvariant.h` and `desktop/manifest.py`. MicroPython 1.29.0 supplies the `EVERYTHING` feature preset. The shared profile adds automatic random seeding on Windows and includes the extended random functions, `framebuf`, `select.poll`, `asyncio`, scheduling, regex groups, `weakref` and `sys.getsizeof`. The manifest adds portable libraries including `colorsys`, `datetime`, `pathlib`, `struct.Struct`, `gzip`, `zlib` and `unittest`. These are MicroPython implementations with subsets of the CPython APIs. Run `help("modules")` at the prompt to list installed modules.
 
 Linux keeps its Unix drivers for sockets, TLS, threads, FFI, terminal control and BTree. On Windows, the shared features support local tasks and timers. Network streams require a socket implementation. Pair Xbox controllers through the host OS on either platform.
 

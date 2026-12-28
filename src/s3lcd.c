@@ -35,6 +35,7 @@
 #include <ctype.h>
 
 #include "py/obj.h"
+#include "py/binary.h"
 #include "py/objstr.h"
 #include "py/objmodule.h"
 #include "py/runtime.h"
@@ -170,9 +171,57 @@ void s3lcd_fast_hline(s3lcd_obj_t *self, int64_t x, int64_t y, int64_t w, uint16
     horizontal_line(self, x, y, w, color, alpha);
 }
 
+#if MICROPY_PY_SYS_SETTRACE
+// Keep only SDL handles here. Holding Python objects would prevent their
+// finalizers from closing windows when the application drops a display.
+typedef struct debug_window {
+    SDL_Window *window;
+    SDL_Texture *presented;
+    struct debug_window *next;
+} debug_window_t;
+
+static debug_window_t *debug_windows;
+static bool debug_display_enabled;
+
+static debug_window_t **debug_window_slot(SDL_Window *window) {
+    debug_window_t **slot = &debug_windows;
+    while (*slot && (*slot)->window != window) slot = &(*slot)->next;
+    return slot;
+}
+
+static mp_obj_t s3lcd_debug_pump(void) {
+    // The runner calls once before starting the script to enable tracking.
+    debug_display_enabled = true;
+    if (debug_windows) {
+        // Pump the OS queue without consuming the application's SDL events.
+        SDL_PumpEvents();
+        for (debug_window_t *entry = debug_windows; entry; entry = entry->next) {
+            if (!entry->presented || (SDL_GetWindowFlags(entry->window) &
+                (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED))) continue;
+            SDL_Renderer *renderer = SDL_GetRenderer(entry->window);
+            if (renderer && SDL_RenderCopy(renderer, entry->presented, NULL, NULL) == 0) {
+                SDL_RenderPresent(renderer);
+            }
+        }
+    }
+    return mp_const_none;
+}
+static MP_DEFINE_CONST_FUN_OBJ_0(s3lcd_debug_pump_obj, s3lcd_debug_pump);
+#endif
+
 // Construction allocates the framebuffer. init() opens the SDL window
 // for presentation and input. See sphinx/s3lcd.rst for constructor forms.
 static void release_window(s3lcd_obj_t *self) {
+    #if MICROPY_PY_SYS_SETTRACE
+    if (debug_windows) {
+        debug_window_t **slot = debug_window_slot(self->win);
+        if (*slot) {
+            debug_window_t *entry = *slot;
+            *slot = entry->next;
+            SDL_free(entry);
+        }
+    }
+    #endif
     if (self->pad) SDL_GameControllerClose(self->pad);
     if (self->input) SDL_QuitSubSystem(SDL_INIT_GAMECONTROLLER);
     if (self->texture) SDL_DestroyTexture(self->texture);
@@ -211,6 +260,18 @@ static mp_obj_t s3lcd_init(mp_obj_t obj) {
         release_window(self);
         mp_raise_msg_varg(&mp_type_RuntimeError, MP_ERROR_TEXT("SDL window: %s"), reason);
     }
+    #if MICROPY_PY_SYS_SETTRACE
+    if (debug_display_enabled) {
+        debug_window_t *entry = SDL_calloc(1, sizeof(*entry));
+        if (!entry) {
+            release_window(self);
+            mp_raise_msg(&mp_type_MemoryError, MP_ERROR_TEXT("debug display"));
+        }
+        entry->window = self->win;
+        entry->next = debug_windows;
+        debug_windows = entry;
+    }
+    #endif
     return mp_const_none;
 }
 static MP_DEFINE_CONST_FUN_OBJ_1(s3lcd_init_obj, s3lcd_init);
@@ -917,6 +978,10 @@ static void apply_rotation(s3lcd_obj_t *self, mp_int_t index) {
             if (!next) {
                 mp_raise_msg_varg(&mp_type_RuntimeError, MP_ERROR_TEXT("rotation: %s"), SDL_GetError());
             }
+            #if MICROPY_PY_SYS_SETTRACE
+            debug_window_t *entry = *debug_window_slot(self->win);
+            if (entry) entry->presented = NULL;
+            #endif
             SDL_DestroyTexture(self->texture);
             self->texture = next;
             SDL_SetWindowSize(self->win, width * self->x_scale, height * self->y_scale);
@@ -2190,6 +2255,11 @@ static mp_obj_t present_frame(size_t n_args, const mp_obj_t *args) {
     char file_name[PATH_MAX];
     uint32_t delay_ms = 0;
 
+    #if MICROPY_PY_SYS_SETTRACE
+    // A failed upload must never expose a partially updated texture.
+    debug_window_t *entry = *debug_window_slot(self->win);
+    if (entry) entry->presented = NULL;
+    #endif
     if (self->offset) {
         int top = self->top, end = top + self->rows, offset = self->offset;
         upload_rows(self, 0, 0, top);
@@ -2218,6 +2288,9 @@ static mp_obj_t present_frame(size_t n_args, const mp_obj_t *args) {
     }
 
     SDL_RenderPresent(self->renderer);
+    #if MICROPY_PY_SYS_SETTRACE
+    if (entry) entry->presented = self->texture;
+    #endif
     // Anchor the next frame to the end of the caller's requested sleep.
     // A sleep can return a tick early. Treat that as zero elapsed time,
     // using SDL's wrap-safe comparison for the 32-bit tick counter.
@@ -3155,8 +3228,80 @@ static mp_obj_t s3lcd_map_bits(size_t n, const mp_obj_t *args) {
 }
 static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_map_bits_obj, 3, 6, s3lcd_map_bits);
 
+#if MICROPY_PY_SYS_SETTRACE
+// Query the buffer protocol without probing writability by storing a value.
+// Native integer widths (notably long) differ between Linux and Windows.
+static mp_obj_t s3lcd_debug_buffer_format(mp_obj_t obj) {
+    mp_buffer_info_t buffer;
+    if (!mp_get_buffer(obj, &buffer, MP_BUFFER_WRITE)) {
+        return mp_const_none;
+    }
+    const char typecode = buffer.typecode == BYTEARRAY_TYPECODE ? 'B' : buffer.typecode;
+    if (!typecode || !strchr("bBhHiIlLqQfd", typecode)) {
+        return mp_const_none;
+    }
+    mp_obj_t format[] = {
+        mp_obj_new_str(&typecode, 1),
+        mp_obj_new_int_from_uint(mp_binary_get_size('@', typecode, NULL)),
+    };
+    return mp_obj_new_tuple(MP_ARRAY_SIZE(format), format);
+}
+static MP_DEFINE_CONST_FUN_OBJ_1(s3lcd_debug_buffer_format_obj, s3lcd_debug_buffer_format);
+
+// Return a detached snapshot. Never expose SDL handles, the resizable backing
+// bytearray, or operations that consume events or change display state.
+static mp_obj_t s3lcd_debug_fields(mp_obj_t obj) {
+    if (mp_obj_is_type(obj, &s3lcd_type)) {
+        const s3lcd_obj_t *self = MP_OBJ_TO_PTR(obj);
+        mp_obj_t fields = mp_obj_new_dict(23);
+        mp_obj_dict_store(fields, MP_OBJ_NEW_QSTR(MP_QSTR_width), mp_obj_new_int(self->width));
+        mp_obj_dict_store(fields, MP_OBJ_NEW_QSTR(MP_QSTR_height), mp_obj_new_int(self->height));
+        mp_obj_dict_store(fields, MP_OBJ_NEW_QSTR(MP_QSTR_rotation), mp_obj_new_int(self->rotation));
+        mp_obj_dict_store(fields, MP_OBJ_NEW_QSTR(MP_QSTR_rotation_count), mp_obj_new_int(self->rotation_count));
+        mp_obj_dict_store(fields, MP_OBJ_NEW_QSTR(MP_QSTR_x_scale), mp_obj_new_int(self->x_scale));
+        mp_obj_dict_store(fields, MP_OBJ_NEW_QSTR(MP_QSTR_y_scale), mp_obj_new_int(self->y_scale));
+        mp_obj_dict_store(fields, MP_OBJ_NEW_QSTR(MP_QSTR_options), mp_obj_new_int(self->options));
+        mp_obj_dict_store(fields, MP_OBJ_NEW_QSTR(MP_QSTR_frame_buffer_size_bytes),
+            mp_obj_new_int_from_uint(self->frame_buffer_size_bytes));
+        mp_obj_dict_store(fields, MP_OBJ_NEW_QSTR(MP_QSTR_initialized), mp_obj_new_bool(self->win != NULL));
+        mp_obj_dict_store(fields, MP_OBJ_NEW_QSTR(MP_QSTR_title),
+            self->win ? mp_obj_new_str_from_cstr(SDL_GetWindowTitle(self->win)) : self->title_obj);
+        mp_obj_dict_store(fields, MP_OBJ_NEW_QSTR(MP_QSTR_closed), mp_obj_new_bool(self->closed));
+        mp_obj_dict_store(fields, MP_OBJ_NEW_QSTR(MP_QSTR_auto_poll_events), mp_obj_new_bool(self->auto_poll_events));
+        mp_obj_dict_store(fields, MP_OBJ_NEW_QSTR(MP_QSTR_inversion_mode), mp_obj_new_bool(self->inversion_mode));
+        mp_obj_dict_store(fields, MP_OBJ_NEW_QSTR(MP_QSTR_idle_mode), mp_obj_new_bool(self->idle_mode));
+        mp_obj_dict_store(fields, MP_OBJ_NEW_QSTR(MP_QSTR_pipeline_active), mp_obj_new_bool(self->pipeline_active));
+        mp_obj_dict_store(fields, MP_OBJ_NEW_QSTR(MP_QSTR_rgb_bus), mp_obj_new_bool(self->rgb_bus));
+        mp_obj_dict_store(fields, MP_OBJ_NEW_QSTR(MP_QSTR_software_rotation), mp_obj_new_bool(self->software_rotation));
+        mp_obj_dict_store(fields, MP_OBJ_NEW_QSTR(MP_QSTR_dual_cs), mp_obj_new_bool(self->dual_cs));
+        mp_obj_dict_store(fields, MP_OBJ_NEW_QSTR(MP_QSTR_dma_rows), mp_obj_new_int(self->dma_rows));
+        mp_obj_dict_store(fields, MP_OBJ_NEW_QSTR(MP_QSTR_dma_buffers), mp_obj_new_int(self->dma_buffer_count));
+        mp_obj_dict_store(fields, MP_OBJ_NEW_QSTR(MP_QSTR_scroll_top), mp_obj_new_int(self->top));
+        mp_obj_dict_store(fields, MP_OBJ_NEW_QSTR(MP_QSTR_scroll_rows), mp_obj_new_int(self->rows));
+        mp_obj_dict_store(fields, MP_OBJ_NEW_QSTR(MP_QSTR_scroll_offset), mp_obj_new_int(self->offset));
+        return fields;
+    }
+    if (mp_obj_is_type(obj, &s3lcd_pin_type)) {
+        const s3lcd_pin_obj_t *self = MP_OBJ_TO_PTR(obj);
+        mp_obj_t fields = mp_obj_new_dict(4);
+        mp_obj_dict_store(fields, MP_OBJ_NEW_QSTR(MP_QSTR_pin_id), mp_obj_new_int(self->pin_id));
+        mp_obj_dict_store(fields, MP_OBJ_NEW_QSTR(MP_QSTR_pull), mp_obj_new_int(self->pull));
+        mp_obj_dict_store(fields, MP_OBJ_NEW_QSTR(MP_QSTR_key_bind), mp_obj_new_int(self->key_bind));
+        mp_obj_dict_store(fields, MP_OBJ_NEW_QSTR(MP_QSTR_mouse_bind), mp_obj_new_int(self->mouse_bind));
+        return fields;
+    }
+    return mp_const_none;
+}
+static MP_DEFINE_CONST_FUN_OBJ_1(s3lcd_debug_fields_obj, s3lcd_debug_fields);
+#endif
+
 static const mp_rom_map_elem_t s3lcd_module_globals_table[] = {
     {MP_ROM_QSTR(MP_QSTR___name__), MP_OBJ_NEW_QSTR(MP_QSTR_s3lcd)},
+    #if MICROPY_PY_SYS_SETTRACE
+    {MP_ROM_QSTR(MP_QSTR__debug_buffer_format), MP_ROM_PTR(&s3lcd_debug_buffer_format_obj)},
+    {MP_ROM_QSTR(MP_QSTR__debug_pump), MP_ROM_PTR(&s3lcd_debug_pump_obj)},
+    {MP_ROM_QSTR(MP_QSTR__debug_fields), MP_ROM_PTR(&s3lcd_debug_fields_obj)},
+    #endif
     {MP_ROM_QSTR(MP_QSTR_color565), (mp_obj_t)&s3lcd_color565_obj},
     {MP_ROM_QSTR(MP_QSTR_map_bitarray_to_rgb565), (mp_obj_t)&s3lcd_map_bits_obj},
     {MP_ROM_QSTR(MP_QSTR_SPI_BUS), MP_ROM_PTR(&s3lcd_spi_bus_type)},

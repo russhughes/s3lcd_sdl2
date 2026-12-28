@@ -1,0 +1,45 @@
+{
+  "name": "s3lcd-debug",
+  "displayName": "S3LCD MicroPython Debugger",
+  "description": "Debug MicroPython scripts with the S3LCD desktop interpreter.",
+  "publisher": "s3lcd",
+  "version": "0.16.0",
+  "license": "MIT",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Debuggers"],
+  "main": "./extension.js",
+  "activationEvents": ["onDebug"],
+  "contributes": {
+    "breakpoints": [{ "language": "python" }],
+    "debuggers": [{
+      "type": "s3lcd",
+      "label": "S3LCD MicroPython",
+      "languages": ["python"],
+      "configurationAttributes": {
+        "launch": {
+          "required": ["program"],
+          "properties": {
+            "program": { "type": "string", "default": "${file}", "description": "MicroPython script to launch." },
+            "interpreter": { "type": "string", "description": "Standard MicroPython executable for Ctrl+F5. F5 uses micropython-debug beside it." },
+            "debugInterpreter": { "type": "string", "description": "Optional path to the debug interpreter for F5." },
+            "cwd": { "type": "string", "default": "${fileDirname}", "description": "Working directory for the script." },
+            "args": { "type": "array", "items": { "type": "string" }, "default": [] },
+            "stopOnEntry": { "type": "boolean", "default": true },
+            "keepDisplayResponsive": {
+              "type": "boolean",
+              "default": false,
+              "description": "Pump SDL events and repaint the last displayed frame while paused. Input state may change during a pause."
+            }
+          }
+        }
+      },
+      "initialConfigurations": [{
+        "type": "s3lcd",
+        "request": "launch",
+        "name": "S3LCD: Current file",
+        "program": "${file}",
+        "stopOnEntry": true
+      }]
+    }]
+  }
+}

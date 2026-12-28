@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JPEG sprite animation &mdash; S3LCD_SDL2 0.3.0 documentation</title>
+  <title>JPEG sprite animation &mdash; S3LCD_SDL2 0.4.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=e259d695"></script>
+      <script src="../_static/documentation_options.js?v=6c02275b"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,6 +59,20 @@
 <li class="toctree-l2"><a class="reference internal" href="../building.html#licenses-and-redistribution">Licenses and redistribution</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../building.html#rebuild-this-documentation">Rebuild this documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../building.html#maintaining-the-drawing-code">Maintaining the drawing code</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../debugger.html">Debug MicroPython in VS Code</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../debugger.html#choose-your-starting-point">Choose your starting point</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../debugger.html#windows-x64">Windows x64</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../debugger.html#linux-x86-64">Linux x86-64</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../debugger.html#install-the-extension">Install the extension</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../debugger.html#first-session">First session</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../debugger.html#use-your-own-project">Use your own project</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../debugger.html#building-from-source">Building from source</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../debugger.html#inspect-and-change-values">Inspect and change values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../debugger.html#troubleshooting">Troubleshooting</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../modules.html">Included modules</a><ul>
@@ -261,7 +275,7 @@
 <figure class="align-default">
 <img alt="Animated JPEG sprites" src="../_images/toasters_jpg.gif" />
 </figure>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos">  1</span><span class="sd">&quot;&quot;&quot;</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos">  1</span><span class="sd">"""</span>
 <span class="linenos">  2</span><span class="sd">toasters_jpg.py</span>
 <span class="linenos">  3</span><span class="sd">===============</span>
 <span class="linenos">  4</span>
@@ -273,7 +287,7 @@
 <span class="linenos"> 10</span>
 <span class="linenos"> 11</span><span class="sd">    spritesheet from CircuitPython_Flying_Toasters</span>
 <span class="linenos"> 12</span><span class="sd">    https://learn.adafruit.com/circuitpython-sprite-animation-pendant-mario-clouds-flying-toasters</span>
-<span class="linenos"> 13</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 13</span><span class="sd">"""</span>
 <span class="linenos"> 14</span>
 <span class="linenos"> 15</span><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="linenos"> 16</span><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
@@ -285,9 +299,9 @@
 <span class="linenos"> 22</span>
 <span class="linenos"> 23</span>
 <span class="linenos"> 24</span><span class="k">class</span><span class="w"> </span><span class="nc">toast</span><span class="p">:</span>
-<span class="linenos"> 25</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 25</span><span class="w">    </span><span class="sd">"""</span>
 <span class="linenos"> 26</span><span class="sd">    toast class to keep track of a sprites locaton and step</span>
-<span class="linenos"> 27</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 27</span><span class="sd">    """</span>
 <span class="linenos"> 28</span>
 <span class="linenos"> 29</span>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sprites</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
 <span class="linenos"> 30</span>        <span class="bp">self</span><span class="o">.</span><span class="n">sprites</span> <span class="o">=</span> <span class="n">sprites</span>
@@ -308,9 +322,9 @@
 <span class="linenos"> 45</span>
 <span class="linenos"> 46</span>
 <span class="linenos"> 47</span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
-<span class="linenos"> 48</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 48</span><span class="w">    </span><span class="sd">"""</span>
 <span class="linenos"> 49</span><span class="sd">    Draw and move sprite</span>
-<span class="linenos"> 50</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 50</span><span class="sd">    """</span>
 <span class="linenos"> 51</span>
 <span class="linenos"> 52</span>    <span class="k">try</span><span class="p">:</span>
 <span class="linenos"> 53</span>        <span class="c1"># enable display and clear screen</span>
@@ -322,11 +336,11 @@
 <span class="linenos"> 59</span>        <span class="n">height</span> <span class="o">=</span> <span class="mi">64</span>
 <span class="linenos"> 60</span>
 <span class="linenos"> 61</span>        <span class="c1"># grab each sprite from the toaster.jpg sprite sheet</span>
-<span class="linenos"> 62</span>        <span class="n">t1</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">jpg_decode</span><span class="p">(</span><span class="s2">&quot;toaster.jpg&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">)</span>
-<span class="linenos"> 63</span>        <span class="n">t2</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">jpg_decode</span><span class="p">(</span><span class="s2">&quot;toaster.jpg&quot;</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">)</span>
-<span class="linenos"> 64</span>        <span class="n">t3</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">jpg_decode</span><span class="p">(</span><span class="s2">&quot;toaster.jpg&quot;</span><span class="p">,</span> <span class="n">width</span> <span class="o">*</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">)</span>
-<span class="linenos"> 65</span>        <span class="n">t4</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">jpg_decode</span><span class="p">(</span><span class="s2">&quot;toaster.jpg&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">)</span>
-<span class="linenos"> 66</span>        <span class="n">t5</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">jpg_decode</span><span class="p">(</span><span class="s2">&quot;toaster.jpg&quot;</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">)</span>
+<span class="linenos"> 62</span>        <span class="n">t1</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">jpg_decode</span><span class="p">(</span><span class="s2">"toaster.jpg"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">)</span>
+<span class="linenos"> 63</span>        <span class="n">t2</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">jpg_decode</span><span class="p">(</span><span class="s2">"toaster.jpg"</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">)</span>
+<span class="linenos"> 64</span>        <span class="n">t3</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">jpg_decode</span><span class="p">(</span><span class="s2">"toaster.jpg"</span><span class="p">,</span> <span class="n">width</span> <span class="o">*</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">)</span>
+<span class="linenos"> 65</span>        <span class="n">t4</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">jpg_decode</span><span class="p">(</span><span class="s2">"toaster.jpg"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">)</span>
+<span class="linenos"> 66</span>        <span class="n">t5</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">jpg_decode</span><span class="p">(</span><span class="s2">"toaster.jpg"</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">)</span>
 <span class="linenos"> 67</span>
 <span class="linenos"> 68</span>        <span class="n">TOASTERS</span> <span class="o">=</span> <span class="p">[</span><span class="n">t1</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">t2</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">t3</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">t4</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>
 <span class="linenos"> 69</span>        <span class="n">TOAST</span> <span class="o">=</span> <span class="p">[</span><span class="n">t5</span><span class="p">[</span><span class="mi">0</span><span class="p">]]</span>

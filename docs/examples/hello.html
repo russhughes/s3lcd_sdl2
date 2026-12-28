@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>hello.py &mdash; S3LCD_SDL2 0.3.0 documentation</title>
+  <title>hello.py &mdash; S3LCD_SDL2 0.4.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=e259d695"></script>
+      <script src="../_static/documentation_options.js?v=6c02275b"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,6 +59,20 @@
 <li class="toctree-l2"><a class="reference internal" href="../building.html#licenses-and-redistribution">Licenses and redistribution</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../building.html#rebuild-this-documentation">Rebuild this documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../building.html#maintaining-the-drawing-code">Maintaining the drawing code</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../debugger.html">Debug MicroPython in VS Code</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../debugger.html#choose-your-starting-point">Choose your starting point</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../debugger.html#windows-x64">Windows x64</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../debugger.html#linux-x86-64">Linux x86-64</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../debugger.html#install-the-extension">Install the extension</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../debugger.html#first-session">First session</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../debugger.html#use-your-own-project">Use your own project</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../debugger.html#building-from-source">Building from source</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../debugger.html#inspect-and-change-values">Inspect and change values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../debugger.html#troubleshooting">Troubleshooting</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="../modules.html">Included modules</a><ul>
@@ -265,13 +279,13 @@
 <blockquote>
 <div><p>Writes “Hello!” in random colors at random locations on the display.</p>
 </div></blockquote>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos">  1</span><span class="sd">&quot;&quot;&quot;</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos">  1</span><span class="sd">"""</span>
 <span class="linenos">  2</span><span class="sd">hello.py</span>
 <span class="linenos">  3</span><span class="sd">========</span>
 <span class="linenos">  4</span>
-<span class="linenos">  5</span><span class="sd">    Writes &quot;Hello!&quot; in random colors at random locations on the display.</span>
+<span class="linenos">  5</span><span class="sd">    Writes "Hello!" in random colors at random locations on the display.</span>
 <span class="linenos">  6</span>
-<span class="linenos">  7</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos">  7</span><span class="sd">"""</span>
 <span class="linenos">  8</span>
 <span class="linenos">  9</span><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
 <span class="linenos"> 10</span><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
@@ -300,17 +314,17 @@
 <span class="linenos"> 33</span>
 <span class="linenos"> 34</span>
 <span class="linenos"> 35</span><span class="k">def</span><span class="w"> </span><span class="nf">complementary_color</span><span class="p">(</span><span class="n">color565</span><span class="p">):</span>
-<span class="linenos"> 36</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 36</span><span class="w">    </span><span class="sd">"""</span>
 <span class="linenos"> 37</span><span class="sd">    Return the RGB565 complement of color565.</span>
-<span class="linenos"> 38</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 38</span><span class="sd">    """</span>
 <span class="linenos"> 39</span>
 <span class="linenos"> 40</span>    <span class="k">return</span> <span class="p">(</span><span class="o">~</span><span class="n">color565</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mh">0xFFFF</span>
 <span class="linenos"> 41</span>
 <span class="linenos"> 42</span>
 <span class="linenos"> 43</span><span class="k">def</span><span class="w"> </span><span class="nf">color_wheel</span><span class="p">(</span><span class="n">position</span><span class="p">):</span>
-<span class="linenos"> 44</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 44</span><span class="w">    </span><span class="sd">"""</span>
 <span class="linenos"> 45</span><span class="sd">    Return an RGB565 color from a color-wheel position.</span>
-<span class="linenos"> 46</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 46</span><span class="sd">    """</span>
 <span class="linenos"> 47</span>
 <span class="linenos"> 48</span>    <span class="n">position</span> <span class="o">%=</span> <span class="n">COLOR_WHEEL_SIZE</span>
 <span class="linenos"> 49</span>
@@ -327,9 +341,9 @@
 <span class="linenos"> 60</span>
 <span class="linenos"> 61</span>
 <span class="linenos"> 62</span><span class="k">def</span><span class="w"> </span><span class="nf">draw_centered_text</span><span class="p">(</span><span class="n">tft</span><span class="p">,</span> <span class="n">using_font</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">fg</span><span class="p">,</span> <span class="n">bg</span><span class="p">):</span>
-<span class="linenos"> 63</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 63</span><span class="w">    </span><span class="sd">"""</span>
 <span class="linenos"> 64</span><span class="sd">    Draw text centered on the display.</span>
-<span class="linenos"> 65</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 65</span><span class="sd">    """</span>
 <span class="linenos"> 66</span>
 <span class="linenos"> 67</span>    <span class="n">text_width</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">text</span><span class="p">)</span> <span class="o">*</span> <span class="n">using_font</span><span class="o">.</span><span class="n">WIDTH</span>
 <span class="linenos"> 68</span>    <span class="n">x</span> <span class="o">=</span> <span class="n">width</span> <span class="o">//</span> <span class="mi">2</span> <span class="o">-</span> <span class="n">text_width</span> <span class="o">//</span> <span class="mi">2</span>
@@ -339,9 +353,9 @@
 <span class="linenos"> 72</span>
 <span class="linenos"> 73</span>
 <span class="linenos"> 74</span><span class="k">def</span><span class="w"> </span><span class="nf">show_intro</span><span class="p">(</span><span class="n">tft</span><span class="p">,</span> <span class="n">using_font</span><span class="p">):</span>
-<span class="linenos"> 75</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 75</span><span class="w">    </span><span class="sd">"""</span>
 <span class="linenos"> 76</span><span class="sd">    Show the initial full-screen color test.</span>
-<span class="linenos"> 77</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos"> 77</span><span class="sd">    """</span>
 <span class="linenos"> 78</span>
 <span class="linenos"> 79</span>    <span class="n">width</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">width</span><span class="p">()</span>
 <span class="linenos"> 80</span>    <span class="n">height</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">height</span><span class="p">()</span>
@@ -355,7 +369,7 @@
 <span class="linenos"> 88</span>        <span class="n">draw_centered_text</span><span class="p">(</span>
 <span class="linenos"> 89</span>            <span class="n">tft</span><span class="p">,</span>
 <span class="linenos"> 90</span>            <span class="n">using_font</span><span class="p">,</span>
-<span class="linenos"> 91</span>            <span class="s2">&quot;Hello&quot;</span><span class="p">,</span>
+<span class="linenos"> 91</span>            <span class="s2">"Hello"</span><span class="p">,</span>
 <span class="linenos"> 92</span>            <span class="n">width</span><span class="p">,</span>
 <span class="linenos"> 93</span>            <span class="n">height</span><span class="p">,</span>
 <span class="linenos"> 94</span>            <span class="n">s3lcd</span><span class="o">.</span><span class="n">WHITE</span><span class="p">,</span>
@@ -367,11 +381,11 @@
 <span class="linenos">100</span>
 <span class="linenos">101</span>
 <span class="linenos">102</span><span class="k">def</span><span class="w"> </span><span class="nf">draw_random_hellos</span><span class="p">(</span><span class="n">tft</span><span class="p">,</span> <span class="n">using_font</span><span class="p">,</span> <span class="n">wheel</span><span class="p">):</span>
-<span class="linenos">103</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos">103</span><span class="w">    </span><span class="sd">"""</span>
 <span class="linenos">104</span><span class="sd">    Draw random Hello! text for all display rotations.</span>
 <span class="linenos">105</span>
 <span class="linenos">106</span><span class="sd">    Return the updated color-wheel position.</span>
-<span class="linenos">107</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos">107</span><span class="sd">    """</span>
 <span class="linenos">108</span>
 <span class="linenos">109</span>    <span class="k">for</span> <span class="n">rotation</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">ROTATION_COUNT</span><span class="p">):</span>
 <span class="linenos">110</span>        <span class="n">tft</span><span class="o">.</span><span class="n">rotation</span><span class="p">(</span><span class="n">rotation</span><span class="p">)</span>
@@ -380,7 +394,7 @@
 <span class="linenos">113</span>        <span class="n">width</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">width</span><span class="p">()</span>
 <span class="linenos">114</span>        <span class="n">height</span> <span class="o">=</span> <span class="n">tft</span><span class="o">.</span><span class="n">height</span><span class="p">()</span>
 <span class="linenos">115</span>
-<span class="linenos">116</span>        <span class="n">max_x</span> <span class="o">=</span> <span class="n">width</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="s2">&quot;Hello!&quot;</span><span class="p">)</span> <span class="o">*</span> <span class="n">using_font</span><span class="o">.</span><span class="n">WIDTH</span>
+<span class="linenos">116</span>        <span class="n">max_x</span> <span class="o">=</span> <span class="n">width</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="s2">"Hello!"</span><span class="p">)</span> <span class="o">*</span> <span class="n">using_font</span><span class="o">.</span><span class="n">WIDTH</span>
 <span class="linenos">117</span>        <span class="n">max_y</span> <span class="o">=</span> <span class="n">height</span> <span class="o">-</span> <span class="n">using_font</span><span class="o">.</span><span class="n">HEIGHT</span>
 <span class="linenos">118</span>
 <span class="linenos">119</span>        <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">TEXT_COUNT</span><span class="p">):</span>
@@ -393,7 +407,7 @@
 <span class="linenos">126</span>
 <span class="linenos">127</span>            <span class="n">tft</span><span class="o">.</span><span class="n">text</span><span class="p">(</span>
 <span class="linenos">128</span>                <span class="n">using_font</span><span class="p">,</span>
-<span class="linenos">129</span>                <span class="s2">&quot;Hello!&quot;</span><span class="p">,</span>
+<span class="linenos">129</span>                <span class="s2">"Hello!"</span><span class="p">,</span>
 <span class="linenos">130</span>                <span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">max_x</span><span class="p">),</span>
 <span class="linenos">131</span>                <span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">max_y</span><span class="p">),</span>
 <span class="linenos">132</span>                <span class="n">color_wheel</span><span class="p">(</span><span class="n">wheel</span><span class="p">),</span>
@@ -407,9 +421,9 @@
 <span class="linenos">140</span>
 <span class="linenos">141</span>
 <span class="linenos">142</span><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
-<span class="linenos">143</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos">143</span><span class="w">    </span><span class="sd">"""</span>
 <span class="linenos">144</span><span class="sd">    Run the display demo.</span>
-<span class="linenos">145</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos">145</span><span class="sd">    """</span>
 <span class="linenos">146</span>
 <span class="linenos">147</span>    <span class="n">tft</span> <span class="o">=</span> <span class="kc">None</span>
 <span class="linenos">148</span>

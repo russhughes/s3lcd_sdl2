@@ -1,0 +1,166 @@
+--- bc.h
++++ bc.h
+@@ -173,7 +173,15 @@
+ #define MP_CODE_STATE_EXC_SP_IDX_FROM_PTR(exc_stack, exc_sp) ((exc_sp) + 1 - (exc_stack))
+ #define MP_CODE_STATE_EXC_SP_IDX_TO_PTR(exc_stack, exc_sp_idx) ((exc_stack) + (exc_sp_idx) - 1)
+
++// Desktop-only metadata. Frozen and persistent bytecode have no slot table.
++typedef struct {
++    qstr name;
++    bool is_cell;
++} s3lcd_local_slot_t;
++
+ typedef struct _mp_bytecode_prelude_t {
++    const s3lcd_local_slot_t *local_slots;
++    size_t local_count;
+     uint n_state;
+     uint n_exc_stack;
+     uint scope_flags;
+--- emitbc.c
++++ emitbc.c
+@@ -408,6 +408,23 @@
+             emit->emit_common->ct_cur_child,
+             #endif
+             emit->scope->scope_flags);
++
++        // Keep names indexed by the compiler's final fast-local slot numbers.
++        const scope_t *scope = emit->scope;
++        if (SCOPE_IS_FUNC_LIKE(scope->kind) && scope->num_locals) {
++            s3lcd_local_slot_t *slots = m_new0(s3lcd_local_slot_t, scope->num_locals);
++            for (size_t i = 0; i < scope->id_info_len; ++i) {
++                const id_info_t *id = &scope->id_info[i];
++                if (id->kind == ID_INFO_KIND_LOCAL || id->kind == ID_INFO_KIND_CELL
++                    || id->kind == ID_INFO_KIND_FREE) {
++                    assert(id->local_num < scope->num_locals);
++                    slots[id->local_num].name = id->qst;
++                    slots[id->local_num].is_cell = id->kind != ID_INFO_KIND_LOCAL;
++                }
++            }
++            scope->raw_code->prelude.local_slots = slots;
++            scope->raw_code->prelude.local_count = scope->num_locals;
++        }
+     }
+
+     return true;
+--- profile.c
++++ profile.c
+@@ -24,6 +24,7 @@
+  * THE SOFTWARE.
+  */
+
++#include <string.h>
+ #include "py/profile.h"
+ #include "py/bc0.h"
+ #include "py/gc.h"
+@@ -85,6 +86,88 @@
+         );
+ }
+
++// A null replacement requests a snapshot. Writes use the same slot mapping
++// and can only replace an existing binding on the current trace stack.
++static mp_obj_t s3lcd_frame_locals(const mp_obj_frame_t *frame, qstr target, mp_obj_t replacement) {
++    bool writing = replacement != MP_OBJ_NULL;
++    // A retained frame can outlive its VM stack. Only read a matching live
++    // activation, checking frame identity in case the stack address was reused.
++    mp_code_state_t *state = MP_STATE_THREAD(current_code_state);
++    while (state && state->frame != frame) {
++        state = state->prev_state;
++    }
++    if (writing && (!state || !mp_prof_is_executing)) {
++        mp_raise_ValueError(MP_ERROR_TEXT("frame is not paused"));
++    }
++    if (!state) {
++        return mp_obj_new_dict(0);
++    }
++
++    const mp_obj_code_t *code = frame->code;
++    const mp_bytecode_prelude_t *prelude = &code->rc->prelude;
++    if (MP_CODE_QSTR_MAP(code->context, prelude->qstr_block_name_idx) == MP_QSTR__lt_module_gt_) {
++        if (writing) {
++            mp_raise_ValueError(MP_ERROR_TEXT("use globals for module variables"));
++        }
++        return mp_obj_dict_copy(MP_OBJ_FROM_PTR(code->context->module.globals));
++    }
++
++    // Frozen and loaded .mpy functions retain named arguments in the prelude.
++    const byte *args = code->rc->fun_data;
++    size_t count = prelude->local_count;
++    if (!prelude->local_slots) {
++        MP_BC_PRELUDE_SIG_DECODE(args);
++        MP_BC_PRELUDE_SIZE_DECODE(args);
++        args = mp_decode_uint_skip(args); // function name
++        count = n_pos_args + n_kwonly_args;
++    }
++
++    mp_obj_t result = writing ? MP_OBJ_NULL : mp_obj_new_dict(count);
++    for (size_t i = 0; i < count && i < state->n_state; ++i) {
++        qstr name;
++        bool is_cell;
++        if (prelude->local_slots) {
++            name = prelude->local_slots[i].name;
++            is_cell = prelude->local_slots[i].is_cell;
++        } else {
++            name = MP_CODE_QSTR_MAP(code->context, mp_decode_uint(&args));
++            is_cell = i <= UINT8_MAX && memchr(prelude->line_info_top, i,
++                prelude->opcodes - prelude->line_info_top) != NULL;
++        }
++        if (!name || name == MP_QSTR__star_ || (writing && name != target)) {
++            continue;
++        }
++        mp_obj_t *slot = &state->state[state->n_state - 1 - i];
++        mp_obj_t value = *slot;
++        if (is_cell && value != MP_OBJ_NULL) {
++            value = mp_obj_cell_get(value);
++        }
++        if (value != MP_OBJ_NULL) {
++            if (writing) {
++                if (is_cell) {
++                    mp_obj_cell_set(*slot, replacement);
++                } else {
++                    *slot = replacement;
++                }
++                return mp_const_none;
++            }
++            mp_obj_dict_store(result, MP_OBJ_NEW_QSTR(name), value);
++        }
++    }
++    if (writing) {
++        mp_raise_ValueError(MP_ERROR_TEXT("unbound local"));
++    }
++    return result;
++}
++
++static mp_obj_t s3lcd_frame_setlocal(mp_obj_t self_in, mp_obj_t name, mp_obj_t value) {
++    if (!mp_obj_is_str(name)) {
++        mp_raise_TypeError(MP_ERROR_TEXT("local name must be a string"));
++    }
++    return s3lcd_frame_locals(MP_OBJ_TO_PTR(self_in), mp_obj_str_get_qstr(name), value);
++}
++static MP_DEFINE_CONST_FUN_OBJ_3(s3lcd_frame_setlocal_obj, s3lcd_frame_setlocal);
++
+ static void frame_attr(mp_obj_t self_in, qstr attr, mp_obj_t *dest) {
+     if (dest[0] != MP_OBJ_NULL) {
+         // not load attribute
+@@ -102,6 +185,13 @@
+             break;
+         case MP_QSTR_f_code:
+             dest[0] = MP_OBJ_FROM_PTR(o->code);
++            break;
++        case MP_QSTR_f_locals:
++            dest[0] = s3lcd_frame_locals(o, MP_QSTRnull, MP_OBJ_NULL);
++            break;
++        case MP_QSTR_f_setlocal:
++            dest[0] = MP_OBJ_FROM_PTR(&s3lcd_frame_setlocal_obj);
++            dest[1] = self_in;
+             break;
+         case MP_QSTR_f_globals:
+             dest[0] = MP_OBJ_FROM_PTR(o->code_state->fun_bc->context->module.globals);
+@@ -219,6 +309,8 @@
+     // SETTRACE event CALL
+     args->event = MP_OBJ_NEW_QSTR(MP_QSTR_call);
+     args->arg = mp_const_none;
++    // FRAME_SETUP normally publishes this activation just after the call hook.
++    MP_STATE_THREAD(current_code_state) = code_state;
+     top = mp_prof_callback_invoke(prof_trace_cb, args);
+
+     code_state->frame->callback = mp_obj_is_callable(top) ? top : MP_OBJ_NULL;

@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>s3lcd API reference &mdash; S3LCD_SDL2 0.3.0 documentation</title>
+  <title>s3lcd API reference &mdash; S3LCD_SDL2 0.4.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=e259d695"></script>
+      <script src="_static/documentation_options.js?v=6c02275b"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,6 +59,20 @@
 <li class="toctree-l2"><a class="reference internal" href="building.html#licenses-and-redistribution">Licenses and redistribution</a></li>
 <li class="toctree-l2"><a class="reference internal" href="building.html#rebuild-this-documentation">Rebuild this documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="building.html#maintaining-the-drawing-code">Maintaining the drawing code</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="debugger.html">Debug MicroPython in VS Code</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#choose-your-starting-point">Choose your starting point</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#windows-x64">Windows x64</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#linux-x86-64">Linux x86-64</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#install-the-extension">Install the extension</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#first-session">First session</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#use-your-own-project">Use your own project</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="debugger.html#building-from-source">Building from source</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#inspect-and-change-values">Inspect and change values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#troubleshooting">Troubleshooting</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="modules.html">Included modules</a><ul>
@@ -259,7 +273,7 @@
 the top left. Positive x moves right and positive y moves down. Distances
 are logical pixels even when the window is enlarged. Call <code class="docutils literal notranslate"><span class="pre">show()</span></code> to
 present the frame.</p>
-<p>This reference covers v0.3.0. Rebuild native extensions with the new
+<p>This reference covers v0.4.0. Rebuild native extensions with the new
 <code class="docutils literal notranslate"><span class="pre">s3lcd.h</span></code>. Replace <code class="docutils literal notranslate"><span class="pre">frame_buffer_size</span></code> with <code class="docutils literal notranslate"><span class="pre">frame_buffer_size_bytes</span></code>
 and <code class="docutils literal notranslate"><span class="pre">rotations_len</span></code> with <code class="docutils literal notranslate"><span class="pre">rotation_count</span></code>. Desktop DMA emulation uses
 <code class="docutils literal notranslate"><span class="pre">dma_rows</span></code> and <code class="docutils literal notranslate"><span class="pre">dma_buffer_count</span></code> without a hardware DMA buffer.
@@ -346,10 +360,10 @@ rejects -2,147,483,648.</p>
 Use a shared <code class="docutils literal notranslate"><span class="pre">framebuf</span></code> view for additional operations or pixel reads.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">s3lcd</span><span class="o">,</span><span class="w"> </span><span class="nn">framebuf</span>
 
-<span class="n">lcd</span> <span class="o">=</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">Display</span><span class="p">(</span><span class="mi">320</span><span class="p">,</span> <span class="mi">170</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">&quot;Shared pixels&quot;</span><span class="p">)</span>
+<span class="n">lcd</span> <span class="o">=</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">Display</span><span class="p">(</span><span class="mi">320</span><span class="p">,</span> <span class="mi">170</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Shared pixels"</span><span class="p">)</span>
 <span class="n">fb</span> <span class="o">=</span> <span class="n">framebuf</span><span class="o">.</span><span class="n">FrameBuffer</span><span class="p">(</span><span class="n">lcd</span><span class="p">,</span> <span class="mi">320</span><span class="p">,</span> <span class="mi">170</span><span class="p">,</span> <span class="n">framebuf</span><span class="o">.</span><span class="n">RGB565</span><span class="p">)</span>
 <span class="n">lcd</span><span class="o">.</span><span class="n">fill</span><span class="p">(</span><span class="n">s3lcd</span><span class="o">.</span><span class="n">BLUE</span><span class="p">)</span>
-<span class="n">fb</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="s2">&quot;Ready&quot;</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">WHITE</span><span class="p">)</span>
+<span class="n">fb</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="s2">"Ready"</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">WHITE</span><span class="p">)</span>
 <span class="k">assert</span> <span class="n">fb</span><span class="o">.</span><span class="n">pixel</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">==</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">BLUE</span>
 </pre></div>
 </div>
@@ -664,7 +678,7 @@ an RGB565 bytearray, width and height as a tuple. Supply all four source crop ar
 Use nonnegative source coordinates and positive dimensions. The result
 keeps the requested size and fills pixels beyond the source with black.
 Set <code class="docutils literal notranslate"><span class="pre">detailed_errors=False</span></code> for shorter decoder errors.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">tile</span> <span class="o">=</span> <span class="n">lcd</span><span class="o">.</span><span class="n">jpg_decode</span><span class="p">(</span><span class="s2">&quot;examples/jpg_tests/logo-64x64.jpg&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">32</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">tile</span> <span class="o">=</span> <span class="n">lcd</span><span class="o">.</span><span class="n">jpg_decode</span><span class="p">(</span><span class="s2">"examples/jpg_tests/logo-64x64.jpg"</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="mi">32</span><span class="p">)</span>
 <span class="n">lcd</span><span class="o">.</span><span class="n">bitmap</span><span class="p">(</span><span class="n">tile</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">192</span><span class="p">)</span>
 </pre></div>
 </div>

@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Display and button configuration &mdash; S3LCD_SDL2 0.3.0 documentation</title>
+  <title>Display and button configuration &mdash; S3LCD_SDL2 0.4.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=e259d695"></script>
+      <script src="_static/documentation_options.js?v=6c02275b"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -59,6 +59,20 @@
 <li class="toctree-l2"><a class="reference internal" href="building.html#licenses-and-redistribution">Licenses and redistribution</a></li>
 <li class="toctree-l2"><a class="reference internal" href="building.html#rebuild-this-documentation">Rebuild this documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="building.html#maintaining-the-drawing-code">Maintaining the drawing code</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="debugger.html">Debug MicroPython in VS Code</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#choose-your-starting-point">Choose your starting point</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#windows-x64">Windows x64</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#linux-x86-64">Linux x86-64</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#install-the-extension">Install the extension</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#first-session">First session</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#use-your-own-project">Use your own project</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="debugger.html#building-from-source">Building from source</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#inspect-and-change-values">Inspect and change values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#troubleshooting">Troubleshooting</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="modules.html">Included modules</a><ul>
@@ -264,14 +278,14 @@ when done. The module-level <code class="docutils literal notranslate"><span cla
 virtual inputs. See <a class="reference internal" href="input.html"><span class="doc">Xbox, keyboard and mouse</span></a> for direct SDL keyboard and gamepad access.</p>
 <section id="lib-tft-config-py">
 <h2>lib/tft_config.py<a class="headerlink" href="#lib-tft-config-py" title="Link to this heading"></a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="sd">&quot;&quot;&quot;</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="sd">"""</span>
 <span class="linenos"> 2</span><span class="sd">This module provides a simple configuration function for creating a display</span>
 <span class="linenos"> 3</span><span class="sd">object with the correct settings for running the examples.</span>
 <span class="linenos"> 4</span>
 <span class="linenos"> 5</span><span class="sd">It also includes a helper that changes the working directory to the program’s</span>
 <span class="linenos"> 6</span><span class="sd">directory when passed __FILE__. This makes it easier to load fonts and other</span>
 <span class="linenos"> 7</span><span class="sd">resources stored next to the example scripts.</span>
-<span class="linenos"> 8</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos"> 8</span><span class="sd">"""</span>
 <span class="linenos"> 9</span>
 <span class="linenos">10</span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="linenos">11</span><span class="kn">import</span><span class="w"> </span><span class="nn">s3lcd</span>
@@ -283,23 +297,23 @@ virtual inputs. See <a class="reference internal" href="input.html"><span class=
 <span class="linenos">17</span>
 <span class="linenos">18</span>
 <span class="linenos">19</span><span class="k">def</span><span class="w"> </span><span class="nf">cd_to_path</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
-<span class="linenos">20</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;Switch to the directory containing the running example.</span>
+<span class="linenos">20</span><span class="w">    </span><span class="sd">"""Switch to the directory containing the running example.</span>
 <span class="linenos">21</span>
 <span class="linenos">22</span><span class="sd">    Args:</span>
 <span class="linenos">23</span><span class="sd">        path: Script filename, usually __file__, with Unix or Windows separators.</span>
-<span class="linenos">24</span><span class="sd">    &quot;&quot;&quot;</span>
-<span class="linenos">25</span>    <span class="n">path</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\\</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;/&quot;</span><span class="p">)</span>
-<span class="linenos">26</span>    <span class="k">if</span> <span class="s2">&quot;/&quot;</span> <span class="ow">in</span> <span class="n">path</span><span class="p">:</span>
-<span class="linenos">27</span>        <span class="n">os</span><span class="o">.</span><span class="n">chdir</span><span class="p">(</span><span class="n">path</span><span class="p">[:</span><span class="n">path</span><span class="o">.</span><span class="n">rfind</span><span class="p">(</span><span class="s2">&quot;/&quot;</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">])</span>
+<span class="linenos">24</span><span class="sd">    """</span>
+<span class="linenos">25</span>    <span class="n">path</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"</span><span class="se">\\</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"/"</span><span class="p">)</span>
+<span class="linenos">26</span>    <span class="k">if</span> <span class="s2">"/"</span> <span class="ow">in</span> <span class="n">path</span><span class="p">:</span>
+<span class="linenos">27</span>        <span class="n">os</span><span class="o">.</span><span class="n">chdir</span><span class="p">(</span><span class="n">path</span><span class="p">[:</span><span class="n">path</span><span class="o">.</span><span class="n">rfind</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">])</span>
 <span class="linenos">28</span>
 <span class="linenos">29</span>
 <span class="linenos">30</span><span class="k">def</span><span class="w"> </span><span class="nf">config</span><span class="p">(</span><span class="n">rotation</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">320</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">240</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
-<span class="linenos">31</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;Return a ready-to-use ``s3lcd.Display`` for running examples.</span>
+<span class="linenos">31</span><span class="w">    </span><span class="sd">"""Return a ready-to-use ``s3lcd.Display`` for running examples.</span>
 <span class="linenos">32</span>
 <span class="linenos">33</span><span class="sd">    The display is scaled on the host (`x_scale=3`, `y_scale=2`) so</span>
 <span class="linenos">34</span><span class="sd">    examples look closer to the real device. ``rotation`` is kept</span>
-<span class="linenos">35</span><span class="sd">    for API compatibility but isn&#39;t used on the host.</span>
-<span class="linenos">36</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos">35</span><span class="sd">    for API compatibility but isn't used on the host.</span>
+<span class="linenos">36</span><span class="sd">    """</span>
 <span class="linenos">37</span>    <span class="k">if</span> <span class="n">rotation</span> <span class="o">==</span> <span class="n">WIDE</span><span class="p">:</span>
 <span class="linenos">38</span>        <span class="n">width</span><span class="p">,</span> <span class="n">height</span> <span class="o">=</span> <span class="mi">320</span><span class="p">,</span> <span class="mi">240</span>
 <span class="linenos">39</span>        <span class="n">x_scale</span><span class="p">,</span> <span class="n">y_scale</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span>
@@ -312,21 +326,21 @@ virtual inputs. See <a class="reference internal" href="input.html"><span class=
 <span class="linenos">46</span>
 <span class="linenos">47</span>
 <span class="linenos">48</span><span class="k">def</span><span class="w"> </span><span class="nf">deinit</span><span class="p">(</span><span class="n">tft</span><span class="p">,</span> <span class="n">display_off</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
-<span class="linenos">49</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;Tear down the display.</span>
+<span class="linenos">49</span><span class="w">    </span><span class="sd">"""Tear down the display.</span>
 <span class="linenos">50</span>
 <span class="linenos">51</span><span class="sd">    On the host this is a no-op kept for compatibility with the</span>
 <span class="linenos">52</span><span class="sd">    microcontroller API. ``display_off`` is accepted for parity.</span>
-<span class="linenos">53</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos">53</span><span class="sd">    """</span>
 <span class="linenos">54</span>    <span class="k">pass</span>
 </pre></div>
 </div>
 </section>
 <section id="lib-tft-buttons-py">
 <h2>lib/tft_buttons.py<a class="headerlink" href="#lib-tft-buttons-py" title="Link to this heading"></a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="sd">&quot;&quot;&quot;SDL2 virtual buttons helper.</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="linenos"> 1</span><span class="sd">"""SDL2 virtual buttons helper.</span>
 <span class="linenos"> 2</span>
 <span class="linenos"> 3</span><span class="sd">This module provides a small `Buttons` helper that creates virtual</span>
-<span class="linenos"> 4</span><span class="sd">`Pin` inputs and binds them to SDL2 keyboard events. It&#39;s intended</span>
+<span class="linenos"> 4</span><span class="sd">`Pin` inputs and binds them to SDL2 keyboard events. It's intended</span>
 <span class="linenos"> 5</span><span class="sd">to emulate physical buttons when running on a desktop.</span>
 <span class="linenos"> 6</span>
 <span class="linenos"> 7</span><span class="sd">Usage example:</span>
@@ -341,34 +355,34 @@ virtual inputs. See <a class="reference internal" href="input.html"><span class=
 <span class="linenos">16</span><span class="sd">- Pins are configured as inputs with `Pin.PULL_UP` so the input is</span>
 <span class="linenos">17</span><span class="sd">    active-low (pressed == False).</span>
 <span class="linenos">18</span><span class="sd">- Each `Pin` has `bind_key()` called to map a keyboard key to the</span>
-<span class="linenos">19</span><span class="sd">    virtual input. The mapped keys are: left -&gt; &quot;left&quot;, right -&gt; &quot;right&quot;,</span>
-<span class="linenos">20</span><span class="sd">    fire -&gt; &quot;space&quot;, thrust -&gt; &quot;up&quot;, hyper -&gt; &quot;tab&quot;.</span>
-<span class="linenos">21</span><span class="sd">&quot;&quot;&quot;</span>
+<span class="linenos">19</span><span class="sd">    virtual input. The mapped keys are: left -&gt; "left", right -&gt; "right",</span>
+<span class="linenos">20</span><span class="sd">    fire -&gt; "space", thrust -&gt; "up", hyper -&gt; "tab".</span>
+<span class="linenos">21</span><span class="sd">"""</span>
 <span class="linenos">22</span>
 <span class="linenos">23</span><span class="kn">from</span><span class="w"> </span><span class="nn">s3lcd</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pin</span>
 <span class="linenos">24</span>
 <span class="linenos">25</span><span class="k">class</span><span class="w"> </span><span class="nc">Buttons</span><span class="p">:</span>
-<span class="linenos">26</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;Collection of virtual SDL2 buttons.</span>
+<span class="linenos">26</span><span class="w">    </span><span class="sd">"""Collection of virtual SDL2 buttons.</span>
 <span class="linenos">27</span>
 <span class="linenos">28</span><span class="sd">    Attributes:</span>
-<span class="linenos">29</span><span class="sd">        name (str): Backend name, set to &quot;sdl2&quot;.</span>
-<span class="linenos">30</span><span class="sd">        left (Pin): Left button (bound to the &quot;left&quot; key).</span>
-<span class="linenos">31</span><span class="sd">        right (Pin): Right button (bound to the &quot;right&quot; key).</span>
-<span class="linenos">32</span><span class="sd">        fire (Pin): Fire button (bound to the &quot;space&quot; key).</span>
-<span class="linenos">33</span><span class="sd">        thrust (Pin): Thrust button (bound to the &quot;up&quot; key).</span>
-<span class="linenos">34</span><span class="sd">        hyper (Pin): Hyper button (bound to the &quot;tab&quot; key).</span>
+<span class="linenos">29</span><span class="sd">        name (str): Backend name, set to "sdl2".</span>
+<span class="linenos">30</span><span class="sd">        left (Pin): Left button (bound to the "left" key).</span>
+<span class="linenos">31</span><span class="sd">        right (Pin): Right button (bound to the "right" key).</span>
+<span class="linenos">32</span><span class="sd">        fire (Pin): Fire button (bound to the "space" key).</span>
+<span class="linenos">33</span><span class="sd">        thrust (Pin): Thrust button (bound to the "up" key).</span>
+<span class="linenos">34</span><span class="sd">        hyper (Pin): Hyper button (bound to the "tab" key).</span>
 <span class="linenos">35</span>
 <span class="linenos">36</span><span class="sd">    The `Pin` instances are configured as inputs with pull-ups. Call</span>
 <span class="linenos">37</span><span class="sd">    `pin.value()` to read the state (returns `False` when pressed).</span>
-<span class="linenos">38</span><span class="sd">    &quot;&quot;&quot;</span>
+<span class="linenos">38</span><span class="sd">    """</span>
 <span class="linenos">39</span>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="linenos">40</span><span class="w">        </span><span class="sd">&quot;&quot;&quot;Initialize SDL2 virtual buttons and bind keyboard keys.</span>
+<span class="linenos">40</span><span class="w">        </span><span class="sd">"""Initialize SDL2 virtual buttons and bind keyboard keys.</span>
 <span class="linenos">41</span>
 <span class="linenos">42</span><span class="sd">        Creates `Pin` objects for each virtual button and calls</span>
 <span class="linenos">43</span><span class="sd">        `bind_key()` to map them to keyboard keys when using the SDL2</span>
 <span class="linenos">44</span><span class="sd">        virtual input backend.</span>
-<span class="linenos">45</span><span class="sd">        &quot;&quot;&quot;</span>
-<span class="linenos">46</span>        <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s2">&quot;sdl2&quot;</span>
+<span class="linenos">45</span><span class="sd">        """</span>
+<span class="linenos">46</span>        <span class="bp">self</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s2">"sdl2"</span>
 <span class="linenos">47</span>        <span class="bp">self</span><span class="o">.</span><span class="n">left</span> <span class="o">=</span> <span class="n">Pin</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">Pin</span><span class="o">.</span><span class="n">IN</span><span class="p">,</span> <span class="n">Pin</span><span class="o">.</span><span class="n">PULL_UP</span><span class="p">)</span>
 <span class="linenos">48</span>        <span class="bp">self</span><span class="o">.</span><span class="n">right</span> <span class="o">=</span> <span class="n">Pin</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">Pin</span><span class="o">.</span><span class="n">IN</span><span class="p">,</span> <span class="n">Pin</span><span class="o">.</span><span class="n">PULL_UP</span><span class="p">)</span>
 <span class="linenos">49</span>
@@ -377,11 +391,11 @@ virtual inputs. See <a class="reference internal" href="input.html"><span class=
 <span class="linenos">52</span>        <span class="bp">self</span><span class="o">.</span><span class="n">thrust</span> <span class="o">=</span> <span class="n">Pin</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="n">Pin</span><span class="o">.</span><span class="n">IN</span><span class="p">,</span> <span class="n">Pin</span><span class="o">.</span><span class="n">PULL_UP</span><span class="p">)</span>
 <span class="linenos">53</span>        <span class="bp">self</span><span class="o">.</span><span class="n">hyper</span> <span class="o">=</span> <span class="n">Pin</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="n">Pin</span><span class="o">.</span><span class="n">IN</span><span class="p">,</span> <span class="n">Pin</span><span class="o">.</span><span class="n">PULL_UP</span><span class="p">)</span>
 <span class="linenos">54</span>
-<span class="linenos">55</span>        <span class="bp">self</span><span class="o">.</span><span class="n">left</span><span class="o">.</span><span class="n">bind_key</span><span class="p">(</span><span class="s2">&quot;left&quot;</span><span class="p">)</span>
-<span class="linenos">56</span>        <span class="bp">self</span><span class="o">.</span><span class="n">right</span><span class="o">.</span><span class="n">bind_key</span><span class="p">(</span><span class="s2">&quot;right&quot;</span><span class="p">)</span>
-<span class="linenos">57</span>        <span class="bp">self</span><span class="o">.</span><span class="n">fire</span><span class="o">.</span><span class="n">bind_key</span><span class="p">(</span><span class="s2">&quot;space&quot;</span><span class="p">)</span>
-<span class="linenos">58</span>        <span class="bp">self</span><span class="o">.</span><span class="n">thrust</span><span class="o">.</span><span class="n">bind_key</span><span class="p">(</span><span class="s2">&quot;up&quot;</span><span class="p">)</span>
-<span class="linenos">59</span>        <span class="bp">self</span><span class="o">.</span><span class="n">hyper</span><span class="o">.</span><span class="n">bind_key</span><span class="p">(</span><span class="s2">&quot;tab&quot;</span><span class="p">)</span>
+<span class="linenos">55</span>        <span class="bp">self</span><span class="o">.</span><span class="n">left</span><span class="o">.</span><span class="n">bind_key</span><span class="p">(</span><span class="s2">"left"</span><span class="p">)</span>
+<span class="linenos">56</span>        <span class="bp">self</span><span class="o">.</span><span class="n">right</span><span class="o">.</span><span class="n">bind_key</span><span class="p">(</span><span class="s2">"right"</span><span class="p">)</span>
+<span class="linenos">57</span>        <span class="bp">self</span><span class="o">.</span><span class="n">fire</span><span class="o">.</span><span class="n">bind_key</span><span class="p">(</span><span class="s2">"space"</span><span class="p">)</span>
+<span class="linenos">58</span>        <span class="bp">self</span><span class="o">.</span><span class="n">thrust</span><span class="o">.</span><span class="n">bind_key</span><span class="p">(</span><span class="s2">"up"</span><span class="p">)</span>
+<span class="linenos">59</span>        <span class="bp">self</span><span class="o">.</span><span class="n">hyper</span><span class="o">.</span><span class="n">bind_key</span><span class="p">(</span><span class="s2">"tab"</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>

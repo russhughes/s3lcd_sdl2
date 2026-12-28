@@ -1,6 +1,15 @@
 # s3lcd_sdl2 changelog
 
-## Unreleased
+## v0.4.0
+
+- Ship separate standard and debug MicroPython 1.29.0 executables on Linux
+  and Windows. Normal runs omit tracing and local-variable metadata.
+- Add the S3LCD VS Code debugger 0.16.0. F5 selects the debug build and
+  Ctrl+F5 selects the standard build.
+- Support stepping, conditional breakpoints, hit counts, exception stops,
+  logpoints, editable variables, Watch and Debug Console assignments.
+- Add optional SDL repainting while paused, disabled by default.
+- Provide ready-to-run debugger kits and a Windows and Linux setup guide.
 
 - Include third-party software notices, the Apache 2.0 license and expanded
   artwork and font credits in Linux and Windows packages.

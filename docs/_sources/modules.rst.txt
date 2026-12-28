@@ -96,8 +96,8 @@ Both packages include ``random.seed()`` with an optional integer seed,
 ``getrandbits``, ``randint``, ``randrange``, ``choice``, ``random`` and
 ``uniform``. Windows uses the host entropy source for automatic seeding.
 Both also include ``asyncio`` tasks and timers, ``select.poll``, scheduling,
-``math.factorial``, slice indices, regex groups, ``sys.settrace`` and
-``sys.getsizeof``.
+``math.factorial``, slice indices, regex groups and ``sys.getsizeof``.
+Only the debug interpreter provides ``sys.settrace``. See :doc:`debugger`.
 
 Linux has additional drivers for sockets, TLS, threads, terminal control,
 FFI and BTree. The Windows package supports local async tasks, but lacks

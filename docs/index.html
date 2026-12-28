@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>s3lcd on the desktop &mdash; S3LCD_SDL2 0.3.0 documentation</title>
+  <title>s3lcd on the desktop &mdash; S3LCD_SDL2 0.4.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=e259d695"></script>
+      <script src="_static/documentation_options.js?v=6c02275b"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,6 +58,20 @@
 <li class="toctree-l2"><a class="reference internal" href="building.html#licenses-and-redistribution">Licenses and redistribution</a></li>
 <li class="toctree-l2"><a class="reference internal" href="building.html#rebuild-this-documentation">Rebuild this documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="building.html#maintaining-the-drawing-code">Maintaining the drawing code</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="debugger.html">Debug MicroPython in VS Code</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#choose-your-starting-point">Choose your starting point</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#windows-x64">Windows x64</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#linux-x86-64">Linux x86-64</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#install-the-extension">Install the extension</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#first-session">First session</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#use-your-own-project">Use your own project</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="debugger.html#building-from-source">Building from source</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#inspect-and-change-values">Inspect and change values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#troubleshooting">Troubleshooting</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="modules.html">Included modules</a><ul>
@@ -257,15 +271,16 @@
 <p>Draw into an RGB565 framebuffer from MicroPython and view the result in
 an SDL2 window. The Linux and Windows packages include the display driver,
 fonts, controller input, graphical examples and two playable games.</p>
-<p><strong>Download v0.3.0</strong> for
-<a class="reference external" href="https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.3.0/s3lcd-linux-x86_64.tar.gz">Linux x86-64 (tar.gz)</a>
-or <a class="reference external" href="https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.3.0/s3lcd-win64.zip">Windows x64 (ZIP)</a>.
+<p><strong>Download v0.4.0</strong> for
+<a class="reference external" href="https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/s3lcd-linux-x86_64.tar.gz">Linux x86-64 (tar.gz)</a>
+or <a class="reference external" href="https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.4.0/s3lcd-win64.zip">Windows x64 (ZIP)</a>.
 Find the checksums and release notes on the
-<a class="reference external" href="https://github.com/russhughes/s3lcd_sdl2/releases/tag/v0.3.0">v0.3.0 release page</a>.</p>
+<a class="reference external" href="https://github.com/russhughes/s3lcd_sdl2/releases/tag/v0.4.0">v0.4.0 release page</a>.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>Extract the v0.3.0 package into a new directory. This release includes
-board configurations, emulated buses and the ESP32-S3 time epoch.
+<p>Extract the v0.4.0 package into a new directory. Both platforms include
+standard and debug interpreters. See <a class="reference internal" href="debugger.html"><span class="doc">Debug MicroPython in VS Code</span></a> for the VS Code
+extension and ready-to-run debugger kits.
 When upgrading from versions before v0.2.0, replace any use of the integer result from <code class="docutils literal notranslate"><span class="pre">show()</span></code>
 with <code class="docutils literal notranslate"><span class="pre">show(0)</span></code>. A bare <code class="docutils literal notranslate"><span class="pre">show()</span></code> now returns <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 </div>
@@ -288,7 +303,8 @@ Open Command Prompt in the extracted folder.</p>
 </div>
 <p>Click the window to focus it. Close it to stop the demo. To play a game,
 see <a class="reference internal" href="examples.html"><span class="doc">Demos and games</span></a>. To compile the packages, see <a class="reference internal" href="building.html"><span class="doc">Build and package MicroPython</span></a> for
-Linux and MinGW instructions.</p>
+Linux and MinGW instructions. See <a class="reference internal" href="debugger.html"><span class="doc">Debug MicroPython in VS Code</span></a> to install the VS Code
+extension and step through a script on Windows or Linux.</p>
 </section>
 <section id="your-first-window">
 <h2>Your first window<a class="headerlink" href="#your-first-window" title="Link to this heading"></a></h2>
@@ -298,7 +314,7 @@ displays it at twice that size.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">s3lcd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 
-<span class="n">lcd</span> <span class="o">=</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">Display</span><span class="p">(</span><span class="mi">320</span><span class="p">,</span> <span class="mi">170</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">&quot;First window&quot;</span><span class="p">)</span>
+<span class="n">lcd</span> <span class="o">=</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">Display</span><span class="p">(</span><span class="mi">320</span><span class="p">,</span> <span class="mi">170</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"First window"</span><span class="p">)</span>
 <span class="n">lcd</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>
 <span class="k">try</span><span class="p">:</span>
     <span class="n">lcd</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span>  <span class="c1"># Start manual event handling.</span>
@@ -306,7 +322,7 @@ displays it at twice that size.</p>
     <span class="n">lcd</span><span class="o">.</span><span class="n">fill_circle</span><span class="p">(</span><span class="mi">160</span><span class="p">,</span> <span class="mi">85</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">GREEN</span><span class="p">)</span>
     <span class="n">lcd</span><span class="o">.</span><span class="n">rect</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">316</span><span class="p">,</span> <span class="mi">166</span><span class="p">,</span> <span class="n">s3lcd</span><span class="o">.</span><span class="n">WHITE</span><span class="p">)</span>
     <span class="n">lcd</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-    <span class="k">while</span> <span class="n">lcd</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">&quot;Quit&quot;</span><span class="p">,</span> <span class="s2">&quot;Escape&quot;</span><span class="p">):</span>
+    <span class="k">while</span> <span class="n">lcd</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"Quit"</span><span class="p">,</span> <span class="s2">"Escape"</span><span class="p">):</span>
         <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
 <span class="k">finally</span><span class="p">:</span>
     <span class="n">lcd</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>
@@ -342,6 +358,17 @@ tearing on the target display.</p>
 <li class="toctree-l2"><a class="reference internal" href="building.html#licenses-and-redistribution">Licenses and redistribution</a></li>
 <li class="toctree-l2"><a class="reference internal" href="building.html#rebuild-this-documentation">Rebuild this documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="building.html#maintaining-the-drawing-code">Maintaining the drawing code</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="debugger.html">Debug MicroPython in VS Code</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#choose-your-starting-point">Choose your starting point</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#windows-x64">Windows x64</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#linux-x86-64">Linux x86-64</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#install-the-extension">Install the extension</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#first-session">First session</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#use-your-own-project">Use your own project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#inspect-and-change-values">Inspect and change values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="debugger.html#troubleshooting">Troubleshooting</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="modules.html">Included modules</a><ul>
