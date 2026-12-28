@@ -88,9 +88,24 @@ static const char *vector_text(mp_obj_t text, char single[2]) {
 
 // Match ESP32-S3 precision in both glyph coordinates and pen advances.
 static float vector_scale(mp_obj_t value) {
-    if (mp_obj_is_float(value)) return (float)mp_obj_float_get(value);
-    if (mp_obj_is_int(value)) return (float)mp_obj_get_int(value);
-    return 1;
+    float scale = 1;
+    if (mp_obj_is_float(value)) scale = (float)mp_obj_float_get(value);
+    else if (mp_obj_is_int(value)) scale = (float)mp_obj_get_int(value);
+    if (!isfinite(scale)) mp_raise_ValueError(MP_ERROR_TEXT("non-finite vector scale"));
+    // A glyph delta spans at most two unsigned byte values. Check once per call.
+    if (fabsf(scale) > INT32_MAX / UINT8_MAX) {
+        mp_raise_msg(&mp_type_OverflowError, MP_ERROR_TEXT("vector scale too large"));
+    }
+    return scale;
+}
+
+static float vector_advance(float advance, float scale) {
+    float pixels = roundf(advance * scale);
+    // INT32_MAX rounds up to 2^31 in single precision.
+    if (pixels < -0x1p31f || pixels >= 0x1p31f) {
+        mp_raise_msg(&mp_type_OverflowError, MP_ERROR_TEXT("vector advance too large"));
+    }
+    return pixels;
 }
 
 static void draw_vector_glyph(s3lcd_obj_t *self, const uint8_t *glyph, int64_t x, int64_t y,

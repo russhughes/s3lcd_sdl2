@@ -146,7 +146,7 @@ static inline uint8_t  read_uint8(const uint8_t *p)
 
 static inline uint32_t read_uint32(const uint8_t *p)
 {
-	return (p[0] << 24)
+	return ((uint32_t)p[0] << 24)
 	     | (p[1] << 16)
 	     | (p[2] <<  8)
 	     | (p[3] <<  0)
@@ -255,52 +255,26 @@ static inline void scanline_ringbuf_push(pngle_t *pngle, uint8_t value)
 	pngle->scanline_ringbuf_cidx = (pngle->scanline_ringbuf_cidx + 1) % pngle->scanline_ringbuf_size;
 }
 
-static inline uint16_t get_value(pngle_t *pngle, size_t *ridx, int *bitcount, int depth)
-{
-	uint16_t v;
-
-	switch (depth) {
-	case 1:
-	case 2:
-	case 4:
-		if (*bitcount >= 8) {
-			*bitcount = 0;
-			*ridx = (*ridx + 1) % pngle->scanline_ringbuf_size;
-		}
-		*bitcount += depth;
-		uint8_t mask = ((1UL << depth) - 1);
-		uint8_t shift = (8 - *bitcount);
-		return (pngle->scanline_ringbuf[*ridx] >> shift) & mask;
-
-	case 8:
-		v = pngle->scanline_ringbuf[*ridx];
-		*ridx = (*ridx + 1) % pngle->scanline_ringbuf_size;
-		return v;
-
-	case 16:
-		v = pngle->scanline_ringbuf[*ridx];
-		*ridx = (*ridx + 1) % pngle->scanline_ringbuf_size;
-
-		v = v * 0x100 + pngle->scanline_ringbuf[*ridx];
-		*ridx = (*ridx + 1) % pngle->scanline_ringbuf_size;
-		return v;
-	}
-
-	return 0;
-}
-
 static int pngle_draw_pixels(pngle_t *pngle, size_t scanline_ringbuf_xidx)
 {
 	uint16_t v[4]; // MAX_CHANNELS
-	int bitcount = 0;
+	// Each complete pixel occupies contiguous bytes: both the scanline
+	// stride and the two padding pixels are multiples of the pixel size.
+	// Packed grayscale and indexed pixels share one byte.
+	const uint8_t *samples = pngle->scanline_ringbuf + scanline_ringbuf_xidx;
 	uint8_t pixel_depth = (pngle->hdr.color_type & 1) ? 8 : pngle->hdr.depth;
 	uint16_t maxval = (1UL << pixel_depth) - 1;
 
 	int n_pixels = pngle->hdr.depth == 16 ? 1 : (8 / pngle->hdr.depth);
 
 	for (; n_pixels-- > 0 && pngle->drawing_x < pngle->hdr.width; pngle->drawing_x = U32_CLAMP_ADD(pngle->drawing_x, interlace_div_x[pngle->interlace_pass], pngle->hdr.width)) {
-		for (uint_fast8_t c = 0; c < pngle->channels; c++) {
-			v[c] = get_value(pngle, &scanline_ringbuf_xidx, &bitcount, pngle->hdr.depth);
+		if (pngle->hdr.depth < 8) {
+			v[0] = (samples[0] >> (n_pixels * pngle->hdr.depth)) & ((1U << pngle->hdr.depth) - 1);
+		} else {
+			for (unsigned c = 0; c < pngle->channels; c++) {
+				v[c] = *samples++;
+				if (pngle->hdr.depth == 16) v[c] = (v[c] << 8) | *samples++;
+			}
 		}
 
 		// color type: 0000 0111
@@ -336,12 +310,10 @@ static int pngle_draw_pixels(pngle_t *pngle, size_t scanline_ringbuf_xidx)
 		}
 
 		if (pngle->draw_callback) {
-			uint8_t rgba[4] = {
-				(v[0] * 255 + maxval / 2) / maxval,
-				(v[1] * 255 + maxval / 2) / maxval,
-				(v[2] * 255 + maxval / 2) / maxval,
-				(v[3] * 255 + maxval / 2) / maxval
-			};
+			uint8_t rgba[4];
+			for (int i = 0; i < 4; ++i) {
+				rgba[i] = maxval == 255 ? v[i] : (v[i] * 255 + maxval / 2) / maxval;
+			}
 
 #ifndef PNGLE_NO_GAMMA_CORRECTION
 			if (pngle->gamma_table) {
@@ -379,6 +351,8 @@ static int set_interlace_pass(pngle_t *pngle, uint_fast8_t pass)
 
 	uint_fast8_t bytes_per_pixel = (pngle->channels * pngle->hdr.depth + 7) / 8; // 1 if depth <= 8
 	size_t scanline_pixels = (pngle->hdr.width - interlace_off_x[pngle->interlace_pass] + interlace_div_x[pngle->interlace_pass] - 1) / interlace_div_x[pngle->interlace_pass];
+	if (scanline_pixels > (SIZE_MAX - 7) / (pngle->channels * pngle->hdr.depth))
+		return PNGLE_ERROR("Invalid scanline size");
 	size_t scanline_stride = (scanline_pixels * pngle->channels * pngle->hdr.depth + 7) / 8;
 
 	pngle->scanline_ringbuf_size = scanline_stride + bytes_per_pixel * 2; // 2 rooms for c/x and a

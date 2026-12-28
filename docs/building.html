@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Build and package MicroPython &mdash; S3LCD_SDL2 0.2.0 documentation</title>
+  <title>Build and package MicroPython &mdash; S3LCD_SDL2 0.3.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="_static/documentation_options.js?v=e259d695"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -262,10 +262,12 @@ Windows x64 interpreter using MinGW. Each target includes <code class="docutils 
 <section id="prepare-the-source-tree">
 <h2>Prepare the source tree<a class="headerlink" href="#prepare-the-source-tree" title="Link to this heading"></a></h2>
 <p>Place these three checkouts side by side and run the commands from
-<code class="docutils literal notranslate"><span class="pre">s3lcd_sdl2</span></code>. Use v0.2.0 of both s3lcd_sdl2 and s3raycast. The game checkout supplies <code class="docutils literal notranslate"><span class="pre">raycast_examples/</span></code>
+<code class="docutils literal notranslate"><span class="pre">s3lcd_sdl2</span></code>. Use s3lcd_sdl2 v0.3.0 and s3raycast v0.2.0.
+The game checkout supplies <code class="docutils literal notranslate"><span class="pre">raycast_examples/</span></code>
 and <code class="docutils literal notranslate"><span class="pre">desktop/package.txt</span></code>. This manifest lists the runtime files copied into
 each archive, including the keyboard, controller and display adapters in
 <code class="docutils literal notranslate"><span class="pre">desktop/</span></code>. Keep it up to date when changing game dependencies.
+Run <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">all</span></code> to refresh both archives and <code class="docutils literal notranslate"><span class="pre">builds/SHA256SUMS</span></code>.
 During upgrades the packager moves the retired <code class="docutils literal notranslate"><span class="pre">unix/play.py</span></code>,
 <code class="docutils literal notranslate"><span class="pre">unix/s3pad.py</span></code> and <code class="docutils literal notranslate"><span class="pre">unix/tft_config.py</span></code> into a backup directory under
 <code class="docutils literal notranslate"><span class="pre">NOTES/</span></code> and prints its location. Distribute the fresh archives.</p>

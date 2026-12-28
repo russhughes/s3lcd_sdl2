@@ -99,31 +99,27 @@ static void vertical_line(s3lcd_obj_t *self, int64_t x, int64_t y, int64_t h, ui
     draw_span(self, true, y, x, h, color, alpha, NULL);
 }
 
-static uint64_t axis_distance(int64_t a, int64_t b) {
-    return a < b ? (uint64_t)b - a : (uint64_t)a - b;
+// Endpoints are signed 32-bit coordinates or offsets with a shared
+// translation. Their difference fits uint32_t even when the sum is wide.
+static uint32_t axis_distance(int64_t a, int64_t b) {
+    return a < b ? (uint32_t)b - (uint32_t)a : (uint32_t)a - (uint32_t)b;
 }
 
 // Coordinates along the major axis increase from first through last.
 // 'other' and 'error' track the minor coordinate and Bresenham phase.
 typedef struct {
     int64_t first, last, other;
-    uint64_t error;
+    uint32_t error;
 } line_cursor_t;
 
-static inline bool clip_line_axis(line_cursor_t *p, int limit, uint64_t major, uint64_t minor, int step) {
+static inline bool clip_line_axis(line_cursor_t *p, int limit, uint32_t major, uint32_t minor, int step) {
     if (p->last < 0 || p->first >= limit) return false;
     p->last = MIN(p->last, limit - 1);
     if (p->first >= 0) return true;
 
     // Preserve the original error when skipping pixels before the viewport.
-    #if defined(__SIZEOF_INT128__)
-    typedef __uint128_t product_t;
-    #else
-    // ESP32 deltas fit in 32 bits.
-    typedef uint64_t product_t;
-    #endif
-    product_t phase = (product_t)axis_distance(p->first, 0) * minor + (major - 1) / 2;
-    uint64_t advances = phase / major;
+    uint64_t phase = (uint64_t)axis_distance(p->first, 0) * minor + (major - 1) / 2;
+    uint32_t advances = phase / major;
     p->other = step > 0 ? p->other + advances : p->other - advances;
     p->error = major - 1 - phase % major;
     p->first = 0;
@@ -132,7 +128,7 @@ static inline bool clip_line_axis(line_cursor_t *p, int limit, uint64_t major, u
 
 // Only skip a shared vertex that survived clipping. Sorting the endpoints
 // may have put the original start at either end of the visible interval.
-static inline bool skip_line_origin(line_cursor_t *p, int64_t origin, uint64_t major, uint64_t minor, int step) {
+static inline bool skip_line_origin(line_cursor_t *p, int64_t origin, uint32_t major, uint32_t minor, int step) {
     if (origin != p->first && origin != p->last) return true;
     if (p->first == p->last) return false;
     if (origin == p->last) {
@@ -149,14 +145,69 @@ static inline bool skip_line_origin(line_cursor_t *p, int64_t origin, uint64_t m
     return true;
 }
 
+// Visible endpoints bound every intermediate pixel, so 32-bit math is sufficient.
+static void visible_line(s3lcd_obj_t *self, int x0, int y0, int x1, int y1,
+    uint16_t color, uint8_t alpha, bool skip_start, glyph_coverage_t *coverage) {
+    int dx = abs(x1 - x0), dy = abs(y1 - y0);
+    bool steep = dy > dx;
+    int major = steep ? dy : dx, minor = steep ? dx : dy;
+    int first = steep ? y0 : x0, last = steep ? y1 : x1;
+    int cross = steep ? x0 : y0, end = steep ? x1 : y1;
+    bool reverse = first > last;
+    int pos = reverse ? last : first;
+    int stop = reverse ? first - skip_start : last;
+    int step = (reverse ? cross > end : end > cross) ? 1 : -1;
+    if (reverse) cross = end;
+    int begin = pos + (skip_start && !reverse);
+    int error = major / 2;
+    // Glyph coverage already needs a per-pixel visit. Near-diagonal
+    // lines also have little to gain from grouping one- or two-pixel runs.
+    if (coverage || minor * 2 >= major) {
+        for (; pos <= stop; ++pos) {
+            if (pos >= begin) {
+                int x = steep ? cross : pos, y = steep ? pos : cross;
+                if (coverage) cover_pixel(self, coverage, x, y, color, alpha);
+                else set_pixel(self, x, y, color, alpha);
+            }
+            error -= minor;
+            if (error < 0) {
+                error += major;
+                cross += step;
+            }
+        }
+        return;
+    }
+    // Skip straight to the last pixel before the minor coordinate changes.
+    while (pos <= stop) {
+        int run = minor ? MIN(error / minor, stop - pos) : stop - pos;
+        pos += run;
+        error -= (run + 1) * minor;
+        int n = pos - begin + 1;
+        int x = steep ? cross : begin, y = steep ? begin : cross;
+        if (n == 1) {
+            set_pixel(self, x, y, color, alpha);
+        } else if (n > 1) {
+            fill_rect_pixels(self, x, y, steep ? 1 : n, steep ? n : 1, color, alpha);
+        }
+        error += major;
+        cross += step;
+        begin = ++pos;
+    }
+}
+
 static void line_segment(s3lcd_obj_t *self, int64_t x0, int64_t y0, int64_t x1, int64_t y1,
     uint16_t color, uint8_t alpha, bool skip_start, glyph_coverage_t *coverage) {
     if (!alpha) {
         return;
     }
-    uint64_t dx = axis_distance(x0, x1), dy = axis_distance(y0, y1);
+    if ((uint64_t)x0 < self->width && (uint64_t)x1 < self->width &&
+        (uint64_t)y0 < self->height && (uint64_t)y1 < self->height) {
+        visible_line(self, x0, y0, x1, y1, color, alpha, skip_start, coverage);
+        return;
+    }
+    uint32_t dx = axis_distance(x0, x1), dy = axis_distance(y0, y1);
     bool steep = dy > dx;
-    uint64_t major = steep ? dy : dx, minor = steep ? dx : dy;
+    uint32_t major = steep ? dy : dx, minor = steep ? dx : dy;
     int64_t first = steep ? y0 : x0, last = steep ? y1 : x1;
     int64_t other = steep ? x0 : y0, end = steep ? x1 : y1;
     if (first > last) {
@@ -179,8 +230,7 @@ static void line_segment(s3lcd_obj_t *self, int64_t x0, int64_t y0, int64_t x1, 
     if (skip_start && !skip_line_origin(&cursor, steep ? y0 : x0, major, minor, step)) return;
 
     if (!minor) {
-        uint64_t delta = axis_distance(cursor.first, cursor.last);
-        int64_t length = delta >= INT64_MAX ? INT64_MAX : (int64_t)delta + 1;
+        int64_t length = cursor.last - cursor.first + 1;
         draw_span(self, steep, cursor.first, cursor.other, length, color, alpha, coverage);
         return;
     }
@@ -206,7 +256,7 @@ static void line_segment(s3lcd_obj_t *self, int64_t x0, int64_t y0, int64_t x1, 
     }
 }
 
-static void line(s3lcd_obj_t *self, int64_t x0, int64_t y0, int64_t x1, int64_t y1,
+static void line(s3lcd_obj_t *self, int32_t x0, int32_t y0, int32_t x1, int32_t y1,
     uint16_t color, uint8_t alpha) {
     line_segment(self, x0, y0, x1, y1, color, alpha, false, NULL);
 }

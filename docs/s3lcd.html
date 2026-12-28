@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>s3lcd API reference &mdash; S3LCD_SDL2 0.2.0 documentation</title>
+  <title>s3lcd API reference &mdash; S3LCD_SDL2 0.3.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="_static/documentation_options.js?v=e259d695"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -259,7 +259,7 @@
 the top left. Positive x moves right and positive y moves down. Distances
 are logical pixels even when the window is enlarged. Call <code class="docutils literal notranslate"><span class="pre">show()</span></code> to
 present the frame.</p>
-<p>This reference covers v0.2.0. Rebuild native extensions with the new
+<p>This reference covers v0.3.0. Rebuild native extensions with the new
 <code class="docutils literal notranslate"><span class="pre">s3lcd.h</span></code>. Replace <code class="docutils literal notranslate"><span class="pre">frame_buffer_size</span></code> with <code class="docutils literal notranslate"><span class="pre">frame_buffer_size_bytes</span></code>
 and <code class="docutils literal notranslate"><span class="pre">rotations_len</span></code> with <code class="docutils literal notranslate"><span class="pre">rotation_count</span></code>. Desktop DMA emulation uses
 <code class="docutils literal notranslate"><span class="pre">dma_rows</span></code> and <code class="docutils literal notranslate"><span class="pre">dma_buffer_count</span></code> without a hardware DMA buffer.
@@ -336,6 +336,12 @@ Examples of optional flags include <code class="docutils literal notranslate"><s
 <code class="docutils literal notranslate"><span class="pre">SDL_RENDERER_PRESENTVSYNC</span></code>. The <code class="docutils literal notranslate"><span class="pre">options</span></code> flags <code class="docutils literal notranslate"><span class="pre">WRAP_H</span></code>,
 <code class="docutils literal notranslate"><span class="pre">WRAP_V</span></code> and <code class="docutils literal notranslate"><span class="pre">WRAP</span></code> wrap coordinates horizontally, vertically or
 on both axes for pixels, lines, polygons and Hershey vector text.</p>
+<p>Drawing coordinates, dimensions and scroll offsets must fit a signed
+32-bit integer, from -2,147,483,648 to 2,147,483,647. Values outside
+this range are rejected before clipping. Individual methods may set
+narrower limits. For code that also runs on ESP32-S3 MicroPython
+v1.29.0, use -2,147,483,647 as the minimum. Its integer conversion
+rejects -2,147,483,648.</p>
 <p>Construction allocates two bytes per pixel in native byte order.
 Use a shared <code class="docutils literal notranslate"><span class="pre">framebuf</span></code> view for additional operations or pixel reads.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">s3lcd</span><span class="o">,</span><span class="w"> </span><span class="nn">framebuf</span>
@@ -506,7 +512,9 @@ clips to the display and ignores nonpositive dimensions.</p>
 <span class="sig-prename descclassname"><span class="pre">Display.</span></span><span class="sig-name descname"><span class="pre">vline</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">h</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">WHITE</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">255</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.Display.vline" title="Link to this definition"></a></dt>
 <dd><p>Draw a point, a line between endpoints or a horizontal or vertical
 segment of the specified length. <code class="docutils literal notranslate"><span class="pre">pixel(x,</span> <span class="pre">y)</span></code> writes white.
-Read a point with <code class="docutils literal notranslate"><span class="pre">fb.pixel(x,</span> <span class="pre">y)</span></code> on a shared framebuffer.</p>
+<code class="docutils literal notranslate"><span class="pre">line()</span></code> includes both endpoints. For fully visible shallow or steep
+lines, the renderer groups consecutive pixels into horizontal or
+vertical runs. Read a point with <code class="docutils literal notranslate"><span class="pre">fb.pixel(x,</span> <span class="pre">y)</span></code> on a shared framebuffer.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -526,7 +534,9 @@ Read a point with <code class="docutils literal notranslate"><span class="pre">f
 measured clockwise from the right. Use positive radii, a positive segment
 count and a positive stroke width for the outline. The stroke extends
 inward from the specified radii. A width larger than the smaller
-radius fills the sector. Sweeps of 360 degrees or more draw one turn.</p>
+radius fills the sector. Sweeps of 360 degrees or more draw one turn.
+The arc uses single-precision trigonometry. A vertex near a half-pixel
+boundary can round differently from earlier desktop releases.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -545,9 +555,14 @@ pairs enclosing nonzero area. A zero signed area raises <code class="docutils li
 then translate by <code class="docutils literal notranslate"><span class="pre">(x,</span> <span class="pre">y)</span></code>. The outline joins consecutive points.
 Repeat the first point to close it. Vertices must fit signed 32-bit
 coordinates before and after rotation. Angles use ESP32 single precision.
-Recognized quarter turns use integer arithmetic, including repeated
-revolutions. Other rotations use double precision for the coordinates
-before rounding to the nearest pixel.</p>
+The driver recognizes quarter turns in single precision, including
+repeated revolutions, and rotates those vertices using integer math.
+Other rotations use single-precision sine, cosine and coordinate
+arithmetic before rounding to the nearest pixel. Near a
+half-pixel boundary, a vertex can differ by one pixel across versions
+or platforms. Keep vertices near the pivot and use the translation
+arguments for placement. Large offsets can lose several pixels of
+precision or cause nearby vertices to coincide.</p>
 <p>Fill skips paths without three non-collinear points, including paths
 that become collinear after rounding. It handles up to 32 intersections
 per scan line and includes single-pixel spans in either winding direction.</p>
@@ -585,11 +600,15 @@ measures the text without drawing it.</p>
 <dt class="sig sig-object py" id="s3lcd.Display.draw_len">
 <span class="sig-prename descclassname"><span class="pre">Display.</span></span><span class="sig-name descname"><span class="pre">draw_len</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">font</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">text</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.Display.draw_len" title="Link to this definition"></a></dt>
 <dd><p>Draw Hershey vector strokes, or measure their horizontal advance.
+Opaque glyphs use the line renderer without a coverage mask.
 Translucent strokes blend each pixel once per glyph, including at joins
 and crossings. The mask uses one bit per pixel in the glyph’s bounding
 rectangle, even across wrapped edges. Masks larger than 128 bytes
 use temporary heap space.
-Use the same scale for measuring and drawing. See <a class="reference internal" href="fonts.html"><span class="doc">Fonts</span></a>.</p>
+Use the same scale for measuring and drawing.
+Scale must be finite and between -8,421,504 and 8,421,504 inclusive.
+Non-finite scales raise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>. Larger magnitudes and scaled pen
+advances outside the signed 32-bit range raise <code class="docutils literal notranslate"><span class="pre">OverflowError</span></code>. See <a class="reference internal" href="fonts.html"><span class="doc">Fonts</span></a>.</p>
 </dd></dl>
 
 </section>
@@ -638,7 +657,8 @@ Supplying an extra argument after the background color raises <code class="docut
 <span class="sig-prename descclassname"><span class="pre">Display.</span></span><span class="sig-name descname"><span class="pre">jpg_decode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">detailed_errors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#s3lcd.Display.jpg_decode" title="Link to this definition"></a></dt>
 <dt class="sig sig-object py">
 <span class="sig-prename descclassname"><span class="pre">Display.</span></span><span class="sig-name descname"><span class="pre">jpg_decode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">detailed_errors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span></dt>
-<dd><p>Supply a filename string or encoded JPEG bytes. <code class="docutils literal notranslate"><span class="pre">jpg()</span></code> draws directly
+<dd><p>Read-only VFS files work with <code class="docutils literal notranslate"><span class="pre">readinto()</span></code>, <code class="docutils literal notranslate"><span class="pre">seek()</span></code> and <code class="docutils literal notranslate"><span class="pre">close()</span></code>.
+Supply a filename string or encoded JPEG bytes. <code class="docutils literal notranslate"><span class="pre">jpg()</span></code> draws directly
 at the destination, clipping to the display. <code class="docutils literal notranslate"><span class="pre">jpg_decode()</span></code> returns
 an RGB565 bytearray, width and height as a tuple. Supply all four source crop arguments together.
 Use nonnegative source coordinates and positive dimensions. The result
@@ -659,6 +679,9 @@ Set <code class="docutils literal notranslate"><span class="pre">detailed_errors
 <span class="sig-prename descclassname"><span class="pre">Display.</span></span><span class="sig-name descname"><span class="pre">png_write</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">y</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span></em><span class="sig-paren">)</span></dt>
 <dd><p>Load a PNG filename or encoded bytes. Drawing clips at the display edges
 and blends each sample once, including in interlaced Adam7 images.
+The decoder ignores PNG gamma metadata. It uses 8-bit channel
+values directly and rounds other sample depths to 8 bits before
+converting to RGB565.
 The decoder accepts padding after the compressed stream in the final
 IDAT chunk and checks the entire chunk’s CRC. Incomplete streams and
 checksum failures raise <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code>. A failed decode may have

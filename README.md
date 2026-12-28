@@ -6,18 +6,18 @@
 
 ## Downloads
 
-See the [v0.2.0 changelog](CHANGELOG.md) for changes to time, drawing and board compatibility.
+See the [v0.3.0 changelog](CHANGELOG.md) for drawing, font and image decoding changes.
 
-Sign in to GitHub with an account that has access to this private repository. Download **v0.2.0** for your platform and extract the entire archive into a new directory. Keep your existing folder if it contains customized demos.
+Sign in to GitHub with an account that has access to this private repository. Download **v0.3.0** for your platform and extract the entire archive into a new directory. Keep your existing folder if it contains customized demos.
 
 Both packages include MicroPython, s3lcd, s3raycast, drawing examples, Crystal Run and The Sunless Vault.
 
 | Platform | Download | Requirements |
 | --- | --- | --- |
-| Linux x86-64 | [s3lcd-linux-x86_64.tar.gz](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.2.0/s3lcd-linux-x86_64.tar.gz) | glibc 2.38 or newer, SDL2 runtime and libffi.so.8 |
-| Windows x64 | [s3lcd-win64.zip](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.2.0/s3lcd-win64.zip) | Keep the included `SDL2.dll` beside `micropython.exe`. |
+| Linux x86-64 | [s3lcd-linux-x86_64.tar.gz](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.3.0/s3lcd-linux-x86_64.tar.gz) | glibc 2.38 or newer, SDL2 runtime and libffi.so.8 |
+| Windows x64 | [s3lcd-win64.zip](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.3.0/s3lcd-win64.zip) | Keep the included `SDL2.dll` beside `micropython.exe`. |
 
-[Release notes and SHA-256 checksums](https://github.com/russhughes/s3lcd_sdl2/releases/tag/v0.2.0)
+[Release notes and SHA-256 checksums](https://github.com/russhughes/s3lcd_sdl2/releases/tag/v0.3.0)
 
 ## Online documentation
 
@@ -91,7 +91,7 @@ SPI and I²C reads return zero-filled data of the requested length. Writes are d
 
 ## Drawing and input
 
-The drawing code follows s3lcd v0.11.0. It covers primitives, alpha blending, polygons, fixed and proportional fonts, vector text, bitmaps, clipped RGB565 blits, JPEG decoding and PNG input/output. SDL also supports arcs, BMP screenshots, mouse events and virtual pins.
+The drawing code follows s3lcd v0.12.0. It covers primitives, alpha blending, polygons, fixed and proportional fonts, vector text, bitmaps, clipped RGB565 blits, JPEG decoding and PNG input/output. SDL also supports arcs, BMP screenshots, mouse events and virtual pins.
 
 - A writable RGB565 buffer is available at construction. For example, `framebuf.FrameBuffer(screen, 320, 170, framebuf.RGB565)` shares it. Call `init()` before presenting. Call `deinit()` to close the window.
 - **Time on current builds.** `time` and `utime` use the host UTC clock with the ESP32-S3 epoch. `time.time()` returns integer seconds since 2000, and `localtime()` and `gmtime()` return eight fields. The three timestamps in `os.stat()` use the same epoch, so `time.localtime(os.stat(path)[8])` gives the UTC modification time. Use `ticks_diff()` for elapsed time across counter rollover.
@@ -104,7 +104,7 @@ The drawing code follows s3lcd v0.11.0. It covers primitives, alpha blending, po
 
 ## Building on Linux
 
-Install a C compiler, GNU Make, Python 3.8 or newer, pkg-config, SDL2 and libffi development files (Debian/Ubuntu packages `libsdl2-dev` and `libffi-dev`). Place `micropython` (v1.29.0), `s3lcd_sdl2` and `s3raycast` (both v0.2.0) side by side. Run from `s3lcd_sdl2`. Both desktop targets include s3lcd, s3raycast and framebuf.
+Install a C compiler, GNU Make, Python 3.8 or newer, pkg-config, SDL2 and libffi development files (Debian/Ubuntu packages `libsdl2-dev` and `libffi-dev`). Place `micropython` (v1.29.0), `s3lcd_sdl2` (v0.3.0) and `s3raycast` (v0.2.0) side by side. Run from `s3lcd_sdl2`. Both desktop targets include s3lcd, s3raycast and framebuf.
 
 ```sh
 MP="$PWD/../micropython"
@@ -136,7 +136,7 @@ Each bundle includes the SDL2 demos and their assets in `examples/`, the font so
 
 From the extracted directory, run `./micropython -X heapsize=8m examples/hello.py` on Linux or `micropython.exe -X heapsize=8m examples/hello.py` in Windows Command Prompt. For a JPEG example, substitute `examples/jpg_tests/jpg_logo.py`.
 
-Each target refreshes the packaged files and archives. When upgrading, the packager saves retired `unix/` adapters under `NOTES/` and prints their location. Git ignores `builds/`. The Windows x64 build was tested under Wine with SDL dummy video. Native Windows testing is pending.
+Each target refreshes its packaged files and archive. Run `make all` to rebuild both packages and regenerate `builds/SHA256SUMS`. When upgrading, the packager saves retired `unix/` adapters under `NOTES/` and prints their location. Git ignores `builds/`. The Windows x64 build was tested under Wine with SDL dummy video. Native Windows testing is pending.
 
 For a standalone Linux display build, use `make -C "$MP/ports/unix" BUILD=build-sdlonly USER_C_MODULES="$PWD/src"` after building mpy-cross.
 

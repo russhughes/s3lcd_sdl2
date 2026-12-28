@@ -31,14 +31,35 @@ static int32_t rotated_coordinate(int32_t center, int64_t offset) {
     return value;
 }
 
-// The caller may have rounded pi/2 before or after multiplying by the
-// turn count. At 2^24 radians the spacing between floats exceeds pi/2.
+// Split pi/2 so the first two products are exact in float. Splitting
+// the count into 12-bit parts keeps that true even after many turns.
+static float quarter_residual(float angle, int turns) {
+    float high = turns & ~4095;
+    float low = turns & 4095;
+    const float head = 1.5703125f;
+    const float middle = 0.0004837512969970703125f;
+    const float tail = 7.549789954891882e-8f;
+    return angle - high * head - low * head - high * middle - low * middle - turns * tail;
+}
+
+// Accept pi/2 rounded before or after multiplication. A fixed tolerance
+// would incorrectly snap angles adjacent to a quarter turn.
 static bool quarter_turns(float radians, unsigned *quadrant) {
-    const double quarter = 1.57079632679489661923;
-    if (fabsf(radians) < (float)quarter || fabsf(radians) >= 0x1p24f) return false;
-    int turns = (int)round((double)radians / quarter);
-    if (radians != turns * (float)quarter && radians != (float)(turns * quarter)) return false;
-    *quadrant = (unsigned)turns & 3;
+    const float quarter = 1.57079632679489661923f;
+    float angle = fabsf(radians);
+    if (angle < quarter || angle >= 0x1p24f) return false;
+
+    int turns = (int)roundf(angle / quarter);
+    if (angle != turns * quarter || angle >= 0x1p22f) {
+        float error = quarter_residual(angle, turns);
+        // For very large angles, division can round to the next turn.
+        if (fabsf(error) > quarter * 0.5f) {
+            turns += error > 0 ? 1 : -1;
+            error = quarter_residual(angle, turns);
+        }
+        if (angle != turns * quarter && angle != angle - error) return false;
+    }
+    *quadrant = (unsigned)(radians < 0 ? -turns : turns) & 3;
     return true;
 }
 
@@ -66,7 +87,7 @@ static void rotate_quadrant(polygon_t *polygon, point_t center, unsigned quadran
 
 static void rotate_polygon(polygon_t *polygon, point_t center, mp_float_t angle) {
     // Use the ESP32 angle representation on every port.
-    if (!isfinite(angle) || fabs((double)angle) > (double)FLT_MAX) {
+    if (!isfinite(angle) || angle > (mp_float_t)FLT_MAX || angle < -(mp_float_t)FLT_MAX) {
         mp_raise_ValueError(MP_ERROR_TEXT("invalid polygon rotation"));
     }
     float radians = (float)angle;
@@ -76,13 +97,15 @@ static void rotate_polygon(polygon_t *polygon, point_t center, mp_float_t angle)
         return;
     }
 
-    // A distant vertex must never change the rounding of another vertex.
-    double cosine = cos((double)radians), sine = sin((double)radians);
+    float cosine = cosf(radians), sine = sinf(radians);
     for (int i = 0; i < polygon->length; ++i) {
         point_t *v = &polygon->points[i];
-        double dx = (double)v->x - center.x, dy = (double)v->y - center.y;
-        v->x = rotated_coordinate(center.x, (int64_t)round(dx * cosine - dy * sine));
-        v->y = rotated_coordinate(center.y, (int64_t)round(dx * sine + dy * cosine));
+        // Subtract before converting so nearby points keep their separation
+        // even when the rotation center is far from the origin.
+        float dx = (float)((int64_t)v->x - center.x);
+        float dy = (float)((int64_t)v->y - center.y);
+        v->x = rotated_coordinate(center.x, (int64_t)roundf(dx * cosine - dy * sine));
+        v->y = rotated_coordinate(center.y, (int64_t)roundf(dx * sine + dy * cosine));
     }
 }
 
@@ -120,7 +143,8 @@ static int edge_intersection(point_t a, point_t b, int y) {
     uint32_t row = a.y < b.y ? (uint32_t)y - a.y : (uint32_t)a.y - y;
     // Keep typical display-sized edges on the 32-bit division path.
     uint32_t step = (dx | row) <= UINT16_MAX ? dx * row / dy : (uint64_t)dx * row / dy;
-    return (int64_t)a.x + step;
+    // The intersection lies between two signed 32-bit endpoints.
+    return (int32_t)((uint32_t)a.x + step);
 }
 
 //
@@ -198,7 +222,7 @@ static void polygon_fill(s3lcd_obj_t *self, polygon_t *polygon, int64_t x, int64
 }
 
 static void polygon_outline(s3lcd_obj_t *self, const point_t *points, size_t count,
-    int64_t x, int64_t y, uint16_t color, uint8_t alpha) {
+    int32_t x, int32_t y, uint16_t color, uint8_t alpha) {
     // A closed path draws its first vertex at the end of the last edge.
     bool closed = points[0].x == points[count - 1].x && points[0].y == points[count - 1].y;
     bool drawn = false;

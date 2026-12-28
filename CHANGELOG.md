@@ -1,5 +1,28 @@
 # s3lcd_sdl2 changelog
 
+## v0.3.0
+
+- Regenerate `builds/SHA256SUMS` after `make all` builds both archives.
+- Reject non-finite Hershey scales and out-of-range pen advances
+  before converting to integers in `draw()` and `draw_len()`.
+- Allow JPEG input from read-only VFS files without a `write()`
+  method. Close the file if a required stream method is missing.
+- Speed up opaque Hershey text and shallow or steep lines by drawing
+  consecutive pixels in horizontal or vertical runs.
+- Read PNG samples directly from each scanline, skip redundant scaling
+  of 8-bit channels and use unsigned shifts when reading PNG fields.
+- Compile out unused PNG gamma correction. PNG colors are unchanged.
+- Restrict drawing coordinates, dimensions and scroll offsets to signed
+  32-bit values to match the ESP32-S3. Oversized inputs that previously
+  clipped on 64-bit desktops now raise an exception.
+- Use 32-bit arithmetic for visible lines and vector strokes. Keep
+  wide calculations for clipping and a per-glyph coverage mask for
+  translucent strokes.
+- Use single precision for polygon rotation, quarter-turn detection and
+  arcs. Recognized quarter turns still use exact integer transformations.
+  Rounding can shift a vertex near a half-pixel boundary.
+  Very large offsets from the pivot can lose more precision.
+
 ## v0.2.0
 
 Use MicroPython v1.29.0 and s3raycast v0.2.0 for both desktop packages.

@@ -7,9 +7,9 @@ fonts, controller input, graphical examples and two playable games.
 
 .. note::
 
-   Extract the v0.2.0 package into a new directory. This release includes
+   Extract the v0.3.0 package into a new directory. This release includes
    board configurations, emulated buses and the ESP32-S3 time epoch.
-   When upgrading, replace any use of the integer result from ``show()``
+   When upgrading from versions before v0.2.0, replace any use of the integer result from ``show()``
    with ``show(0)``. A bare ``show()`` now returns ``None``.
 
 .. figure:: _static/tiny_toasters.png

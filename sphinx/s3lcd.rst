@@ -8,7 +8,7 @@ the top left. Positive x moves right and positive y moves down. Distances
 are logical pixels even when the window is enlarged. Call ``show()`` to
 present the frame.
 
-This reference covers v0.2.0. Rebuild native extensions with the new
+This reference covers v0.3.0. Rebuild native extensions with the new
 ``s3lcd.h``. Replace ``frame_buffer_size`` with ``frame_buffer_size_bytes``
 and ``rotations_len`` with ``rotation_count``. Desktop DMA emulation uses
 ``dma_rows`` and ``dma_buffer_count`` without a hardware DMA buffer.
@@ -87,6 +87,13 @@ Windows and buffers
    ``SDL_RENDERER_PRESENTVSYNC``. The ``options`` flags ``WRAP_H``,
    ``WRAP_V`` and ``WRAP`` wrap coordinates horizontally, vertically or
    on both axes for pixels, lines, polygons and Hershey vector text.
+
+   Drawing coordinates, dimensions and scroll offsets must fit a signed
+   32-bit integer, from -2,147,483,648 to 2,147,483,647. Values outside
+   this range are rejected before clipping. Individual methods may set
+   narrower limits. For code that also runs on ESP32-S3 MicroPython
+   v1.29.0, use -2,147,483,647 as the minimum. Its integer conversion
+   rejects -2,147,483,648.
 
    Construction allocates two bytes per pixel in native byte order.
    Use a shared ``framebuf`` view for additional operations or pixel reads.
@@ -226,7 +233,9 @@ Colors and shapes
 
    Draw a point, a line between endpoints or a horizontal or vertical
    segment of the specified length. ``pixel(x, y)`` writes white.
-   Read a point with ``fb.pixel(x, y)`` on a shared framebuffer.
+   ``line()`` includes both endpoints. For fully visible shallow or steep
+   lines, the renderer groups consecutive pixels into horizontal or
+   vertical runs. Read a point with ``fb.pixel(x, y)`` on a shared framebuffer.
 
 .. py:method:: Display.circle(x, y, r, color=WHITE, alpha=255)
                Display.fill_circle(x, y, r, color=WHITE, alpha=255)
@@ -241,6 +250,8 @@ Colors and shapes
    count and a positive stroke width for the outline. The stroke extends
    inward from the specified radii. A width larger than the smaller
    radius fills the sector. Sweeps of 360 degrees or more draw one turn.
+   The arc uses single-precision trigonometry. A vertex near a half-pixel
+   boundary can round differently from earlier desktop releases.
 
 .. py:method:: Display.polygon_center(points)
 
@@ -254,9 +265,14 @@ Colors and shapes
    then translate by ``(x, y)``. The outline joins consecutive points.
    Repeat the first point to close it. Vertices must fit signed 32-bit
    coordinates before and after rotation. Angles use ESP32 single precision.
-   Recognized quarter turns use integer arithmetic, including repeated
-   revolutions. Other rotations use double precision for the coordinates
-   before rounding to the nearest pixel.
+   The driver recognizes quarter turns in single precision, including
+   repeated revolutions, and rotates those vertices using integer math.
+   Other rotations use single-precision sine, cosine and coordinate
+   arithmetic before rounding to the nearest pixel. Near a
+   half-pixel boundary, a vertex can differ by one pixel across versions
+   or platforms. Keep vertices near the pivot and use the translation
+   arguments for placement. Large offsets can lose several pixels of
+   precision or cause nearby vertices to coincide.
 
    Fill skips paths without three non-collinear points, including paths
    that become collinear after rounding. It handles up to 32 intersections
@@ -288,11 +304,15 @@ Text
                Display.draw_len(font, text, scale=1.0)
 
    Draw Hershey vector strokes, or measure their horizontal advance.
+   Opaque glyphs use the line renderer without a coverage mask.
    Translucent strokes blend each pixel once per glyph, including at joins
    and crossings. The mask uses one bit per pixel in the glyph's bounding
    rectangle, even across wrapped edges. Masks larger than 128 bytes
    use temporary heap space.
-   Use the same scale for measuring and drawing. See :doc:`fonts`.
+   Use the same scale for measuring and drawing.
+   Scale must be finite and between -8,421,504 and 8,421,504 inclusive.
+   Non-finite scales raise ``ValueError``. Larger magnitudes and scaled pen
+   advances outside the signed 32-bit range raise ``OverflowError``. See :doc:`fonts`.
 
 Images and buffers
 ------------------
@@ -327,6 +347,7 @@ Images and buffers
                Display.jpg_decode(source, *, detailed_errors=True)
                Display.jpg_decode(source, x, y, width, height, *, detailed_errors=True)
 
+   Read-only VFS files work with ``readinto()``, ``seek()`` and ``close()``.
    Supply a filename string or encoded JPEG bytes. ``jpg()`` draws directly
    at the destination, clipping to the display. ``jpg_decode()`` returns
    an RGB565 bytearray, width and height as a tuple. Supply all four source crop arguments together.
@@ -345,6 +366,9 @@ Images and buffers
 
    Load a PNG filename or encoded bytes. Drawing clips at the display edges
    and blends each sample once, including in interlaced Adam7 images.
+   The decoder ignores PNG gamma metadata. It uses 8-bit channel
+   values directly and rounds other sample depths to 8 bits before
+   converting to RGB565.
    The decoder accepts padding after the compressed stream in the final
    IDAT chunk and checks the entire chunk's CRC. Incomplete streams and
    checksum failures raise ``RuntimeError``. A failed decode may have

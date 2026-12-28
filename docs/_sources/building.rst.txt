@@ -10,10 +10,12 @@ Prepare the source tree
 -----------------------
 
 Place these three checkouts side by side and run the commands from
-``s3lcd_sdl2``. Use v0.2.0 of both s3lcd_sdl2 and s3raycast. The game checkout supplies ``raycast_examples/``
+``s3lcd_sdl2``. Use s3lcd_sdl2 v0.3.0 and s3raycast v0.2.0.
+The game checkout supplies ``raycast_examples/``
 and ``desktop/package.txt``. This manifest lists the runtime files copied into
 each archive, including the keyboard, controller and display adapters in
 ``desktop/``. Keep it up to date when changing game dependencies.
+Run ``make all`` to refresh both archives and ``builds/SHA256SUMS``.
 During upgrades the packager moves the retired ``unix/play.py``,
 ``unix/s3pad.py`` and ``unix/tft_config.py`` into a backup directory under
 ``NOTES/`` and prints its location. Distribute the fresh archives.

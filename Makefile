@@ -22,6 +22,7 @@ endif
 
 .PHONY: all linux windows mpy-cross
 all: linux windows
+	cd builds && sha256sum s3lcd-linux-$$(uname -m).tar.gz s3lcd-win64.zip > SHA256SUMS
 
 # Optional developer check. Standalone builds need no sibling checkout.
 S3LCD ?= ../s3lcd
