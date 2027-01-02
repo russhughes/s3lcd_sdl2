@@ -28,6 +28,11 @@
      - 240×240
      - 27.72 × 27.72
      - keyboard, controller
+   * - :doc:`/devices/esp32-s3-touch-lcd-1.69`
+     - ``esp32-s3-touch-lcd-1.69``
+     - 280×240
+     - 32.63 × 27.97
+     - keyboard, controller
    * - :doc:`/devices/t-display-s3`
      - ``t-display-s3``
      - 320×170

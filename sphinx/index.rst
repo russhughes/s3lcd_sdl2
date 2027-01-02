@@ -4,7 +4,7 @@ s3lcd on the desktop
 Draw into an RGB565 framebuffer from MicroPython and view the result in
 an SDL2 window. The Linux and Windows packages include the display driver,
 fonts, controller input, graphical examples and two playable games.
-Explore :doc:`virtual_devices` for 15 board profiles and runnable examples.
+Explore :doc:`virtual_devices` for 16 board profiles and runnable examples.
 
 **Download v0.5.0** for
 `Linux x86-64 (tar.gz) <https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.5.0/s3lcd-linux-x86_64.tar.gz>`_

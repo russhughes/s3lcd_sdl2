@@ -37,6 +37,15 @@ static const s3lcd_device_t s3lcd_device_registry[] = {
         .lcd = {569, 219, 462, 462},
     },
     {
+        .name = "esp32-s3-touch-lcd-1.69", .aliases = "",
+        .board = "esp32-s3-touch-lcd-1.69", .wide_rotation = 1,
+        .asset = "devices/esp32-s3-touch-lcd-1.69/background.bmp",
+        .width = 280, .height = 240,
+        .width_mm = 32.63, .height_mm = 27.97,
+        .scene_width = 1600, .scene_height = 900,
+        .lcd = {506, 198, 588, 504}, .corner_radius_px = 72,
+    },
+    {
         .name = "t-display-s3", .aliases = "",
         .board = "t-display-s3", .wide_rotation = 1,
         .asset = "devices/t-display-s3/background.bmp",

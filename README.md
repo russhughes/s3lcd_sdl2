@@ -36,7 +36,7 @@ Start with the [Sphinx desktop guide](https://russhughes.github.io/s3lcd_sdl2/) 
 
 Use `import s3lcd` on either platform. Create a desktop window with `s3lcd.Display(width, height, scale)` or the equivalent `s3lcd.ESPLCD`. Desktop dimensions describe logical pixels. The optional integer scale enlarges the window.
 
-[Browse all 15 virtual devices with Stick Shred screenshots](#supported-virtual-devices)
+[Browse all 16 virtual devices with Stick Shred screenshots](#supported-virtual-devices)
 
 ## Why Use s3lcd_sdl2?
 
@@ -101,7 +101,7 @@ missing. The example also prints each logical resolution. The
 
 ### Supported virtual devices
 
-Set `S3LCD_DEVICE` to an ID below to run a program on one of the 15 virtual
+Set `S3LCD_DEVICE` to an ID below to run a program on one of the 16 virtual
 devices. Each screenshot shows [Stick Shred](https://github.com/russhughes/s3games/tree/main/stickshred)
 running in the simulator at the same window size. Select a screenshot for
 the full 1600 × 900 image or a device name for its configuration.
@@ -112,6 +112,7 @@ the full 1600 × 900 image or a device name for its configuration.
 | [Espressif ESP32-S3-BOX](devices/esp32-s3-box/device.json) | `esp32-s3-box` | 320 × 240 | [<img src="images/virtual-devices/esp32-s3-box.webp" alt="Stick Shred on Espressif ESP32-S3-BOX" width="256">](images/virtual-devices/esp32-s3-box.webp) |
 | [Waveshare ESP32-S3-LCD-1.28](devices/esp32-s3-lcd-1.28/device.json) | `esp32-s3-lcd-1.28` | 240 × 240 round | [<img src="images/virtual-devices/esp32-s3-lcd-1.28.webp" alt="Stick Shred on Waveshare ESP32-S3-LCD-1.28" width="256">](images/virtual-devices/esp32-s3-lcd-1.28.webp) |
 | [Waveshare ESP32-S3-Touch-LCD-1.54](devices/esp32-s3-touch-lcd-1.54/device.json) | `esp32-s3-touch-lcd-1.54` | 240 × 240 | [<img src="images/virtual-devices/esp32-s3-touch-lcd-1.54.webp" alt="Stick Shred on Waveshare ESP32-S3-Touch-LCD-1.54" width="256">](images/virtual-devices/esp32-s3-touch-lcd-1.54.webp) |
+| [Waveshare ESP32-S3-Touch-LCD-1.69](devices/esp32-s3-touch-lcd-1.69/device.json) | `esp32-s3-touch-lcd-1.69` | 280 × 240 | [<img src="images/virtual-devices/esp32-s3-touch-lcd-1.69.webp" alt="Stick Shred on Waveshare ESP32-S3-Touch-LCD-1.69" width="256">](images/virtual-devices/esp32-s3-touch-lcd-1.69.webp) |
 | [LilyGO T-Display-S3 LCD](devices/t-display-s3/device.json) | `t-display-s3` | 320 × 170 | [<img src="images/virtual-devices/t-display-s3.webp" alt="Stick Shred on LilyGO T-Display-S3 LCD" width="256">](images/virtual-devices/t-display-s3.webp) |
 | [LilyGO T-Display-S3 AMOLED](devices/t-display-s3-amoled/device.json) | `t-display-s3-amoled` | 536 × 240 | [<img src="images/virtual-devices/t-display-s3-amoled.webp" alt="Stick Shred on LilyGO T-Display-S3 AMOLED" width="256">](images/virtual-devices/t-display-s3-amoled.webp) |
 | [LilyGO T-Display-S3 Pro](devices/t-display-s3-pro/device.json) | `t-display-s3-pro` | 480 × 222 | [<img src="images/virtual-devices/t-display-s3-pro.webp" alt="Stick Shred on LilyGO T-Display-S3 Pro" width="256">](images/virtual-devices/t-display-s3-pro.webp) |

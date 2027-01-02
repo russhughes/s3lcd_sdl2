@@ -24,7 +24,7 @@ def validate_profile(folder, profile, names):
         ValueError: Unsupported metadata, conflicting IDs or invalid artwork.
         OSError: An asset could not be read.
     """
-    if not isinstance(profile, dict) or set(profile) - {"gap_px"} != FIELDS:
+    if not isinstance(profile, dict) or set(profile) - {"gap_px", "corner_radius_px"} != FIELDS:
         raise ValueError("expected fields: " + ", ".join(sorted(FIELDS)))
     if type(profile["schema"]) is not int or profile["schema"] != 1:
         raise ValueError("unsupported device schema")
@@ -70,6 +70,10 @@ def validate_profile(folder, profile, names):
     sw, sh = profile["scene"]
     x, y, w, h = profile["lcd"]
     gap = profile.get("gap_px", 0)
+    radius = profile.get("corner_radius_px", 0)
+    if (type(radius) is not int or not 0 <= 2 * radius <= min(w, h)
+            or (radius and (gap or profile["shape"] != "rectangle"))):
+        raise ValueError("corner_radius_px must fit a continuous rectangular aperture")
     if type(gap) is not int or gap < 0 or (gap and (width % 2 or w % 2 or width <= height)):
         raise ValueError("gap_px requires two equal landscape display halves")
     if min(width, height, w, h) == 0 or x + w + gap > sw or y + h > sh:
@@ -257,6 +261,8 @@ def render_catalog(profiles):
             if width_mm != height_mm:
                 raise ValueError("round panels require equal physical diameters")
             lcd += ", .round_panel = true"
+        if profile.get("corner_radius_px"):
+            lcd += ", .corner_radius_px = " + str(profile["corner_radius_px"])
         if profile.get("gap_px"):
             lcd += ", .gap_px = " + str(profile["gap_px"])
         header.extend(["    {", f'        .name = "{name}", .aliases = {aliases}"",',

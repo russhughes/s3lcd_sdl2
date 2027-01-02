@@ -27,6 +27,9 @@ The LilyGO T-QT Pro FN4R2 opens at 128 × 128 and the Waveshare
 ESP32-S3-Touch-LCD-1.54 opens at 240 × 240. Both profiles use rotation 0
 for ``WIDE`` and ``TALL``.
 
+The Waveshare ESP32-S3-Touch-LCD-1.69 opens at 280 × 240 with
+``WIDE`` set to 1. The rounded bezel also clips pointer input.
+
 The Waveshare ESP32-S3-LCD-1.28 uses a round 240 × 240 display.
 Its ``gc9a01`` hardware configuration sets ``WIDE`` to 0 and ``TALL`` to 1.
 Both device names select ``BOARD = "esp32-s3-lcd-1.28"``.

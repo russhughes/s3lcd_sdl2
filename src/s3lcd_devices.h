@@ -14,21 +14,29 @@ typedef struct s3lcd_device {
     SDL_Rect lcd; // Active pixels only, excluding any center gap.
     int gap_px;
     bool round_panel;
+    int corner_radius_px; // Radius in backdrop pixels.
 } s3lcd_device_t;
 
 #include "s3lcd_registry.h"
 
-// Cut the opening once, leaving the logical RGB565 framebuffer square.
-static SDL_Texture *round_overlay(SDL_Renderer *renderer, SDL_Surface *source, SDL_Rect lcd) {
+// Distance from the nearest corner arc center outside the inner rectangle.
+static double corner_distance_sq(double x, double y, SDL_Rect lcd, double radius) {
+    double dx = SDL_max(0.0, radius - SDL_min(x, lcd.w - x));
+    double dy = SDL_max(0.0, radius - SDL_min(y, lcd.h - y));
+    return dx * dx + dy * dy;
+}
+
+// Cut the opening once without changing the logical framebuffer.
+static SDL_Texture *round_overlay(SDL_Renderer *renderer, SDL_Surface *source, const s3lcd_device_t *device) {
+    SDL_Rect lcd = device->lcd;
     SDL_Surface *overlay = SDL_ConvertSurfaceFormat(source, SDL_PIXELFORMAT_RGBA32, 0);
     if (!overlay) return NULL;
-    double radius = lcd.w * 0.5;
+    double radius = device->round_panel ? lcd.w * 0.5 : device->corner_radius_px;
     for (int y = 0; y < lcd.h; ++y) {
         Uint8 *row = (Uint8 *)overlay->pixels + (lcd.y + y) * overlay->pitch;
-        double dy = y + 0.5 - radius;
         for (int x = 0; x < lcd.w; ++x) {
-            double dx = x + 0.5 - radius;
-            double coverage = SDL_sqrt(dx * dx + dy * dy) - radius + 0.5;
+            double distance_sq = corner_distance_sq(x + 0.5, y + 0.5, lcd, radius);
+            double coverage = SDL_sqrt(distance_sq) - radius + 0.5;
             row[4 * (lcd.x + x) + 3] = (Uint8)(255 * SDL_clamp(coverage, 0.0, 1.0));
         }
     }
@@ -61,7 +69,7 @@ static SDL_Texture *load_background(SDL_Renderer *renderer, const s3lcd_device_t
     SDL_free(path);
     SDL_Texture *texture = NULL;
     if (surface->w == device->scene_width && surface->h == device->scene_height) {
-        texture = device->round_panel ? round_overlay(renderer, surface, device->lcd)
+        texture = (device->round_panel || device->corner_radius_px) ? round_overlay(renderer, surface, device)
                                       : SDL_CreateTextureFromSurface(renderer, surface);
     } else {
         SDL_SetError("unexpected dimensions for %s", device->asset);
@@ -187,7 +195,7 @@ static int draw_window(SDL_Renderer *renderer, SDL_Texture *texture,
     texture = panel_texture(renderer, texture, view, device, &panel);
     if (!texture) return -1;
     if (SDL_RenderClear(renderer) < 0) return -1;
-    if (device->round_panel) {
+    if (device->round_panel || device->corner_radius_px) {
         if (SDL_RenderCopy(renderer, texture, NULL, &panel) < 0) return -1;
         return SDL_RenderCopy(renderer, background, NULL, &scene);
     }
@@ -239,10 +247,12 @@ static void device_mouse(s3lcd_obj_t *self, int *x, int *y, int *dx, int *dy) {
         *dx = (int)(*dx * sx * self->width / panel.w);
         *dy = (int)(*dy * sy * self->height / panel.h);
     }
-    if (self->device->round_panel) {
-        double nx = (px + 0.5) * 2 / panel.w - 1;
-        double ny = (py + 0.5) * 2 / panel.h - 1;
-        if (nx * nx + ny * ny > 1) {
+    if (self->device->round_panel || self->device->corner_radius_px) {
+        SDL_Rect lcd = self->device->lcd;
+        double radius = self->device->round_panel ? lcd.w * 0.5 : self->device->corner_radius_px;
+        double u = (px + 0.5) * lcd.w / panel.w;
+        double v = (py + 0.5) * lcd.h / panel.h;
+        if (corner_distance_sq(u, v, lcd, radius) > radius * radius) {
             *x = *y = -1;
             if (dx) *dx = *dy = 0;
             return;
