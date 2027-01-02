@@ -89,7 +89,7 @@ def assemble(folder, args):
                               f'exec ./micropython {options}\n')
             script.chmod(0o755)
 
-    (folder / "README.txt").write_text(f"""s3lcd_sdl2 v0.5.0 with s3raycast v0.2.0 for {args.target}
+    (folder / "README.txt").write_text(f"""s3lcd_sdl2 v0.6.0 with s3raycast v0.2.0 for {args.target}
 Extract the whole folder into a new directory. {instructions}
 Use micropython{suffix} for normal runs and micropython-debug{suffix} for debugging.
 For VS Code setup and a first breakpoint, open START-HERE.txt.

@@ -4,7 +4,7 @@ Run a saved Python file with the S3LCD desktop MicroPython interpreter in VS Cod
 
 ## Install on Windows or Linux
 
-Use desktop VS Code 1.85 or newer. Each v0.5.0 desktop archive includes both interpreters, the VSIX, examples, games and ready-to-use launch configurations. Extract into a new directory and open the folder containing `demo.py` and `.vscode`.
+Use desktop VS Code 1.85 or newer. Each desktop archive includes both interpreters, the VSIX, examples, games and ready-to-use launch configurations. Extract into a new directory and open the folder containing `demo.py` and `.vscode`.
 
 - **Windows x64** — Extract all of `s3lcd-win64.zip`. Open the inner `s3lcd-win64` folder in VS Code. Keep `SDL2.dll` beside both executables. In PowerShell run `.\micropython.exe demo.py`.
 - **Linux x86-64** — Extract with `tar -xzf s3lcd-linux-x86_64.tar.gz`. Open `s3lcd-linux-x86_64` in VS Code and run `./micropython demo.py` in its terminal. Use a graphical session with SDL2 and libffi installed.

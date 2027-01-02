@@ -6,7 +6,10 @@ and a runnable MicroPython example. Each profile matches a board physically
 tested with the ESP32 s3lcd library. The simulator reproduces the display
 layout and desktop controls. Test bus timing and peripherals on hardware.
 
-Virtual devices are included in both v0.5.0 desktop packages.
+Virtual devices are included in both v0.6.0 desktop packages.
+Set ``S3LCD_DEVICE=esp32-s3-touch-lcd-1.69`` to try the new Waveshare
+profile. Its rounded corners mask both the display and pointer input
+while preserving the full 280 × 240 landscape framebuffer.
 Keep the ``devices`` folder beside the executable.
 Run ``import s3lcd; print(s3lcd.devices())`` at the REPL to check which
 IDs your build supports.

@@ -1,5 +1,13 @@
 # s3lcd_sdl2 changelog
 
+## v0.6.0
+
+- Add the Waveshare ESP32-S3-Touch-LCD-1.69 as the 16th virtual device
+  on Linux and Windows. Select it with `S3LCD_DEVICE=esp32-s3-touch-lcd-1.69`.
+- Clip rounded display corners and ignore pointer input outside the visible
+  panel without changing the logical framebuffer dimensions.
+- Include the board guide, Stick Shred screenshot and artwork notices.
+
 ## v0.5.0
 
 - Add 15 virtual devices to the Linux and Windows packages. Choose a board

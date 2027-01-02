@@ -27,15 +27,15 @@ Download one desktop package
 ----------------------------
 
 Choose the
-`Windows ZIP <https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.5.0/s3lcd-win64.zip>`_
-or `Linux tarball <https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.5.0/s3lcd-linux-x86_64.tar.gz>`_.
-Each v0.5.0 archive contains both executables, the VS Code extension,
+`Windows ZIP <https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.6.0/s3lcd-win64.zip>`_
+or `Linux tarball <https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.6.0/s3lcd-linux-x86_64.tar.gz>`_.
+Each v0.6.0 archive contains both executables, the VS Code extension,
 ``demo.py``, ``.vscode/launch.json``, examples and games. Extract into a
 new folder. Open ``START-HERE.txt`` for a short walkthrough or
 ``Debugger.md`` for the extension reference.
 
 If you already have the matching interpreters and only need the
-`standalone VSIX <https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.5.0/s3lcd-debug-0.16.0.vsix>`_,
+`standalone VSIX <https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.6.0/s3lcd-debug-0.16.0.vsix>`_,
 install it and follow :ref:`debugger-custom-workspace`.
 
 Windows x64

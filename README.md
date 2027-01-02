@@ -6,18 +6,18 @@
 
 ## Downloads
 
-New in [v0.5.0](CHANGELOG.md) — try [15 virtual devices](#supported-virtual-devices) with physical scaling, pixel scaling and selectable LCD filtering.
+New in [v0.6.0](CHANGELOG.md) — the Waveshare ESP32-S3-Touch-LCD-1.69 joins the [16 supported virtual devices](#supported-virtual-devices).
 
-Download **v0.5.0** for your platform and extract the entire archive into a new directory. Both downloads include the standard and debug MicroPython interpreters, S3LCD, [s3raycast](https://github.com/russhughes/s3raycast), examples, fonts, Crystal Run and The Sunless Vault.
+Download **v0.6.0** for your platform and extract the entire archive into a new directory. Both downloads include the standard and debug MicroPython interpreters, S3LCD, [s3raycast](https://github.com/russhughes/s3raycast), examples, fonts, Crystal Run and The Sunless Vault.
 
 **Debug in VS Code** with the included extension, launch configurations and circles demo. Open the extracted folder containing `demo.py` and `.vscode`, then follow `START-HERE.txt` or the [debugger guide](https://russhughes.github.io/s3lcd_sdl2/debugger.html).
 
 | Platform | Download | Requirements |
 | --- | --- | --- |
-| Linux x86-64 | [s3lcd-linux-x86_64.tar.gz](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.5.0/s3lcd-linux-x86_64.tar.gz) | glibc 2.38 or newer, SDL2 2.0.12 or newer and libffi.so.8 |
-| Windows x64 | [s3lcd-win64.zip](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.5.0/s3lcd-win64.zip) | Keep the included `SDL2.dll` beside `micropython.exe`. |
+| Linux x86-64 | [s3lcd-linux-x86_64.tar.gz](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.6.0/s3lcd-linux-x86_64.tar.gz) | glibc 2.38 or newer, SDL2 2.0.12 or newer and libffi.so.8 |
+| Windows x64 | [s3lcd-win64.zip](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.6.0/s3lcd-win64.zip) | Keep the included `SDL2.dll` beside `micropython.exe`. |
 
-[Standalone VS Code extension](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.5.0/s3lcd-debug-0.16.0.vsix) · [Offline documentation](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.5.0/s3lcd_sdl2-v0.5.0-docs.zip) · [Release notes and SHA-256 checksums](https://github.com/russhughes/s3lcd_sdl2/releases/tag/v0.5.0)
+[Standalone VS Code extension](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.6.0/s3lcd-debug-0.16.0.vsix) · [Offline documentation](https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.6.0/s3lcd_sdl2-v0.6.0-docs.zip) · [Release notes and SHA-256 checksums](https://github.com/russhughes/s3lcd_sdl2/releases/tag/v0.6.0)
 
 Download `SHA256SUMS` from the same release. On Linux, run
 `sha256sum -c --ignore-missing SHA256SUMS` in the download directory.

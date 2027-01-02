@@ -6,15 +6,15 @@ an SDL2 window. The Linux and Windows packages include the display driver,
 fonts, controller input, graphical examples and two playable games.
 Explore :doc:`virtual_devices` for 16 board profiles and runnable examples.
 
-**Download v0.5.0** for
-`Linux x86-64 (tar.gz) <https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.5.0/s3lcd-linux-x86_64.tar.gz>`_
-or `Windows x64 (ZIP) <https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.5.0/s3lcd-win64.zip>`_.
+**Download v0.6.0** for
+`Linux x86-64 (tar.gz) <https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.6.0/s3lcd-linux-x86_64.tar.gz>`_
+or `Windows x64 (ZIP) <https://github.com/russhughes/s3lcd_sdl2/releases/download/v0.6.0/s3lcd-win64.zip>`_.
 Find the checksums and release notes on the
-`v0.5.0 release page <https://github.com/russhughes/s3lcd_sdl2/releases/tag/v0.5.0>`_.
+`v0.6.0 release page <https://github.com/russhughes/s3lcd_sdl2/releases/tag/v0.6.0>`_.
 
 .. note::
 
-   Extract the v0.5.0 package into a new directory. Both platforms include
+   Extract the v0.6.0 package into a new directory. Both platforms include
    standard and debug interpreters, the VS Code extension, launch settings
    and a circles demo. See :doc:`debugger` for a walkthrough.
    When upgrading from versions before v0.2.0, replace any use of the integer result from ``show()``
