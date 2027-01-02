@@ -6,8 +6,8 @@ and a runnable MicroPython example. Each profile matches a board physically
 tested with the ESP32 s3lcd library. The simulator reproduces the display
 layout and desktop controls. Test bus timing and peripherals on hardware.
 
-Use a development build with virtual devices. The v0.4.0 downloads predate
-these profiles. Keep the ``devices`` folder beside the executable.
+Virtual devices are included in both v0.5.0 desktop packages.
+Keep the ``devices`` folder beside the executable.
 Run ``import s3lcd; print(s3lcd.devices())`` at the REPL to check which
 IDs your build supports.
 

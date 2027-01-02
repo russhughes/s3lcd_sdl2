@@ -89,13 +89,20 @@ def assemble(folder, args):
                               f'exec ./micropython {options}\n')
             script.chmod(0o755)
 
-    (folder / "README.txt").write_text(f"""s3lcd_sdl2 v0.4.0 with s3raycast v0.2.0 for {args.target}
+    (folder / "README.txt").write_text(f"""s3lcd_sdl2 v0.5.0 with s3raycast v0.2.0 for {args.target}
 Extract the whole folder into a new directory. {instructions}
 Use micropython{suffix} for normal runs and micropython-debug{suffix} for debugging.
 For VS Code setup and a first breakpoint, open START-HERE.txt.
 The desktop interpreter includes s3lcd, s3raycast, framebuf, extended random,
 asyncio, select.poll and portable Python utilities. Run help("modules") at
 the MicroPython prompt to list the modules available on this platform.
+
+Virtual devices
+Keep the devices folder beside both interpreters. List available profiles with
+{interpreter} -c "import s3lcd; print(s3lcd.devices())"
+Set S3LCD_DEVICE=t-display-s3 in your environment before starting a compatible
+program. Unset S3LCD_DEVICE to return to a plain window.
+https://russhughes.github.io/s3lcd_sdl2/virtual_devices.html
 
 s3lcd examples
 Run these commands from the extracted folder.

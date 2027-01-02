@@ -8,7 +8,7 @@ the top left. Positive x moves right and positive y moves down. Distances
 are logical pixels even when the window is enlarged. Call ``show()`` to
 present the frame.
 
-This reference covers v0.4.0. Rebuild native extensions with the new
+This reference covers v0.5.0. Rebuild native extensions with the new
 ``s3lcd.h``. Replace ``frame_buffer_size`` with ``frame_buffer_size_bytes``
 and ``rotations_len`` with ``rotation_count``. Desktop DMA emulation uses
 ``dma_rows`` and ``dma_buffer_count`` without a hardware DMA buffer.

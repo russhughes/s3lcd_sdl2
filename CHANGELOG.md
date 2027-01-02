@@ -1,5 +1,20 @@
 # s3lcd_sdl2 changelog
 
+## v0.5.0
+
+- Add 15 virtual devices to the Linux and Windows packages. Choose a board
+  with `S3LCD_DEVICE` or the `device` keyword. Leave the selection unset
+  to keep the plain LCD window.
+- Discover compiled profiles with `s3lcd.devices()` and query their logical
+  dimensions with `s3lcd.device_info()`.
+- Support fractional and physical scaling, native LCD pixel scale,
+  monitor DPI overrides and automatic, nearest, linear and area filtering.
+- Map mouse input to the visible LCD, including round panels and the
+  T-Touch Bar's two displays. Retain keyboard and controller support.
+- Match RGB display setup and cleanup behavior in the desktop board helper.
+- Include individual device guides, Stick Shred screenshots, artwork sources
+  and license notices. Keep the `devices/` directory beside the executables.
+
 ## v0.4.0
 
 - Ship separate standard and debug MicroPython 1.29.0 executables on Linux
