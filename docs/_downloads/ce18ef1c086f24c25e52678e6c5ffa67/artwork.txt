@@ -93,3 +93,199 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Virtual device artwork
+======================
+Product names, trademarks and logos belong to their respective owners.
+They identify the hardware represented by these simulations. s3lcd_sdl2
+is an independent project. Use of these names and marks does not imply
+affiliation with, sponsorship by or endorsement by any manufacturer.
+
+Each device.json records the project's redistribution review for the
+rendered scene. The original source materials retain their own terms.
+
+LilyGO T-Display-S3 LCD
+-----------------------
+The device background and its screenshots use the front view from
+Xinyuan-LilyGO's T-DISPLAY-S3.jpg. We cropped, rotated, masked and scaled
+the board, added a generated cutting mat and USB-C cable, and replaced
+the screen area with the simulated display.
+
+Source image
+https://github.com/Xinyuan-LilyGO/T-Display-S3/blob/39f2468b4c49f47cde5cfdf060696c8564103a01/image/T-DISPLAY-S3.jpg
+Upstream repository license
+https://github.com/Xinyuan-LilyGO/T-Display-S3/blob/39f2468b4c49f47cde5cfdf060696c8564103a01/LICENSE
+
+MIT License
+
+Copyright (c) 2022 Xinyuan-LilyGO
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+LilyGO T-Embed
+--------------
+We rendered LilyGO's normal full shell STEP assembly with simulated
+finishes, lights and a cable on a generated cutting mat.
+
+We cleared this render for redistribution on the understanding that
+the repository's MIT license applies to the included STEP assembly.
+We found no separate terms for the model. The STEP file is omitted
+from the distributed package.
+
+Model source
+https://github.com/Xinyuan-LilyGO/T-Embed/blob/17867865b2d157a3a40ebe88e6ad3f0ba113aafd/Shell_file/t-embed_normal-full-shell.stp
+Upstream repository license
+https://github.com/Xinyuan-LilyGO/T-Embed/blob/17867865b2d157a3a40ebe88e6ad3f0ba113aafd/LICENSE
+
+MIT License
+
+Copyright (c) 2022 Xinyuan-LilyGO
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+The virtual LilyGO T-Display-S3 Pro scene uses an original 3D enclosure
+modeled from the dimensions and appearance shown by LilyGO at
+https://www.lilygo.cc/products/t-display-s3-pro
+The cutting mat is shared with the other virtual scenes.
+
+LilyGO T-Display-S3 AMOLED
+--------------------------
+We rendered LilyGO's STEP assembly with modeled buttons, connector
+details and a USB-C plug on the shared cutting mat.
+
+We cleared this render for redistribution on the understanding that
+the repository's MIT license applies to the included STEP assembly.
+We found no separate terms for the model. The STEP file is omitted
+from the distributed package.
+
+Model source
+https://github.com/Xinyuan-LilyGO/T-Display-S3-AMOLED/blob/edd133335c9f7c38d1e9be2d0eb67371f1f6428e/3D_File/t-display-s3-amoled.stp
+Visual reference
+https://github.com/Xinyuan-LilyGO/T-Display-S3-AMOLED/blob/edd133335c9f7c38d1e9be2d0eb67371f1f6428e/image/T-Display-S3-AMOLED.jpg
+Upstream repository license
+https://github.com/Xinyuan-LilyGO/T-Display-S3-AMOLED/blob/edd133335c9f7c38d1e9be2d0eb67371f1f6428e/LICENSE
+
+MIT License
+
+Copyright (c) 2023 Xinyuan-LilyGO
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+The WT32-SC01 Plus scene uses an original model based on the Wireless-Tag
+WT32-SC01 PLUS datasheet, Figures 1 and 2, with a modeled USB-C cable
+and the shared cutting mat.
+https://img03.71360.com/w3/77q677/20241031/bf724a7a164740edb1896e09c5ea50d5.pdf#page=11
+
+Espressif ESP32-S3-BOX
+----------------------
+The ESP32-S3-BOX V2 top shell STEP model comes from Espressif Systems'
+ESP-BOX project, licensed under the Apache License, Version 2.0.
+We converted ESP32-S3-BOX-TOP-V2_20211215A.STEP to a mesh and rendered
+it with modeled front glass, microphone openings, a home ring, side
+buttons and a USB-C cable on the shared cutting mat.
+
+Model source
+https://github.com/espressif/esp-box/blob/aae1b7a6d193d968cf53e42f291a60c4ca1c622c/hardware/esp32_s3_box_shell_step/3D_NPI_V2.zip
+Visual reference
+https://github.com/espressif/esp-box/blob/aae1b7a6d193d968cf53e42f291a60c4ca1c622c/docs/_static/esp32_s3_box.png
+Upstream repository license
+https://github.com/espressif/esp-box/blob/aae1b7a6d193d968cf53e42f291a60c4ca1c622c/LICENSE
+
+The full Apache License, Version 2.0 is included in licenses/Apache-2.0.txt.
+
+The LilyGO T-HMI scene uses an original 3D model based on LilyGO's PCB
+outline and pinout photograph, with a USB-C cable on the shared mat.
+https://github.com/Xinyuan-LilyGO/T-HMI/blob/7b52eed0a1fa9611a12814a8a922b78a946a4316/3D/HMI.dxf
+https://github.com/Xinyuan-LilyGO/T-HMI/blob/7b52eed0a1fa9611a12814a8a922b78a946a4316/image/T-HMI.jpg
+
+The Guition ESP32-4848S040C_I scene uses an original model based on
+Guition's dimensions and front view, with a modeled cable on the shared mat.
+https://www.guition.com/esp32-display-module/esphome-screen
+
+The Waveshare ESP32-S3-Touch-LCD-1.54 scene uses an original model based
+on Waveshare's outline drawing and product photos, with a modeled USB-C
+plug on the shared mat.
+https://www.waveshare.com/esp32-s3-lcd-1.54.htm?sku=33866
+https://www.waveshare.com/img/devkit/ESP32-S3-LCD-1.54/ESP32-S3-LCD-1.54-details-size.jpg
+
+The LilyGO T-QT Pro FN4R2 scene models the black shell and buttons from
+the supplied product photos, with a USB-C plug on the shared mat.
+Board references include LilyGO's STEP assembly and pin map.
+https://github.com/Xinyuan-LilyGO/T-QT/blob/230f0c0ea7677fdde29ca7a49a419dbf597e6b3e/3D_file/T_QT_Pro.stp
+https://github.com/Xinyuan-LilyGO/T-QT/blob/230f0c0ea7677fdde29ca7a49a419dbf597e6b3e/image/pinmap_en.jpg
+
+The LilyGO T-Dongle-S3 scene is an original render of the transparent
+shell and USB-A extension cable on the shared mat. Shell references include
+T-Dongle-LILYGO_2.webp and LilyGO's drawings.
+https://github.com/Xinyuan-LilyGO/documentation/blob/master/en/products/t-dongle-series/t-dongle-s3/index.md
+
+The LilyGO T-Track scene is an original render based on LilyGO's pin
+map and specifications, with a modeled USB-C plug on the shared mat.
+https://github.com/Xinyuan-LilyGO/T-Track/blob/fd79525cd7aa7af71cf46aecbf3e8cb7d909cfa8/image/T-Track-Pin.jpg
+https://lilygo.cc/products/t-track
+
+The LilyGO T-Touch Bar LCD scene is an original render based on LilyGO's
+pinout and STEP dimensions with a modeled rear magnetic cable on the mat.
+https://github.com/Xinyuan-LilyGO/T-Touch_Bar/blob/85c418abc47400be284a86de2a5c631a577dcd79/image/T-TouchBar_EN-1.jpg
+https://github.com/Xinyuan-LilyGO/T-Touch_Bar/blob/85c418abc47400be284a86de2a5c631a577dcd79/3D_file/t-touch-bar.stp
+
+The LilyGO T-RGB H583 scene is an original render based on LilyGO's
+2.1-inch Half Circle product photos and outline, with a modeled USB-C
+cable on the shared mat.
+https://lilygo.cc/products/t-rgb?variant=42407295877301
+https://cdn.shopify.com/s/files/1/0617/7190/7253/files/T-RGB-Lilygo_7_600x600.jpg
+
+The Waveshare ESP32-S3-LCD-1.28 scene is an original render based on
+Waveshare's front view and board dimensions with a modeled USB-C plug
+on the shared mat.
+https://www.waveshare.com/esp32-s3-lcd-1.28.htm
+https://www.waveshare.com/img/devkit/ESP32-S3-LCD-1.28/ESP32-S3-LCD-1.28-details-size.jpg
+https://docs.waveshare.com/ESP32-S3-LCD-1.28

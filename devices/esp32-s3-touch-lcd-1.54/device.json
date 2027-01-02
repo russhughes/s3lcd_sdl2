@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "esp32-s3-touch-lcd-1.54",
+  "name": "Waveshare ESP32-S3-Touch-LCD-1.54",
+  "config": "esp32-s3-touch-lcd-1.54",
+  "board": "esp32-s3-touch-lcd-1.54",
+  "aliases": [],
+  "panel": [240, 240],
+  "panel_mm": [27.72, 27.72],
+  "shape": "square",
+  "wide_rotation": 0,
+  "orientations": ["square"],
+  "scene": [1600, 900],
+  "background": "background.bmp",
+  "lcd": [569, 219, 462, 462],
+  "inputs": ["keyboard", "controller"],
+  "artwork": {
+    "source": "https://www.waveshare.com/esp32-s3-lcd-1.54.htm?sku=33866",
+    "redistribution": "cleared"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "esp32-4848s040c_i",
+  "name": "Guition ESP32-4848S040C_I",
+  "config": "esp32-4848s040c_i",
+  "board": "esp32-4848s040c_i",
+  "aliases": ["esp32-4848s040c-i"],
+  "panel": [480, 480],
+  "panel_mm": [71.8, 70.2],
+  "shape": "square",
+  "wide_rotation": 1,
+  "orientations": ["square"],
+  "scene": [1600, 900],
+  "background": "background.bmp",
+  "lcd": [480, 130, 640, 640],
+  "inputs": ["keyboard", "controller"],
+  "artwork": {
+    "source": "https://www.guition.com/esp32-display-module/esphome-screen",
+    "redistribution": "cleared"
+  }
+}

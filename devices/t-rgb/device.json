@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "t-rgb",
+  "name": "LilyGO T-RGB H583",
+  "config": "t-rgb",
+  "board": "t-rgb",
+  "aliases": ["t-rgb-h583"],
+  "panel": [480, 480],
+  "panel_mm": [53.34, 53.34],
+  "shape": "round",
+  "wide_rotation": 0,
+  "orientations": ["square"],
+  "scene": [1600, 900],
+  "background": "background.bmp",
+  "lcd": [480, 106, 640, 640],
+  "inputs": ["keyboard", "controller"],
+  "artwork": {
+    "source": "https://lilygo.cc/products/t-rgb?variant=42407295877301",
+    "redistribution": "cleared"
+  }
+}

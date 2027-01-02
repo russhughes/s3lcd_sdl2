@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "t-touch-bar",
+  "name": "LilyGO T-Touch Bar LCD",
+  "config": "t-touch-bar",
+  "board": "t-touch-bar",
+  "aliases": [],
+  "panel": [320, 40],
+  "panel_mm": [48.792, 6.099],
+  "shape": "rectangle",
+  "wide_rotation": 1,
+  "orientations": ["landscape"],
+  "scene": [1600, 900],
+  "background": "background.bmp",
+  "lcd": [368, 398, 832, 104],
+  "gap_px": 32,
+  "inputs": ["keyboard", "controller"],
+  "artwork": {"source": "https://github.com/Xinyuan-LilyGO/T-Touch_Bar/blob/85c418abc47400be284a86de2a5c631a577dcd79/image/T-TouchBar_EN-1.jpg", "redistribution": "cleared"}
+}

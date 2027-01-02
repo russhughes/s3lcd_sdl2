@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "t-dongle-s3",
+  "name": "LilyGO T-Dongle-S3",
+  "config": "t-dongle-s3",
+  "board": "t-dongle-s3",
+  "aliases": [],
+  "panel": [160, 80],
+  "panel_mm": [21.81, 10.905],
+  "shape": "rectangle",
+  "wide_rotation": 1,
+  "orientations": ["landscape"],
+  "scene": [1600, 900],
+  "background": "background.bmp",
+  "lcd": [333, 325, 500, 250],
+  "inputs": ["keyboard", "controller"],
+  "artwork": {"source": "https://github.com/Xinyuan-LilyGO/documentation/blob/master/en/products/t-dongle-series/t-dongle-s3/index.md", "redistribution": "cleared"}
+}

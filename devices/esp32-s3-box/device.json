@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "esp32-s3-box",
+  "name": "Espressif ESP32-S3-BOX",
+  "config": "esp32_s3_box",
+  "board": "esp32-s3-box",
+  "aliases": ["esp32_s3_box"],
+  "panel": [320, 240],
+  "panel_mm": [48.77, 36.58],
+  "shape": "rectangle",
+  "wide_rotation": 0,
+  "orientations": ["landscape"],
+  "scene": [1600, 900],
+  "background": "background.bmp",
+  "lcd": [496, 222, 608, 456],
+  "inputs": ["keyboard", "controller"],
+  "artwork": {
+    "source": "https://github.com/espressif/esp-box/blob/aae1b7a6d193d968cf53e42f291a60c4ca1c622c/hardware/esp32_s3_box_shell_step/3D_NPI_V2.zip",
+    "redistribution": "cleared"
+  }
+}

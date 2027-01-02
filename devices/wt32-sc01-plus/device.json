@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "wt32-sc01-plus",
+  "name": "WT32-SC01 Plus N16R2",
+  "config": "wt32-sc01-plus",
+  "board": "wt32-sc01-plus",
+  "aliases": [],
+  "panel": [480, 320],
+  "panel_mm": [74.04, 49.56],
+  "shape": "rectangle",
+  "wide_rotation": 1,
+  "orientations": ["landscape"],
+  "scene": [1600, 900],
+  "background": "background.bmp",
+  "lcd": [356, 154, 888, 592],
+  "inputs": ["keyboard", "controller"],
+  "artwork": {
+    "source": "https://img03.71360.com/w3/77q677/20241031/bf724a7a164740edb1896e09c5ea50d5.pdf#page=11",
+    "redistribution": "cleared"
+  }
+}

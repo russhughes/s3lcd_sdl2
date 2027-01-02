@@ -45,7 +45,12 @@
 
 #include "mpfile.h"
 #include "extmod/vfs.h"
+#if defined(_WIN32) && !defined(NO_QSTR)
+#define NOGDI
+#include <windows.h>
+#endif
 #include "s3lcd.h"
+#include "s3lcd_devices.h"
 
 #include "jpg/tjpgd565.h"
 
@@ -171,12 +176,183 @@ void s3lcd_fast_hline(s3lcd_obj_t *self, int64_t x, int64_t y, int64_t w, uint16
     horizontal_line(self, x, y, w, color, alpha);
 }
 
+static const s3lcd_device_t *resolve_device(mp_obj_t arg) {
+    if (arg == mp_const_none) return NULL;
+    const char *name;
+    size_t length;
+    if (arg == MP_OBJ_NULL) {
+        name = SDL_getenv("S3LCD_DEVICE");
+        if (!name || !*name) return NULL;
+        length = strlen(name);
+    } else {
+        if (!mp_obj_is_str(arg)) mp_raise_TypeError(MP_ERROR_TEXT("device must be a string or None"));
+        name = mp_obj_str_get_data(arg, &length);
+    }
+    for (size_t i = 0; i < MP_ARRAY_SIZE(s3lcd_device_registry); ++i) {
+        const s3lcd_device_t *device = &s3lcd_device_registry[i];
+        if (length == strlen(device->name) && !SDL_strncasecmp(name, device->name, length)) return device;
+        for (const char *alias = device->aliases; *alias; alias += strlen(alias) + 1) {
+            if (length == strlen(alias) && !SDL_strncasecmp(name, alias, length)) return device;
+        }
+    }
+    mp_raise_ValueError(MP_ERROR_TEXT("unknown device, see s3lcd.devices()"));
+}
+
+// Listing the compiled registry requires neither a window nor filesystem access.
+static mp_obj_t s3lcd_devices(void) {
+    mp_obj_t ids[MP_ARRAY_SIZE(s3lcd_device_registry)];
+    for (size_t i = 0; i < MP_ARRAY_SIZE(ids); ++i) {
+        ids[i] = mp_obj_new_str_from_cstr(s3lcd_device_registry[i].name);
+    }
+    return mp_obj_new_tuple(MP_ARRAY_SIZE(ids), ids);
+}
+static MP_DEFINE_CONST_FUN_OBJ_0(s3lcd_devices_obj, s3lcd_devices);
+
+// Keep board-specific configuration separate from device_info's public tuple.
+static mp_obj_t s3lcd_device_config(size_t n_args, const mp_obj_t *args) {
+    const s3lcd_device_t *device = resolve_device(n_args ? args[0] : MP_OBJ_NULL);
+    if (!device) return mp_const_none;
+    mp_obj_t fields[] = {
+        device->board ? mp_obj_new_str_from_cstr(device->board) : mp_const_none,
+        mp_obj_new_int(device->wide_rotation)
+    };
+    return mp_obj_new_tuple(MP_ARRAY_SIZE(fields), fields);
+}
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_device_config_obj, 0, 1, s3lcd_device_config);
+
+#define DEVICE_MIN_SCALE 0.1
+#define DEVICE_MAX_SCALE 16.0
+#define DEVICE_SCALE_STEP 0.25
+
+// Window coordinates must correspond to monitor pixels. SDL2 on Windows
+// reports UI scaling, so query the monitor's raw density there instead.
+static double monitor_dpi(int display) {
+    #ifdef _WIN32
+    SDL_Rect bounds;
+    if (SDL_GetDisplayBounds(display, &bounds) == 0) {
+        POINT center = {bounds.x + bounds.w / 2, bounds.y + bounds.h / 2};
+        HMONITOR monitor = MonitorFromPoint(center, MONITOR_DEFAULTTONULL);
+        HMODULE library = LoadLibraryExW(L"shcore.dll", NULL, LOAD_LIBRARY_SEARCH_SYSTEM32);
+        if (library) {
+            typedef HRESULT (WINAPI *get_monitor_dpi_t)(HMONITOR, int, UINT *, UINT *);
+            get_monitor_dpi_t query = (get_monitor_dpi_t)(void *)GetProcAddress(library, "GetDpiForMonitor");
+            UINT x = 0, y = 0;
+            // MDT_RAW_DPI = 2, available from Windows 8.1.
+            bool ok = monitor && query && SUCCEEDED(query(monitor, 2, &x, &y));
+            FreeLibrary(library);
+            if (ok && x && y) return (x + (double)y) / 2;
+        }
+    }
+    #else
+    float dpi = 0;
+    if (SDL_GetDisplayDPI(display, &dpi, NULL, NULL) == 0 && dpi > 0 && dpi <= 10000) {
+        return dpi;
+    }
+    #endif
+    static bool warned = false;
+    if (!warned) {
+        SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION,
+            "s3lcd: monitor DPI unavailable, using 96 DPI. Set S3LCD_DPI to calibrate.");
+        warned = true;
+    }
+    return 96.0;
+}
+
+// Use one ratio for both axes so ruler rounding never stretches the panel.
+static double device_unit_scale(const s3lcd_obj_t *self, int display) {
+    const s3lcd_device_t *device = self->device;
+    double dpi = self->dpi_override > 0 ? self->dpi_override : monitor_dpi(display);
+    double mm = SDL_sqrt(device->width_mm * device->width_mm + device->height_mm * device->height_mm);
+    double pixels = SDL_sqrt((double)device->lcd.w * device->lcd.w + (double)device->lcd.h * device->lcd.h);
+    return dpi * mm / (25.4 * pixels);
+}
+
+static device_filter_t device_filter(const char *value) {
+    if (!value || !*value || !SDL_strcasecmp(value, "auto")) return DEVICE_FILTER_AUTO;
+    if (!SDL_strcasecmp(value, "nearest")) return DEVICE_FILTER_NEAREST;
+    if (!SDL_strcasecmp(value, "linear")) return DEVICE_FILTER_LINEAR;
+    if (!SDL_strcasecmp(value, "area")) return DEVICE_FILTER_AREA;
+    mp_raise_ValueError(MP_ERROR_TEXT("filter must be auto, nearest, linear or area"));
+}
+
+static double device_startup_ratio(const s3lcd_obj_t *self, int display) {
+    if (self->pixel_scale) {
+        return (double)self->device->width / self->device->lcd.w;
+    }
+    return self->startup_scale * device_unit_scale(self, display);
+}
+
+static void device_size(const s3lcd_device_t *device, double scale, int display,
+    int *width, int *height) {
+    SDL_Rect bounds;
+    if (SDL_GetDisplayUsableBounds(display, &bounds) == 0 && bounds.w > 0 && bounds.h > 0) {
+        scale = MIN(scale, (double)bounds.w / device->scene_width);
+        scale = MIN(scale, (double)bounds.h / device->scene_height);
+    }
+    *width = MAX(1, (int)(device->scene_width * scale + 0.5));
+    *height = MAX(1, (int)(device->scene_height * scale + 0.5));
+}
+
+// Consume window shortcuts in every SDL event loop, including controls().
+static bool device_shortcut(s3lcd_obj_t *self, const SDL_Event *event) {
+    if (!self->device || !self->win || (event->type != SDL_KEYDOWN && event->type != SDL_KEYUP) ||
+        event->key.windowID != SDL_GetWindowID(self->win)) return false;
+    SDL_Keycode key = event->key.keysym.sym;
+    bool fullscreen = (SDL_GetWindowFlags(self->win) & SDL_WINDOW_FULLSCREEN) != 0;
+    if (key == SDLK_F11) {
+        if (event->type == SDL_KEYDOWN && !event->key.repeat) {
+            if (SDL_SetWindowFullscreen(self->win, fullscreen ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP) < 0) {
+                mp_raise_msg_varg(&mp_type_RuntimeError, MP_ERROR_TEXT("SDL fullscreen: %s"), SDL_GetError());
+            }
+        }
+        return true;
+    }
+    if (!(event->key.keysym.mod & KMOD_CTRL)) return false;
+    int direction;
+    switch (key) {
+        case SDLK_EQUALS: case SDLK_PLUS: case SDLK_KP_PLUS: direction = 1; break;
+        case SDLK_MINUS: case SDLK_KP_MINUS: direction = -1; break;
+        case SDLK_0: case SDLK_KP_0: direction = 0; break;
+        default: return false;
+    }
+    if (event->type == SDL_KEYUP || event->key.repeat || fullscreen) return true;
+    const s3lcd_device_t *device = self->device;
+    int w, h;
+    SDL_GetWindowSize(self->win, &w, &h);
+    int display = SDL_GetWindowDisplayIndex(self->win);
+    double ratio;
+    if (direction) {
+        double unit = device_unit_scale(self, display);
+        double current = MIN((double)w / device->scene_width, (double)h / device->scene_height) / unit;
+        double scale = current + direction * DEVICE_SCALE_STEP;
+        ratio = MAX(DEVICE_MIN_SCALE, MIN(DEVICE_MAX_SCALE, scale)) * unit;
+    } else {
+        ratio = device_startup_ratio(self, display);
+    }
+    if (SDL_GetWindowFlags(self->win) & SDL_WINDOW_MAXIMIZED) SDL_RestoreWindow(self->win);
+    device_size(device, ratio, display, &w, &h);
+    SDL_SetWindowSize(self->win, w, h);
+    return true;
+}
+
+static mp_obj_t s3lcd_device_info(size_t n_args, const mp_obj_t *args) {
+    const s3lcd_device_t *device = resolve_device(n_args ? args[0] : MP_OBJ_NULL);
+    if (!device) return mp_const_none;
+    mp_obj_t fields[] = {mp_obj_new_str_from_cstr(device->name),
+        mp_obj_new_int(device->width), mp_obj_new_int(device->height)};
+    return mp_obj_new_tuple(MP_ARRAY_SIZE(fields), fields);
+}
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_device_info_obj, 0, 1, s3lcd_device_info);
+
 #if MICROPY_PY_SYS_SETTRACE
 // Keep only SDL handles here. Holding Python objects would prevent their
 // finalizers from closing windows when the application drops a display.
 typedef struct debug_window {
     SDL_Window *window;
     SDL_Texture *presented;
+    const s3lcd_device_t *device;
+    SDL_Texture *background;
+    device_view_t *view;
     struct debug_window *next;
 } debug_window_t;
 
@@ -199,7 +375,7 @@ static mp_obj_t s3lcd_debug_pump(void) {
             if (!entry->presented || (SDL_GetWindowFlags(entry->window) &
                 (SDL_WINDOW_HIDDEN | SDL_WINDOW_MINIMIZED))) continue;
             SDL_Renderer *renderer = SDL_GetRenderer(entry->window);
-            if (renderer && SDL_RenderCopy(renderer, entry->presented, NULL, NULL) == 0) {
+            if (renderer && draw_window(renderer, entry->presented, entry->device, entry->background, entry->view) == 0) {
                 SDL_RenderPresent(renderer);
             }
         }
@@ -224,6 +400,16 @@ static void release_window(s3lcd_obj_t *self) {
     #endif
     if (self->pad) SDL_GameControllerClose(self->pad);
     if (self->input) SDL_QuitSubSystem(SDL_INIT_GAMECONTROLLER);
+    if (self->view) {
+        for (int i = 0; i < 2; ++i) {
+            if (self->view->halves[i]) SDL_DestroyTexture(self->view->halves[i]);
+        }
+        if (self->view->reduced) SDL_DestroyTexture(self->view->reduced);
+        SDL_free(self->view);
+        self->view = NULL;
+    }
+    if (self->background) SDL_DestroyTexture(self->background);
+    self->background = NULL;
     if (self->texture) SDL_DestroyTexture(self->texture);
     if (self->renderer) SDL_DestroyRenderer(self->renderer);
     if (self->win) SDL_DestroyWindow(self->win);
@@ -239,6 +425,11 @@ static mp_obj_t s3lcd_init(mp_obj_t obj) {
     s3lcd_obj_t *self = MP_OBJ_TO_PTR(obj);
     if (self->win) mp_raise_ValueError(MP_ERROR_TEXT("already initialized"));
     SDL_SetMainReady();
+    #if defined(_WIN32) && defined(SDL_HINT_WINDOWS_DPI_AWARENESS)
+    if (self->device && !SDL_WasInit(SDL_INIT_VIDEO)) {
+        SDL_SetHint(SDL_HINT_WINDOWS_DPI_AWARENESS, "permonitorv2");
+    }
+    #endif
     if (SDL_InitSubSystem(SDL_INIT_VIDEO) != 0) {
         mp_raise_msg_varg(&mp_type_RuntimeError, MP_ERROR_TEXT("SDL video: %s"), SDL_GetError());
     }
@@ -247,14 +438,31 @@ static mp_obj_t s3lcd_init(mp_obj_t obj) {
     self->closed = false;
     self->last_show_ms = SDL_GetTicks();
     self->auto_poll_events = true;
-    self->win = SDL_CreateWindow(self->title, self->x, self->y, self->width * self->x_scale,
-        self->height * self->y_scale, self->window_flags);
+    int window_w = self->width * self->x_scale, window_h = self->height * self->y_scale;
+    if (self->device) {
+        device_size(self->device, device_startup_ratio(self, 0), 0, &window_w, &window_h);
+        self->window_flags |= SDL_WINDOW_RESIZABLE;
+    }
+    self->win = SDL_CreateWindow(self->title, self->x, self->y, window_w, window_h, self->window_flags);
     if (self->win) self->renderer = SDL_CreateRenderer(self->win, -1, self->render_flags);
     if (self->renderer) {
         self->texture = SDL_CreateTexture(self->renderer, SDL_PIXELFORMAT_RGB565,
             SDL_TEXTUREACCESS_STREAMING, self->width, self->height);
     }
-    if (!self->texture) {
+    if (self->texture && self->device) {
+        bool snapshot = self->device->gap_px || self->filter == DEVICE_FILTER_AUTO ||
+            self->filter == DEVICE_FILTER_AREA;
+        size_t bytes = snapshot ? (size_t)self->width * self->height * sizeof(uint16_t) : 0;
+        self->view = SDL_calloc(1, sizeof(device_view_t) + bytes);
+        if (self->view) {
+            self->view->filter = self->filter;
+            self->background = load_background(self->renderer, self->device);
+            if (self->background) SDL_SetTextureScaleMode(self->background, SDL_ScaleModeLinear);
+        } else {
+            SDL_OutOfMemory();
+        }
+    }
+    if (!self->texture || (self->device && !self->background)) {
         char reason[256];
         SDL_strlcpy(reason, SDL_GetError(), sizeof(reason));
         release_window(self);
@@ -268,6 +476,9 @@ static mp_obj_t s3lcd_init(mp_obj_t obj) {
             mp_raise_msg(&mp_type_MemoryError, MP_ERROR_TEXT("debug display"));
         }
         entry->window = self->win;
+        entry->device = self->device;
+        entry->background = self->background;
+        entry->view = self->view;
         entry->next = debug_windows;
         debug_windows = entry;
     }
@@ -968,6 +1179,10 @@ static void apply_rotation(s3lcd_obj_t *self, mp_int_t index) {
     int r = index % self->rotation_count;
     if (r < 0) r += self->rotation_count;
     int width = self->rotations[r].width, height = self->rotations[r].height;
+    if (self->device && (width != self->device->width || height != self->device->height)) {
+        mp_raise_msg_varg(&mp_type_ValueError, MP_ERROR_TEXT("%s requires %dx%d logical pixels"),
+            self->device->name, self->device->width, self->device->height);
+    }
     if (width * self->x_scale > 8192 || height * self->y_scale > 8192) {
         mp_raise_ValueError(MP_ERROR_TEXT("invalid rotated display size"));
     }
@@ -2177,7 +2392,16 @@ static void upload_rows(s3lcd_obj_t *self, int dst, int src, int rows) {
     }
     SDL_Rect rect = {0, dst, self->width, rows};
     const uint16_t *source = self->frame_buffer + src * self->width;
+    // Keep the last presented (scrolled and color-transformed) rows for
+    // split LCDs and area resampling, including paused debugger redraws.
+    uint16_t *snapshot = NULL;
+    if (self->view && (self->device->gap_px || self->filter == DEVICE_FILTER_AUTO ||
+        self->filter == DEVICE_FILTER_AREA)) {
+        snapshot = self->view->pixels + dst * self->width;
+        self->view->dirty = true;
+    }
     if (!self->inversion_mode && !self->idle_mode) {
+        if (snapshot) SDL_memcpy(snapshot, source, (size_t)rows * self->width * sizeof(uint16_t));
         if (SDL_UpdateTexture(self->texture, &rect, source, self->width * 2) != 0) {
             mp_raise_msg_varg(&mp_type_RuntimeError, MP_ERROR_TEXT("SDL upload: %s"), SDL_GetError());
         }
@@ -2202,6 +2426,7 @@ static void upload_rows(s3lcd_obj_t *self, int dst, int src, int rows) {
             }
             out[col] = color;
         }
+        if (snapshot) SDL_memcpy(snapshot + row * self->width, out, self->width * sizeof(uint16_t));
     }
     SDL_UnlockTexture(self->texture);
 }
@@ -2230,6 +2455,7 @@ static mp_obj_t present_frame(size_t n_args, const mp_obj_t *args) {
         SDL_Event event;
 
         while (SDL_PollEvent(&event)) {
+            if (device_shortcut(self, &event)) continue;
             switch (event.type) {
                 case SDL_MOUSEMOTION:
                     s3lcd_mouse_buttons = SDL_GetMouseState(&s3lcd_mouse_x, &s3lcd_mouse_y);
@@ -2270,8 +2496,8 @@ static mp_obj_t present_frame(size_t n_args, const mp_obj_t *args) {
         upload_rows(self, 0, 0, self->height);
     }
 
-    // Render (NULL src/dst copies the whole texture to the render target)
-    if (SDL_RenderCopy(self->renderer, self->texture, NULL, NULL) != 0) {
+    // Draw the LCD and optional device without modifying framebuffer pixels.
+    if (draw_window(self->renderer, self->texture, self->device, self->background, self->view) != 0) {
         mp_raise_msg_varg(&mp_type_RuntimeError, MP_ERROR_TEXT("SDL_RenderCopy error: %s"), SDL_GetError());
     }
 
@@ -2317,7 +2543,8 @@ static mp_obj_t s3lcd_poll_event(size_t n_args, const mp_obj_t *args) {
     // Tuple layouts are documented in sphinx/input.rst.
     SDL_Event event;
     self->auto_poll_events = false;
-    if (SDL_PollEvent(&event)) {
+    while (SDL_PollEvent(&event)) {
+        if (device_shortcut(self, &event)) continue;
         switch (event.type) {
             case SDL_KEYDOWN:
             case SDL_KEYUP: {
@@ -2331,12 +2558,22 @@ static mp_obj_t s3lcd_poll_event(size_t n_args, const mp_obj_t *args) {
             }
 
             case SDL_MOUSEMOTION: {
+                int x = event.motion.x, y = event.motion.y;
+                int dx = event.motion.xrel, dy = event.motion.yrel;
+                if (self->device) {
+                    device_mouse(self, &x, &y, &dx, &dy);
+                } else {
+                    x /= self->x_scale;
+                    y /= self->y_scale;
+                    dx /= self->x_scale;
+                    dy /= self->y_scale;
+                }
                 mp_obj_t mouse_motion[6] = {
                     mp_obj_new_int(event.type),
-                    mp_obj_new_int(event.motion.x / self->x_scale),
-                    mp_obj_new_int(event.motion.y / self->y_scale),
-                    mp_obj_new_int(event.motion.xrel / self->x_scale),
-                    mp_obj_new_int(event.motion.yrel / self->y_scale),
+                    mp_obj_new_int(x),
+                    mp_obj_new_int(y),
+                    mp_obj_new_int(dx),
+                    mp_obj_new_int(dy),
                     mp_obj_new_int(event.motion.state)
                 };
                 return mp_obj_new_tuple(6, mouse_motion);
@@ -2344,10 +2581,17 @@ static mp_obj_t s3lcd_poll_event(size_t n_args, const mp_obj_t *args) {
 
             case SDL_MOUSEBUTTONDOWN:
             case SDL_MOUSEBUTTONUP: {
+                int x = event.button.x, y = event.button.y;
+                if (self->device) {
+                    device_mouse(self, &x, &y, NULL, NULL);
+                } else {
+                    x /= self->x_scale;
+                    y /= self->y_scale;
+                }
                 mp_obj_t mouse_button[4] = {
                     mp_obj_new_int(event.type),
-                    mp_obj_new_int(event.button.x / self->x_scale),
-                    mp_obj_new_int(event.button.y / self->y_scale),
+                    mp_obj_new_int(x),
+                    mp_obj_new_int(y),
                     mp_obj_new_int(event.button.button)
                 };
                 return mp_obj_new_tuple(4, mouse_button);
@@ -2373,9 +2617,8 @@ static mp_obj_t s3lcd_poll_event(size_t n_args, const mp_obj_t *args) {
             mp_obj_new_int(event.type)
         };
         return mp_obj_new_tuple(1, event_type);
-    } else {
-        return mp_const_none;
     }
+    return mp_const_none;
 }
 static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(s3lcd_poll_event_obj, 1, 1, s3lcd_poll_event);
 
@@ -2387,7 +2630,7 @@ static mp_obj_t s3lcd_save(size_t n_args, const mp_obj_t *args) {
 
 
     if (!self->win) mp_raise_ValueError(MP_ERROR_TEXT("call init() first"));
-    if (SDL_RenderCopy(self->renderer, self->texture, NULL, NULL)) {
+    if (draw_window(self->renderer, self->texture, self->device, self->background, self->view)) {
         mp_raise_msg(&mp_type_RuntimeError, MP_ERROR_TEXT("cannot copy frame"));
     }
     save_frame(self, mp_obj_str_get_str(args[1]));
@@ -2457,10 +2700,18 @@ static mp_obj_t s3lcd_scancode_from_name(mp_obj_t self_in, mp_obj_t name_in) {
 static MP_DEFINE_CONST_FUN_OBJ_2(s3lcd_scancode_from_name_obj, s3lcd_scancode_from_name);
 
     static mp_obj_t s3lcd_get_mouse(mp_obj_t self_in) {
-        (void)self_in;
-        mp_obj_t items[2];
-        items[0] = mp_obj_new_int(s3lcd_mouse_x);
-        items[1] = mp_obj_new_int(s3lcd_mouse_y);
+        s3lcd_obj_t *self = MP_OBJ_TO_PTR(self_in);
+        int x = s3lcd_mouse_x, y = s3lcd_mouse_y;
+        if (self->device) {
+            SDL_Window *focus = SDL_GetMouseFocus();
+            if (focus && focus != self->win) {
+                x = y = -1;
+            } else {
+                SDL_GetMouseState(&x, &y);
+                device_mouse(self, &x, &y, NULL, NULL);
+            }
+        }
+        mp_obj_t items[2] = {mp_obj_new_int(x), mp_obj_new_int(y)};
         return mp_obj_new_tuple(2, items);
     }
     static MP_DEFINE_CONST_FUN_OBJ_1(s3lcd_get_mouse_obj, s3lcd_get_mouse);
@@ -2507,6 +2758,7 @@ static mp_obj_t s3lcd_poll(mp_obj_t obj) {
     self->auto_poll_events = false;
     SDL_Event e;
     while (!self->closed && SDL_PollEvent(&e)) {
+        if (device_shortcut(self, &e)) continue;
         if (e.type == SDL_QUIT || (e.type == SDL_WINDOWEVENT && e.window.event == SDL_WINDOWEVENT_CLOSE)) {
             self->closed = true;
         } else if (e.type == SDL_WINDOWEVENT && e.window.event == SDL_WINDOWEVENT_EXPOSED) {
@@ -2541,6 +2793,7 @@ static mp_obj_t s3lcd_controls(mp_obj_t obj) {
     uint8_t keys[SDL_NUM_SCANCODES] = {0};
     SDL_Event e;
     while (SDL_PollEvent(&e)) {
+        if (device_shortcut(self, &e)) continue;
         if (e.type == SDL_QUIT || (e.type == SDL_WINDOWEVENT && e.window.event == SDL_WINDOWEVENT_CLOSE)) {
             close = true;
         } else if (e.type == SDL_WINDOWEVENT && e.window.event == SDL_WINDOWEVENT_EXPOSED) {
@@ -2790,6 +3043,7 @@ mp_obj_t s3lcd_make_new(
         ARG_x_scale,
         ARG_y_scale,
         ARG_title,
+        ARG_device,
         ARG_window_flags,
         ARG_render_flags,
         ARG_options,
@@ -2799,17 +3053,19 @@ mp_obj_t s3lcd_make_new(
         ARG_dma_rows,
         ARG_software_rotation,
         ARG_dual_cs,
+        ARG_filter,
     };
 
     static const mp_arg_t allowed_args[] = {
         {MP_QSTR_width, MP_ARG_INT | MP_ARG_REQUIRED, {.u_int = 0}},
         {MP_QSTR_height, MP_ARG_INT | MP_ARG_REQUIRED, {.u_int = 0}},
-        {MP_QSTR_scale, MP_ARG_INT, {.u_int = 1}},
+        {MP_QSTR_scale, MP_ARG_OBJ, {.u_obj = MP_OBJ_NULL}},
         {MP_QSTR_x, MP_ARG_INT | MP_ARG_KW_ONLY, {.u_int = SDL_WINDOWPOS_CENTERED}},
         {MP_QSTR_y, MP_ARG_INT | MP_ARG_KW_ONLY, {.u_int = SDL_WINDOWPOS_CENTERED}},
         {MP_QSTR_x_scale, MP_ARG_INT | MP_ARG_KW_ONLY, {.u_int = -1}},
         {MP_QSTR_y_scale, MP_ARG_INT | MP_ARG_KW_ONLY, {.u_int = -1}},
         {MP_QSTR_title, MP_ARG_OBJ | MP_ARG_KW_ONLY, {.u_obj = MP_OBJ_NULL}},
+        {MP_QSTR_device, MP_ARG_OBJ | MP_ARG_KW_ONLY, {.u_obj = MP_OBJ_NULL}},
         {MP_QSTR_window_flags, MP_ARG_INT | MP_ARG_KW_ONLY, {.u_int = SDL_WINDOW_SHOWN}},
         {MP_QSTR_render_flags, MP_ARG_INT | MP_ARG_KW_ONLY, {.u_int = 0}},
         {MP_QSTR_options, MP_ARG_INT | MP_ARG_KW_ONLY, {.u_int = 0}},
@@ -2819,6 +3075,7 @@ mp_obj_t s3lcd_make_new(
         {MP_QSTR_dma_rows, MP_ARG_INT | MP_ARG_KW_ONLY, {.u_int = 16}},
         {MP_QSTR_software_rotation, MP_ARG_BOOL | MP_ARG_KW_ONLY, {.u_bool = false}},
         {MP_QSTR_dual_cs, MP_ARG_OBJ | MP_ARG_KW_ONLY, {.u_obj = mp_const_none}},
+        {MP_QSTR_filter, MP_ARG_OBJ | MP_ARG_KW_ONLY, {.u_obj = MP_OBJ_NULL}},
         // Accept panel-specific settings without applying electrical corrections.
         {MP_QSTR_reset, MP_ARG_OBJ | MP_ARG_KW_ONLY, {.u_obj = MP_OBJ_NULL}},
         {MP_QSTR_custom_init, MP_ARG_OBJ | MP_ARG_KW_ONLY, {.u_obj = MP_OBJ_NULL}},
@@ -2854,8 +3111,52 @@ mp_obj_t s3lcd_make_new(
     }
 
     mp_int_t w = args[ARG_width].u_int, h = args[ARG_height].u_int;
-    mp_int_t scale = args[ARG_scale].u_int;
+    const s3lcd_device_t *device = resolve_device(args[ARG_device].u_obj);
+    mp_obj_t requested = args[ARG_scale].u_obj;
     mp_int_t sx = args[ARG_x_scale].u_int, sy = args[ARG_y_scale].u_int;
+    mp_int_t scale = 1;
+    double startup_scale = device ? 2.0 : 1.0;
+    double dpi_override = 0;
+    bool pixel_scale = false;
+    device_filter_t filter = DEVICE_FILTER_AUTO;
+    mp_obj_t filter_arg = args[ARG_filter].u_obj;
+    if (!device) {
+        if (filter_arg != MP_OBJ_NULL) mp_raise_ValueError(MP_ERROR_TEXT("filter requires a virtual device"));
+        if (requested != MP_OBJ_NULL) scale = mp_obj_get_int(requested);
+    } else {
+        filter = device_filter(filter_arg == MP_OBJ_NULL ? SDL_getenv("S3LCD_FILTER") : mp_obj_str_get_str(filter_arg));
+        const char *dpi = SDL_getenv("S3LCD_DPI");
+        if (dpi && *dpi) {
+            char *end;
+            dpi_override = strtod(dpi, &end);
+            if (*end || !(dpi_override >= 1 && dpi_override <= 10000)) {
+                mp_raise_ValueError(MP_ERROR_TEXT("invalid S3LCD_DPI"));
+            }
+        }
+        if (requested != MP_OBJ_NULL) {
+            pixel_scale = mp_obj_is_str(requested) && !SDL_strcasecmp(mp_obj_str_get_str(requested), "pixel");
+            if (!pixel_scale) startup_scale = mp_obj_get_float(requested);
+        } else if (sx != -1 || sy != -1) {
+            startup_scale = sx == -1 ? 1 : sx;
+        } else {
+            const char *value = SDL_getenv("S3LCD_SCALE");
+            if (value && !SDL_strcasecmp(value, "pixel")) {
+                pixel_scale = true;
+            } else if (value && *value) {
+                char *end;
+                startup_scale = strtod(value, &end);
+                if (*end) mp_raise_ValueError(MP_ERROR_TEXT("invalid S3LCD_SCALE"));
+            }
+        }
+        if (!(startup_scale >= DEVICE_MIN_SCALE && startup_scale <= DEVICE_MAX_SCALE)) {
+            mp_raise_ValueError(MP_ERROR_TEXT("device scale must be between 0.1 and 16"));
+        }
+        if ((pixel_scale && (sx != -1 || sy != -1)) ||
+            (sx != -1 && sx != startup_scale) || (sy != -1 && sy != startup_scale) ||
+            (requested == MP_OBJ_NULL && sx != sy)) {
+            mp_raise_ValueError(MP_ERROR_TEXT("device requires uniform scaling"));
+        }
+    }
     if (sx == -1) sx = scale;
     if (sy == -1) sy = scale;
     if (scale < 1 || scale > 16 || sx < 1 || sx > 16 || sy < 1 || sy > 16 ||
@@ -2872,6 +3173,11 @@ mp_obj_t s3lcd_make_new(
     configure_rotations(self, args[ARG_rotations].u_obj, w, h);
     self->x = args[ARG_x].u_int;
     self->y = args[ARG_y].u_int;
+    self->device = device;
+    self->filter = filter;
+    self->pixel_scale = pixel_scale;
+    self->startup_scale = startup_scale;
+    self->dpi_override = dpi_override;
     self->x_scale = sx;
     self->y_scale = sy;
     apply_rotation(self, args[ARG_rotation].u_int);
@@ -3295,6 +3601,14 @@ static mp_obj_t s3lcd_debug_fields(mp_obj_t obj) {
 static MP_DEFINE_CONST_FUN_OBJ_1(s3lcd_debug_fields_obj, s3lcd_debug_fields);
 #endif
 
+// Identify virtual displays without retaining a list of live Python objects.
+static mp_obj_t s3lcd_is_virtual(mp_obj_t obj) {
+    if (!mp_obj_is_type(obj, &s3lcd_type)) return mp_const_false;
+    s3lcd_obj_t *self = MP_OBJ_TO_PTR(obj);
+    return mp_obj_new_bool(self->device != NULL);
+}
+static MP_DEFINE_CONST_FUN_OBJ_1(s3lcd_is_virtual_obj, s3lcd_is_virtual);
+
 static const mp_rom_map_elem_t s3lcd_module_globals_table[] = {
     {MP_ROM_QSTR(MP_QSTR___name__), MP_OBJ_NEW_QSTR(MP_QSTR_s3lcd)},
     #if MICROPY_PY_SYS_SETTRACE
@@ -3308,6 +3622,10 @@ static const mp_rom_map_elem_t s3lcd_module_globals_table[] = {
     {MP_ROM_QSTR(MP_QSTR_I80_BUS), MP_ROM_PTR(&s3lcd_i80_bus_type)},
     {MP_ROM_QSTR(MP_QSTR_RGB_BUS), MP_ROM_PTR(&s3lcd_rgb_bus_type)},
     {MP_ROM_QSTR(MP_QSTR_ESPLCD), (mp_obj_t)&s3lcd_type},
+    {MP_ROM_QSTR(MP_QSTR_devices), MP_ROM_PTR(&s3lcd_devices_obj)},
+    {MP_ROM_QSTR(MP_QSTR__device_config), MP_ROM_PTR(&s3lcd_device_config_obj)},
+    {MP_ROM_QSTR(MP_QSTR__is_virtual), MP_ROM_PTR(&s3lcd_is_virtual_obj)},
+    {MP_ROM_QSTR(MP_QSTR_device_info), MP_ROM_PTR(&s3lcd_device_info_obj)},
     {MP_ROM_QSTR(MP_QSTR_Display), (mp_obj_t)&s3lcd_type},
 
     {MP_ROM_QSTR(MP_QSTR_SDL_WINDOWPOS_UNDEFINED), MP_ROM_INT(SDL_WINDOWPOS_UNDEFINED)},

@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "t-embed",
+  "name": "LilyGO T-Embed",
+  "config": "t-embed",
+  "board": "t-embed",
+  "aliases": [],
+  "panel": [320, 170],
+  "panel_mm": [42.62, 22.64],
+  "shape": "rectangle",
+  "wide_rotation": 3,
+  "orientations": ["landscape"],
+  "scene": [1600, 900],
+  "background": "background.bmp",
+  "lcd": [322, 297, 576, 306],
+  "inputs": ["keyboard", "controller"],
+  "artwork": {
+    "source": "https://github.com/Xinyuan-LilyGO/T-Embed/blob/17867865b2d157a3a40ebe88e6ad3f0ba113aafd/Shell_file/t-embed_normal-full-shell.stp",
+    "redistribution": "cleared"
+  }
+}

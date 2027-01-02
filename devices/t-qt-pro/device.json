@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "t-qt-pro",
+  "name": "LilyGO T-QT Pro FN4R2",
+  "config": "t-qt-pro",
+  "board": "t-qt-pro",
+  "aliases": ["t-qt-pro-fn4r2"],
+  "panel": [128, 128],
+  "panel_mm": [15.2064, 15.2064],
+  "shape": "square",
+  "wide_rotation": 0,
+  "orientations": ["square"],
+  "scene": [1600, 900],
+  "background": "background.bmp",
+  "lcd": [625, 162, 350, 350],
+  "inputs": ["keyboard", "controller"],
+  "artwork": {
+    "source": "https://github.com/Xinyuan-LilyGO/T-QT/blob/230f0c0ea7677fdde29ca7a49a419dbf597e6b3e/3D_file/T_QT_Pro.stp",
+    "redistribution": "cleared"
+  }
+}

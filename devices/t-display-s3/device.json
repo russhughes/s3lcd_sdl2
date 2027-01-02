@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "t-display-s3",
+  "name": "LilyGO T-Display-S3 LCD",
+  "config": "t-display-s3",
+  "board": "t-display-s3",
+  "aliases": [],
+  "panel": [320, 170],
+  "panel_mm": [42.62, 22.64],
+  "shape": "rectangle",
+  "wide_rotation": 1,
+  "orientations": ["landscape"],
+  "scene": [1600, 900],
+  "background": "background.bmp",
+  "lcd": [484, 246, 768, 408],
+  "inputs": ["keyboard", "controller"],
+  "artwork": {"source": "https://github.com/Xinyuan-LilyGO/T-Display-S3/blob/39f2468b4c49f47cde5cfdf060696c8564103a01/image/T-DISPLAY-S3.jpg", "redistribution": "cleared"}
+}

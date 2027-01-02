@@ -103,6 +103,7 @@ tearing on the target display.
    modules
    examples
    configs
+   virtual_devices
    s3lcd
    input
    fonts

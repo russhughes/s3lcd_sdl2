@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "t-display-s3-amoled",
+  "name": "LilyGO T-Display-S3 AMOLED",
+  "config": "t-display-s3-amoled",
+  "board": "t-display-s3-amoled",
+  "aliases": [],
+  "panel": [536, 240],
+  "panel_mm": [44.22, 19.8],
+  "shape": "rectangle",
+  "wide_rotation": 1,
+  "orientations": ["landscape"],
+  "scene": [1600, 900],
+  "background": "background.bmp",
+  "lcd": [416, 240, 938, 420],
+  "inputs": ["keyboard", "controller"],
+  "artwork": {
+    "source": "https://github.com/Xinyuan-LilyGO/T-Display-S3-AMOLED/blob/edd133335c9f7c38d1e9be2d0eb67371f1f6428e/3D_File/t-display-s3-amoled.stp",
+    "redistribution": "cleared"
+  }
+}

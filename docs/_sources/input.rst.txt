@@ -133,7 +133,10 @@ type before reading additional fields.
   window scale. The four remaining fields contain ``None``.
 * Other events return ``(type,)``. ``SDL_QUIT`` raises ``SystemExit``.
 
-``get_mouse()`` returns the last window coordinates cached by automatic
+For a virtual device, ``get_mouse()`` and mouse events report logical
+LCD coordinates. A position outside the display returns (-1, -1).
+
+For an ordinary window, ``get_mouse()`` returns the last window coordinates cached by automatic
 event processing in ``show()``. When using manual polling, read mouse
 coordinates from motion events instead.
 

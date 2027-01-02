@@ -75,10 +75,199 @@ Board configurations
 Windows and buffers
 -------------------
 
-.. py:class:: Display(width, height, scale=1, *, x, y, x_scale, y_scale, title, window_flags, render_flags, options=0)
+Set ``S3LCD_DEVICE`` to a listed device ID before starting
+the interpreter or pass a keyword-only ``device`` to a display constructor.
+Names are case insensitive. Explicit ``None`` disables the scene. With no
+selection, the existing LCD window and its scaling rules apply.
+
+.. code-block:: python
+
+   import s3lcd
+   import time
+
+   lcd = s3lcd.Display(320, 170, device="t-display-s3", scale=1.0)
+   lcd.init()
+   try:
+       lcd.fill(s3lcd.BLUE)
+       lcd.show()
+       while lcd.poll() not in ("Quit", "Escape"):
+           time.sleep_ms(10)
+   finally:
+       lcd.deinit()
+
+.. py:function:: devices()
+   :no-index:
+
+   Return an alphabetically sorted tuple of canonical device IDs compiled
+   into this interpreter. No window opens. This query ignores the environment
+   selection and does not check installed artwork. A missing background is
+   reported when the selected display is initialized.
+
+See :doc:`virtual_devices` for the device catalog, screenshots and launch examples.
+
+.. code-block:: python
+
+   import s3lcd
+
+   for device in s3lcd.devices():
+       print(s3lcd.device_info(device))
+
+.. py:function:: device_info([device])
+   :no-index:
+
+   Return the selected (name, width, height) tuple or ``None``. With no
+   argument, read the environment. Names and aliases resolve to the canonical
+   ID. An unknown name raises ``ValueError``.
+
+The T-Display-S3 and T-Embed require 320×170 logical pixels after rotation. With a 170×320
+bus display, use rotation 1 for the T-Display-S3 or rotation 3 for the
+T-Embed. For example, ``s3lcd.ESPLCD(bus, 170, 320, rotation=3, device="t-embed")``
+puts the T-Embed wheel on the right. The wheel and RGB ring are static.
+
+The T-Display-S3 AMOLED uses 536×240 logical pixels. Select it with
+``S3LCD_DEVICE=t-display-s3-amoled`` or
+``s3lcd.ESPLCD(bus, 240, 536, rotation=1, device="t-display-s3-amoled")``.
+The two buttons beside the USB-C connector are decorative.
+
+The T-Display-S3 Pro uses 480×222 logical pixels. Select it with
+``S3LCD_DEVICE=t-display-s3-pro`` or
+``s3lcd.ESPLCD(bus, 222, 480, rotation=1, device="t-display-s3-pro")``.
+Touch gestures and the home button are not emulated.
+
+The LilyGO T-HMI uses 320×240 logical pixels at rotation 1.
+Select it with ``S3LCD_DEVICE=t-hmi`` or
+``s3lcd.ESPLCD(bus, 240, 320, rotation=1, device="t-hmi")``.
+Use SDL mouse events for pointer input. The XPT2046 controller is not emulated.
+
+The original ESP32-S3-BOX uses 320×240 logical pixels at rotation 0.
+Select it with ``S3LCD_DEVICE=esp32-s3-box`` or
+``s3lcd.ESPLCD(bus, 320, 240, rotation=0, device="esp32-s3-box")``.
+The alias ``esp32_s3_box`` selects the same device. The home ring and
+side buttons are decorative. Use mouse events for pointer input.
+
+The WT32-SC01 Plus N16R2 uses 480×320 logical pixels. Select it with
+``S3LCD_DEVICE=wt32-sc01-plus`` or
+``s3lcd.ESPLCD(bus, 320, 480, rotation=1, device="wt32-sc01-plus")``.
+Use SDL mouse events for pointer input. The FT6336 controller is not emulated.
+
+Select the LilyGO T-Dongle-S3 with ``S3LCD_DEVICE=t-dongle-s3`` or
+``s3lcd.ESPLCD(bus, 80, 160, rotation=1, device="t-dongle-s3")``.
+The 160×80 landscape scene shows the USB-A extension cable on the right.
+Physical scaling estimates the active area from the 0.96-inch diagonal.
+Use ``scale="pixel"`` for one host pixel per LCD pixel.
+
+Select the LilyGO T-RGB H583 with ``S3LCD_DEVICE=t-rgb`` or
+``tft_config.config(device="t-rgb-h583")``. Its ST7701S display accepts
+all four rotations. The desktop window clips the 480×480 framebuffer
+to a circle. Reading the buffer still returns the corner pixels.
+Mouse events outside the circle report (-1, -1). Physical scaling uses
+an estimated 53.34 mm diameter based on the 2.1-inch specification.
+
+Select the LilyGO T-Touch Bar LCD with ``S3LCD_DEVICE=t-touch-bar`` or
+``tft_config.config(device="t-touch-bar")``. The logical display is 320×40.
+The first 160 columns appear on the left panel and the remaining 160 on
+the right. Mouse coordinates span both LCDs. The center gap returns
+(-1, -1). The simulator does not emulate the FT6336 touch controller.
+Physical scaling uses the estimated combined active width of both
+0.99-inch panels, excluding their gap.
+
+Select the LilyGO T-Track with ``S3LCD_DEVICE=t-track`` or
+``s3lcd.ESPLCD(bus, 126, 294, rotation=1, device="t-track")``.
+The 294×126 landscape scene places the trackball on the left.
+The trackball and reset button are decorative. Use a keyboard or
+SDL controller for game input.
+
+Select the LilyGO T-QT Pro FN4R2 with ``S3LCD_DEVICE=t-qt-pro`` or
+``s3lcd.ESPLCD(bus, 128, 128, rotation=0, device="t-qt-pro")``.
+The square panel accepts all four rotations. Set ``scale="pixel"`` for
+a 128 × 128 pixel image. Use a keyboard or controller for input.
+The two switches in the scene are decorative.
+
+Select the Waveshare ESP32-S3-LCD-1.28 with ``S3LCD_DEVICE=esp32-s3-lcd-1.28``
+or ``tft_config.config(device="gc9a01")``. Its circular viewport uses
+Waveshare's 32.4 mm active diameter. All four rotations preserve the
+240×240 framebuffer. The bezel hides the corners and mouse positions
+outside the circle return (-1, -1). This board has no touch controller.
+
+Select the Waveshare ESP32-S3-Touch-LCD-1.54 with
+``S3LCD_DEVICE=esp32-s3-touch-lcd-1.54`` or
+``s3lcd.ESPLCD(bus, 240, 240, rotation=0, device="esp32-s3-touch-lcd-1.54")``.
+All four rotations retain a 240×240 framebuffer. The buttons are decorative.
+Use SDL mouse events for pointer input. The CST816 controller is not emulated.
+
+Select the Guition ESP32-4848S040C_I with ``S3LCD_DEVICE=esp32-4848s040c_i``
+or ``s3lcd.ESPLCD(bus, 480, 480, rotation=0, device="esp32-4848s040c_i")``.
+All four rotations retain a 480×480 framebuffer. The scene stays fixed.
+Use SDL mouse events for pointer input. The GT911 controller is not emulated.
+
+The desktop helper ``tft_config.config()`` defaults to the profile's display
+orientation. Portrait on landscape profiles and unequal axis scales raise
+``ValueError``. The desktop button adapter uses the latest virtual
+display opened through this helper. Call ``tft_config.deinit(lcd)``
+when done.
+
+Keep ``devices/<id>/background.bmp`` beside the executable in its
+relative directory. The 1600×900 scene fits the usable desktop and scales
+uniformly. Virtual windows accept a fractional ``scale`` from 0.1 through 16.
+An explicit scale overrides ``S3LCD_SCALE``. The default for virtual
+devices is 2. A scale of 1 targets the physical size of the active panel.
+The dimensions in the catalog are calibration values. The AMOLED, Guition, T-QT Pro, T-Track
+and Waveshare profiles use manufacturer active area dimensions. The WT32-SC01 Plus uses the
+display opening in the mechanical drawing. Other profiles use estimates
+from nominal diagonals. The desktop helper accepts the same scale keyword.
+
+Set ``S3LCD_SCALE=pixel`` or pass ``scale="pixel"`` to request one
+monitor pixel per logical LCD pixel. This ignores monitor density.
+The window still shrinks if the full scene exceeds the usable desktop.
+Ctrl 0 restores the startup size.
+
+The ``filter`` keyword overrides ``S3LCD_FILTER`` for virtual devices.
+Both ``tft_config.config()`` and ``Display()`` accept these settings.
+
+* ``nearest`` samples the closest pixel.
+* ``linear`` uses bilinear interpolation.
+* ``area`` averages RGB565 channels by coverage when reducing the LCD.
+  It uses nearest sampling at native size and above.
+* ``auto`` (default) uses area for reduction, nearest for whole-number
+  enlargement and linear for fractional enlargement.
+
+The background uses linear filtering. These settings affect presentation
+and saved BMP scenes, leaving logical framebuffer access unchanged.
+
+Set ``S3LCD_DPI`` to override automatic monitor density detection (1 to
+10000 pixels per inch). Linux uses SDL display DPI and Windows queries
+raw monitor DPI. If unavailable, the simulator warns and assumes 96 DPI.
+Press Ctrl 0 after moving between monitors to recalculate the startup size.
+
+Drag a window edge to resize. Unused space becomes a margin around the
+scene. F11 toggles desktop fullscreen. In windowed mode Ctrl + and Ctrl −
+change the current scale by 0.25. Ctrl 0 restores the startup scale.
+
+The T-RGB H583 uses a 640-pixel diameter circle centered at (800, 426).
+The T-Touch Bar LCDs start at (368, 398) and (816, 398). Each occupies
+416×104 scene pixels with a 32-pixel gap between them.
+The T-Track AMOLED starts at (892, 346) and occupies 538×230 scene pixels.
+The T-QT Pro LCD starts at (625, 162) and occupies 350×350 scene pixels.
+The Waveshare ESP32-S3-LCD-1.28 uses a 600-pixel diameter circle centered at (800, 384).
+The Waveshare 1.54-inch LCD starts at (569, 219) and occupies 462×462 scene pixels.
+The Guition LCD starts at (480, 130) and occupies 640×640 scene pixels.
+The ESP32-S3-BOX LCD starts at (496, 222) and occupies 608×456 scene pixels.
+The T-Display-S3 LCD starts at (484, 246) and occupies 768×408 scene pixels.
+The T-Display-S3 AMOLED LCD starts at (416, 240) and occupies 938×420 scene pixels.
+The T-Display-S3 Pro LCD starts at (374, 228) and occupies 960×444 scene pixels.
+The T-Dongle-S3 LCD starts at (333, 325) and occupies 500×250 scene pixels.
+The T-Embed LCD starts at (322, 297) and occupies 576×306 scene pixels.
+The T-HMI LCD starts at (415, 129) and occupies 856×642 scene pixels.
+The WT32-SC01 Plus LCD starts at (356, 154) and occupies 888×592 scene pixels.
+``show()`` updates the live panel. ``save()`` includes the board while
+``png_write()`` and buffer access retain the logical LCD dimensions.
+Mouse positions in ``poll_event()`` and ``get_mouse()`` map to LCD pixels
+and return (-1, -1) outside the panel. The photographed buttons are static.
+
+.. py:class:: Display(width, height, scale=1, *, device, filter, x, y, x_scale, y_scale, title, window_flags, render_flags, options=0)
 
    ``ESPLCD`` is an alias for ``Display``. Supply positive dimensions.
-   Integer scales range from 1 to 16. Each scaled dimension may be at most
+   For ordinary windows, integer scales range from 1 to 16. Each scaled dimension may be at most
    8192 pixels. Both axes use ``scale`` unless overridden individually.
 
    By default SDL centers the window, shows it, chooses the renderer and
@@ -156,7 +345,7 @@ Windows and buffers
 
    After ``init()``, query the emulated SPI or I80 staging buffer count
    or pass ``1`` or ``2`` to set it. Both forms return the active count.
-   It starts at two when either dimension exceeds ``dma_rows`` and one
+   It starts at two when a virtual dimension exceeds ``dma_rows`` and one
    otherwise. Set ``dma_rows`` in the constructor (1 to 65535, default 16).
    RGB buses raise ``NotImplementedError``. Changing the count does not
    allocate DMA memory or affect presentation speed.

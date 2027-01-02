@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "t-display-s3-pro",
+  "name": "LilyGO T-Display-S3 Pro",
+  "config": "t-display-s3-pro",
+  "board": "t-display-s3-pro",
+  "aliases": [],
+  "panel": [480, 222],
+  "panel_mm": [53.72, 24.85],
+  "shape": "rectangle",
+  "wide_rotation": 1,
+  "orientations": ["landscape"],
+  "scene": [1600, 900],
+  "background": "background.bmp",
+  "lcd": [374, 228, 960, 444],
+  "inputs": ["keyboard", "controller"],
+  "artwork": {
+    "source": "https://www.lilygo.cc/products/t-display-s3-pro",
+    "redistribution": "cleared"
+  }
+}

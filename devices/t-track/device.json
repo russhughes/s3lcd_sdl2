@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "t-track",
+  "name": "LilyGO T-Track",
+  "config": "t-track",
+  "board": "t-track",
+  "aliases": [],
+  "panel": [294, 126],
+  "panel_mm": [25.578, 10.962],
+  "shape": "rectangle",
+  "wide_rotation": 1,
+  "orientations": ["landscape"],
+  "scene": [1600, 900],
+  "background": "background.bmp",
+  "lcd": [892, 346, 538, 230],
+  "inputs": ["keyboard", "controller"],
+  "artwork": {"source": "https://github.com/Xinyuan-LilyGO/T-Track/blob/fd79525cd7aa7af71cf46aecbf3e8cb7d909cfa8/image/T-Track-Pin.jpg", "redistribution": "cleared"}
+}

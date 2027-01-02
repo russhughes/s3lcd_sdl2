@@ -56,6 +56,13 @@ typedef struct _s3lcd_obj_t {
     int render_flags;
     uint8_t options;
 
+    const struct s3lcd_device *device;
+    struct device_view *view;
+    uint8_t filter;
+    bool pixel_scale;
+    double startup_scale;
+    double dpi_override;
+    SDL_Texture *background;
     SDL_Window *win;
     SDL_GameController *pad;
     bool input, scan, closed;

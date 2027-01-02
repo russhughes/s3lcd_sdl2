@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "t-hmi",
+  "name": "LilyGO T-HMI",
+  "config": "t-hmi",
+  "board": "t-hmi",
+  "aliases": [],
+  "panel": [320, 240],
+  "panel_mm": [56.9, 42.67],
+  "shape": "rectangle",
+  "wide_rotation": 1,
+  "orientations": ["landscape"],
+  "scene": [1600, 900],
+  "background": "background.bmp",
+  "lcd": [415, 129, 856, 642],
+  "inputs": ["keyboard", "controller"],
+  "artwork": {
+    "source": "https://github.com/Xinyuan-LilyGO/T-HMI/blob/7b52eed0a1fa9611a12814a8a922b78a946a4316/3D/HMI.dxf",
+    "redistribution": "cleared"
+  }
+}

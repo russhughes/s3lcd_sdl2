@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "esp32-s3-lcd-1.28",
+  "name": "Waveshare ESP32-S3-LCD-1.28",
+  "config": "gc9a01",
+  "board": "esp32-s3-lcd-1.28",
+  "aliases": ["gc9a01"],
+  "panel": [240, 240],
+  "panel_mm": [32.4, 32.4],
+  "shape": "round",
+  "wide_rotation": 0,
+  "orientations": ["square"],
+  "scene": [1600, 900],
+  "background": "background.bmp",
+  "lcd": [500, 84, 600, 600],
+  "inputs": ["keyboard", "controller"],
+  "artwork": {
+    "source": "https://www.waveshare.com/esp32-s3-lcd-1.28.htm",
+    "redistribution": "cleared"
+  }
+}

@@ -21,3 +21,7 @@ else
 CFLAGS_USERMOD += $(shell pkg-config --cflags sdl2)
 LIBS_USERMOD += $(shell pkg-config --libs sdl2)
 endif
+
+# The first qstrs in s3lcd.c can come from s3lcd_fonts.h. MicroPython 1.29
+# cannot split that translation unit in isolation on incremental builds.
+QSTR_GLOBAL_DEPENDENCIES += $(S3LCD_SDL2_DIR)/s3lcd.c $(S3LCD_SDL2_DIR)/s3lcd_devices.h $(S3LCD_SDL2_DIR)/s3lcd_registry.h

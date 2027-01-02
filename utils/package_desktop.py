@@ -8,6 +8,7 @@ import tarfile
 import tempfile
 import zipfile
 
+from generate_devices import generate
 from package_vscode import VSIX
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,6 +37,11 @@ def assemble(folder, args):
     launch = (ROOT / "desktop/launch.json.in").read_text(encoding="utf-8")
     (folder / ".vscode").mkdir()
     (folder / ".vscode/launch.json").write_text(launch.replace("@SUFFIX@", suffix), encoding="utf-8")
+    for profile in generate(check=True):
+        relative = Path("devices") / profile["id"]
+        (folder / relative).mkdir(parents=True)
+        for name in ("device.json", profile["background"]):
+            shutil.copy2(ROOT / relative / name, folder / relative / name)
     for directory in ("examples", "modules", "lib"):
         shutil.copytree(ROOT / directory, folder / directory,
                         ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store", "*~"))
